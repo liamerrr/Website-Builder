@@ -94,7 +94,8 @@ App.view('voice', {
   setLang(l) {
     VS.lang = l; saveVS();
     $$('#langSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === l));
-    $('#otherLangs').hidden = l !== 'xx'; this.renderVoices(); if (l === 'xx') this.loadAll();
+    $('#otherLangs').hidden = l !== 'xx' || !!LOCAL; this.renderVoices(); if (l === 'xx' && !LOCAL) this.loadAll();
+    if (LOCAL) { $('#langSeg').hidden = true; if (!LOCAL.voices[VS.slots.A.voice]) { VS.slots.A.voice = realVoice(VS.slots.A.voice); VS.slots.B.voice = realVoice(VS.slots.B.voice); } }
   },
   async loadAll() {
     if (allVoices) return;
@@ -107,6 +108,7 @@ App.view('voice', {
     this.renderVoices();
   },
   visible() {
+    if (LOCAL) return Object.keys(LOCAL.voices).map(k => voiceInfo.get(k));
     if (VS.lang === 'de' || VS.lang === 'en') return [...voiceInfo.values()].filter(v => v.curated && v.lang === VS.lang);
     if (!allVoices) return null;
     return allVoices.filter(v => v.language.code === VS.otherLang).map(v => {

@@ -46,6 +46,23 @@ const voiceLabel = key => { const v = voiceInfo.get(key); return v ? v.label : (
 const langOf = key => parseKey(key).family;
 
 /* ---------- Engine ---------- */
+/* ---------- Mitgelieferte Stimmen (Claude-Ansicht) ----------
+   In claude.ai sind Downloads von Hugging Face gesperrt. Die Artifact-Version bringt
+   darum Engine und zwei deutsche Stimmen als eigene Dateien mit (in Teile zerlegt,
+   weil einzelne Dateien dort höchstens 15 MB groß sein dürfen). */
+const LOCAL = HOST.inClaude && window.__AUTOLAB_LOCAL || null;
+if (LOCAL) for (const [k, v] of Object.entries(LOCAL.voices)) { const p = parseKey(k); voiceInfo.set(k, { key: k, label: v.label, desc: v.desc, g: v.g, lang: p.family, code: p.code, quality: p.quality, size: v.size, local: true }); }
+/** Stimme, die wirklich benutzt wird: in der Claude-Ansicht die passende mitgelieferte */
+function realVoice(key) {
+  if (!LOCAL || LOCAL.voices[key] || key === 'none') return key;
+  const g = (voiceInfo.get(key) || {}).g; const ks = Object.keys(LOCAL.voices);
+  return ks.find(k => LOCAL.voices[k].g === g) || ks[0];
+}
+async function fetchParts(urls, onProg) {
+  const bufs = []; let got = 0;
+  for (const u of urls) { const r = await fetch(u); if (!r.ok) throw new Error('Datei fehlt: ' + u + ' (' + r.status + ')'); const b = new Uint8Array(await r.arrayBuffer()); bufs.push(b); got += b.length; onProg && onProg(got); }
+  const out = new Uint8Array(got); let o = 0; for (const b of bufs) { out.set(b, o); o += b.length; } return out;
+}
 class PiperEngine {
   constructor() { this.sessions = new Map(); this.configs = new Map(); this.ph = null; }
   setState(s, msg) { App.emit('engine', { s, msg }); }
@@ -66,8 +83,9 @@ class PiperEngine {
     return buf;
   }
   async config(key) {
+    key = realVoice(key);
     if (this.configs.has(key)) return this.configs.get(key);
-    const cfg = JSON.parse(new TextDecoder().decode(await this.fetchBytes(modelPath(key) + '.json')));
+    const cfg = LOCAL ? await (await fetch(LOCAL.voices[key].json)).json() : JSON.parse(new TextDecoder().decode(await this.fetchBytes(modelPath(key) + '.json')));
     this.configs.set(key, cfg); return cfg;
   }
   async runtime(onMsg) {
@@ -75,10 +93,10 @@ class PiperEngine {
     this.setState('busy', 'Stimmen-Engine lädt …');
     onMsg && onMsg('Lade Sprach-Engine (einmalig) …');
     await loadScript(ORT_BASE + 'ort.wasm.min.js');
-    ort.env.wasm.wasmPaths = ORT_BASE;
+    ort.env.wasm.wasmPaths = LOCAL ? LOCAL.ortBase : ORT_BASE;
     ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
     await loadScript(PH_BASE + '.js');
-    const [wasm, data] = await Promise.all([
+    const [wasm, data] = LOCAL ? await Promise.all([fetchParts([LOCAL.phWasm]), fetchParts(LOCAL.phData, g => onMsg && onMsg('Lade Aussprache-Daten … ' + mb(g)))]) : await Promise.all([
       this.fetchBytes(PH_BASE + '.wasm'),
       this.fetchBytes(PH_BASE + '.data', (g, t) => onMsg && onMsg('Lade Aussprache-Daten … ' + (t ? Math.round(g / t * 100) + ' %' : mb(g))))
     ]);
@@ -98,16 +116,18 @@ class PiperEngine {
     return ids;
   }
   async load(key, onMsg) {
+    key = realVoice(key);
     await this.runtime(onMsg);
     if (this.sessions.has(key)) return this.sessions.get(key);
     const cfg = await this.config(key);
-    const bytes = await this.fetchBytes(modelPath(key), (g, t) => onMsg && onMsg(`Lade Stimme „${voiceLabel(key)}“ … ${t ? Math.round(g / t * 100) + ' %' : mb(g)}`));
+    const bytes = LOCAL ? await fetchParts(LOCAL.voices[key].parts, g => onMsg && onMsg(`Lade Stimme „${voiceLabel(key)}“ … ${Math.round(g / LOCAL.voices[key].size * 100)} %`)) : await this.fetchBytes(modelPath(key), (g, t) => onMsg && onMsg(`Lade Stimme „${voiceLabel(key)}“ … ${t ? Math.round(g / t * 100) + ' %' : mb(g)}`));
     onMsg && onMsg(`Starte Stimme „${voiceLabel(key)}“ …`);
     const session = await ort.InferenceSession.create(bytes, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
     if (this.sessions.size >= 2) { const [k, s] = this.sessions.entries().next().value; try { s.session.release && s.session.release(); } catch {} this.sessions.delete(k); }
     const v = { session, cfg }; this.sessions.set(key, v); return v;
   }
   async synth(text, key, { length = 1, noise = 1, sid = 0 } = {}, onMsg) {
+    key = realVoice(key);
     const { session, cfg } = await this.load(key, onMsg);
     const ids = await this.phonemize(text, cfg.espeak.voice);
     if (!ids.length) return { pcm: new Float32Array(0), sampleRate: cfg.audio.sample_rate };
@@ -206,7 +226,7 @@ function silentPart(text) {
   return { pcm: new Float32Array(Math.round(sr * Math.max(1.2, words / (2.3 * VS.tempo)))), sampleRate: sr };
 }
 function voiceError(e) {
-  if (HOST.inClaude) return new Error('Die KI-Stimmen können in der Claude-Ansicht nicht geladen werden (Downloads von Hugging Face sind dort gesperrt). Wähle „Ohne Sprecher“ oder öffne Autolab über den direkten Link.');
+  if (HOST.inClaude) return new Error('Die Sprach-Engine konnte in der Claude-Ansicht nicht starten (' + (e && e.message || 'Fehler') + '). Wähle „Ohne Sprecher“ oder öffne Autolab über den direkten Link.');
   return e;
 }
 async function synthSegments(segs, onProg) {

@@ -100,6 +100,7 @@ App.view('studio', {
     $$('#stColors button').forEach(x => x.style.boxShadow = `0 0 0 ${+x.dataset.c === st.color ? 2 : 1}px ${+x.dataset.c === st.color ? 'var(--ink)' : 'var(--line2)'}`);
   },
   fillVoices() {
+    if (LOCAL) { const cur = VS.slots.A.voice === NO_VOICE ? NO_VOICE : realVoice(VS.slots.A.voice); $('#stVoice').innerHTML = `<option value="${NO_VOICE}">Ohne Sprecher – nur Musik & Untertitel</option>` + Object.keys(LOCAL.voices).map(k => `<option value="${k}">${esc(LOCAL.voices[k].label)} – ${esc(LOCAL.voices[k].desc)}</option>`).join(''); $('#stVoice').value = cur; return; }
     const cur = VS.slots.A.voice; const groups = { de: 'Deutsch', en: 'English' };
     let html = Object.entries(groups).map(([l, n]) => `<optgroup label="${n}">${CURATED.filter(c => langOf(c[0]) === l).map(c => `<option value="${c[0]}">${esc(c[1])} – ${esc(c[2])}</option>`).join('')}</optgroup>`).join('');
     if (!CURATED.some(c => c[0] === cur) && cur !== NO_VOICE) html = `<option value="${cur}">${esc(voiceLabel(cur))}</option>` + html;
@@ -221,7 +222,7 @@ App.view('studio', {
     } catch (e) {
       console.error(e);
       // In der Claude-Ansicht sind die Stimmen-Downloads gesperrt: automatisch ohne Sprecher weitermachen
-      if (HOST.inClaude && VS.slots.A.voice !== NO_VOICE) {
+      if (HOST.inClaude && !LOCAL && VS.slots.A.voice !== NO_VOICE) {
         VS.slots.A.voice = NO_VOICE; saveVS(); this.fillVoices();
         this.busy = false; await this.render();
         $('#stProgText').textContent += ' Hinweis: KI-Stimmen laden nur über den direkten Link – hier läuft das Video mit Musik & Untertiteln.';
