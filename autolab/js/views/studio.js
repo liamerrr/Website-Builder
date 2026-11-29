@@ -52,7 +52,7 @@ App.view('studio', {
     this.idle();
   },
   enter(data) {
-    $('#stAiHint').textContent = AI.ready ? `mit ${AI.model.replace('claude-', 'Claude ').replace(/-(\d)-(\d)$/, ' $1.$2').replace(/(opus|sonnet|haiku)/, s => s[0].toUpperCase() + s.slice(1))}` : 'Claude-Schlüssel in den Einstellungen hinterlegen';
+    $('#stAiHint').textContent = AI.ready ? AI.label : 'Claude-Schlüssel in den Optionen hinterlegen';
     if (!data) { this.draw(this.time()); return; }
     if (data.text) { this.reset(); this.setMode('text'); $('#stScript').value = data.text; store.set('studioScript', data.text); this.scenes = scenesFromText(data.text).map(s => this.mkScene(s)); this.meta.title = data.title || data.text.slice(0, 50); this.renderScenes(); toast('Szenen erstellt – jetzt „Vertonen & Vorschau“'); }
     if (data.own) { this.reset(); this.loadOwn(data.own); }
@@ -102,7 +102,8 @@ App.view('studio', {
   fillVoices() {
     const cur = VS.slots.A.voice; const groups = { de: 'Deutsch', en: 'English' };
     let html = Object.entries(groups).map(([l, n]) => `<optgroup label="${n}">${CURATED.filter(c => langOf(c[0]) === l).map(c => `<option value="${c[0]}">${esc(c[1])} – ${esc(c[2])}</option>`).join('')}</optgroup>`).join('');
-    if (!CURATED.some(c => c[0] === cur)) html = `<option value="${cur}">${esc(voiceLabel(cur))}</option>` + html;
+    if (!CURATED.some(c => c[0] === cur) && cur !== NO_VOICE) html = `<option value="${cur}">${esc(voiceLabel(cur))}</option>` + html;
+    html = `<option value="${NO_VOICE}">Ohne Sprecher – nur Musik & Untertitel</option>` + html;
     $('#stVoice').innerHTML = html; $('#stVoice').value = cur;
   },
   mkScene(s) { return { voiceover: s.voiceover || '', headline: s.headline || '', emoji: s.emoji || '', mood: s.mood || null, color: s.color ?? null, media: null }; },
@@ -113,7 +114,7 @@ App.view('studio', {
   /* ---------- KI ---------- */
   async genAi() {
     const topic = $('#stTopic').value.trim(); if (!topic) { toast('Gib ein Thema ein.'); $('#stTopic').focus(); return; }
-    if (!AI.ready) { toast('Für KI-Videos in den Einstellungen einen Claude-Schlüssel hinterlegen – oder „Eigener Text“ nutzen.', 4000); return App.go('settings'); }
+    if (!AI.ready) { toast('Für KI-Videos in den Einstellungen einen Claude-Schlüssel hinterlegen – oder „Eigener Text“ nutzen.', 4000); return App.go('optionen'); }
     const btn = $('#stGenAi'); btn.disabled = true; this.msg('✨ KI schreibt Skript und plant Szenen …');
     try {
       const lang = langOf(VS.slots.A.voice);
@@ -131,7 +132,7 @@ App.view('studio', {
   renderScenes() {
     const box = $('#stScenes');
     if (this.own) {
-      box.innerHTML = `<div class="note"><b>${esc(this.own.title)}</b><br>Eigenes ${this.own.isVideo ? 'Video' : 'Audio'} mit ${this.own.segments.length} Untertitel-Abschnitten. Texte bearbeitest du in der <a href="#/transcribe">Transkription</a>; Stil und Schrift stellst du unten ein.</div>`;
+      box.innerHTML = `<div class="note"><b>${esc(this.own.title)}</b><br>Eigenes ${this.own.isVideo ? 'Video' : 'Audio'} mit ${this.own.segments.length} Untertitel-Abschnitten. Texte bearbeitest du in der <a href="#transcribe">Transkription</a>; Stil und Schrift stellst du unten ein.</div>`;
       $('#stSceneInfo').textContent = ''; return;
     }
     if (!this.scenes.length) { box.innerHTML = '<div class="empty"><b>Noch keine Szenen</b>Lass die KI ein Skript schreiben oder füge eigenen Text ein.</div>'; $('#stSceneInfo').textContent = ''; return; }
@@ -217,7 +218,17 @@ App.view('studio', {
       this.dirty = false; this.afterRender();
       this.prog(1, `✓ ${fmt(dur, 1)} s Video bereit – Vorschau abspielen oder exportieren.`);
       App.emit('engine', { s: 'ok', msg: 'Stimmen bereit' });
-    } catch (e) { console.error(e); this.prog(1, '⚠ ' + e.message); }
+    } catch (e) {
+      console.error(e);
+      // In der Claude-Ansicht sind die Stimmen-Downloads gesperrt: automatisch ohne Sprecher weitermachen
+      if (HOST.inClaude && VS.slots.A.voice !== NO_VOICE) {
+        VS.slots.A.voice = NO_VOICE; saveVS(); this.fillVoices();
+        this.busy = false; await this.render();
+        $('#stProgText').textContent += ' Hinweis: KI-Stimmen laden nur über den direkten Link – hier läuft das Video mit Musik & Untertiteln.';
+        return;
+      }
+      this.prog(1, '⚠ ' + e.message);
+    }
     finally { this.busy = false; $('#stRender').disabled = false; $('#stRenderLabel').textContent = 'Vertonen & Vorschau'; }
   },
   async renderOwn() {

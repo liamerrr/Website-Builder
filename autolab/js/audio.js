@@ -198,9 +198,21 @@ function estimateDuration(segs) {
 }
 
 /** Sätze sprechen lassen → Teile mit PCM. onProg(frac, msg) */
+const NO_VOICE = 'none';
+voiceInfo.set(NO_VOICE, { key: NO_VOICE, label: 'Ohne Sprecher', desc: 'Nur Musik & Untertitel', g: 'x', lang: 'xx', quality: 'x_low', size: 0 });
+/** Stille in Sprechlänge – für Videos ohne Stimme (Untertitel laufen im Lesetempo) */
+function silentPart(text) {
+  const sr = 22050, words = text.split(/\s+/).filter(Boolean).length;
+  return { pcm: new Float32Array(Math.round(sr * Math.max(1.2, words / (2.3 * VS.tempo)))), sampleRate: sr };
+}
+function voiceError(e) {
+  if (HOST.inClaude) return new Error('Die KI-Stimmen können in der Claude-Ansicht nicht geladen werden (Downloads von Hugging Face sind dort gesperrt). Wähle „Ohne Sprecher“ oder öffne Autolab über den direkten Link.');
+  return e;
+}
 async function synthSegments(segs, onProg) {
   const slotsUsed = [...new Set(segs.map(s => s.slot))];
-  for (const sl of slotsUsed) await engine.load(VS.slots[sl].voice, m => onProg(0.02, m));
+  try { for (const sl of slotsUsed) if (VS.slots[sl].voice !== NO_VOICE) await engine.load(VS.slots[sl].voice, m => onProg(0.02, m)); }
+  catch (e) { App.emit('engine', { s: 'err', msg: 'Stimmen nicht verfügbar' }); throw voiceError(e); }
   const parts = [];
   for (let i = 0; i < segs.length; i++) {
     const sg = segs[i]; const slot = VS.slots[sg.slot]; const cfg = engine.configs.get(slot.voice);
@@ -208,8 +220,8 @@ async function synthSegments(segs, onProg) {
     if (sg.emo && cfg && cfg.speaker_id_map && cfg.speaker_id_map[sg.emo] != null) sid = cfg.speaker_id_map[sg.emo];
     onProg(0.05 + 0.85 * i / segs.length, `Spreche Satz ${i + 1} von ${segs.length} …`);
     // Tonhöhe ohne Tempo-Änderung: langsamer erzeugen, schneller abspielen
-    const r = await engine.synth(sg.text, slot.voice, { length: VS.pitch / VS.tempo, noise: VS.expr, sid });
-    parts.push({ ...r, pauseBefore: sg.pauseBefore, text: sg.text, slot: sg.slot, scene: sg.scene });
+    const r = slot.voice === NO_VOICE ? silentPart(sg.text) : await engine.synth(sg.text, slot.voice, { length: VS.pitch / VS.tempo, noise: VS.expr, sid });
+    parts.push({ ...r, silent: slot.voice === NO_VOICE, pauseBefore: sg.pauseBefore, text: sg.text, slot: sg.slot, scene: sg.scene });
     await sleep(0);
   }
   return parts;
@@ -257,6 +269,7 @@ async function renderMix(parts, opt) {
   parts.forEach((p, i) => {
     if (i > 0) t += opt.gap + p.pauseBefore + (opt.sceneGap && p.scene !== parts[i - 1].scene ? opt.sceneGap : 0);
     let a = 0, b = p.pcm.length - 1; const th = 0.012;
+    if (p.silent) { p.trim = p.pcm; const dur = p.pcm.length / p.sampleRate; timeline.push({ start: t, end: t + dur, text: p.text, slot: p.slot, scene: p.scene }); p.start = t; t += dur; return; }
     while (a < b && Math.abs(p.pcm[a]) < th) a++;
     while (b > a && Math.abs(p.pcm[b]) < th) b--;
     a = Math.max(0, a - Math.round(p.sampleRate * 0.02)); b = Math.min(p.pcm.length - 1, b + Math.round(p.sampleRate * 0.06));
@@ -283,7 +296,8 @@ async function renderMix(parts, opt) {
   const out = await ctx.startRendering();
   const d = out.getChannelData(0); normalize(d, opt.loud ? 0.944 : null);
   let end = d.length - 1; while (end > 0 && Math.abs(d[end]) < 0.001) end--;
-  const len = Math.min(d.length, end + Math.round(OUT_SR * 0.25));
+  // Stille am Ende kürzen, aber nie vor dem Ende des letzten Satzes
+  const len = Math.min(d.length, Math.max(end + Math.round(OUT_SR * 0.25), Math.ceil((t + 0.3) * OUT_SR)));
   return { pcm: d.slice(0, len), sampleRate: OUT_SR, duration: len / OUT_SR, timeline };
 }
 function normalize(d, target) {

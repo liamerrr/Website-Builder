@@ -16,7 +16,7 @@ const TT = {
     App.emit('tiktok'); return this.status;
   },
   get connected() { return !!(this.status && this.status.connected); },
-  login() { const back = location.href.split('#')[0] + '#/settings'; window.open(this.server + '/auth/start?return=' + encodeURIComponent(back), '_blank', 'noopener'); },
+  loginUrl() { const back = location.href.split('#')[0] + '#optionen'; return this.server + '/auth/start?return=' + encodeURIComponent(back); },
   async logout() { try { await fetch(this.server + '/api/logout', { method: 'POST', headers: TT.h() }); } catch {} await this.check(); },
   async creatorInfo() { const r = await fetch(this.server + '/api/creator-info', { method: 'POST', headers: TT.h() }); const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Creator-Info fehlgeschlagen'); return j; },
   async publish(blob, opts, onProg) {
@@ -53,14 +53,14 @@ async function openPublish(id) {
       <div class="row" style="margin-top:8px"><button class="btn small" id="pbAi">${ic('spark')}Mit KI schreiben</button><span class="hint" id="pbLen"></span></div>
       <div class="share-opts" style="margin-top:16px">
         <div class="sopt"><span class="ic">${ic('phone')}</span><div><b>${canShare ? 'Teilen → TikTok-App' : 'Teilen (am Handy)'}</b><p>${canShare ? 'Öffnet das Teilen-Menü deines Geräts – dort TikTok wählen. Die Beschreibung wird vorher kopiert.' : 'Dieses Gerät kann Videos nicht direkt teilen. Öffne Autolab am Handy oder nutze TikTok Studio.'}</p><button class="btn small prim" id="pbShare" ${canShare ? '' : 'disabled'}>${ic('share')}Teilen …</button></div></div>
-        <div class="sopt"><span class="ic">${ic('globe')}</span><div><b>TikTok Studio (Computer)</b><p>Lädt das Video herunter, kopiert Beschreibung & Hashtags und öffnet TikTok Studio zum Hochladen.</p><button class="btn small dark" id="pbStudio">${ic('upload')}Video & TikTok Studio öffnen</button></div></div>
+        <div class="sopt"><span class="ic">${ic('globe')}</span><div><b>TikTok Studio (Computer)</b><p>Lädt das Video herunter, kopiert Beschreibung & Hashtags und öffnet TikTok Studio zum Hochladen.</p><a class="btn small dark" id="pbStudio" href="https://www.tiktok.com/tiktokstudio/upload" target="_blank" rel="noopener">${ic('upload')}Video speichern & TikTok Studio öffnen</a></div></div>
         <div class="sopt"><span class="ic">${ic('send')}</span><div><b>Direkt posten</b><p id="pbApiTxt">${TT.server ? (TT.connected ? `Verbunden als <b>${esc(TT.status.user && TT.status.user.display_name || 'TikTok-Konto')}</b>.` : 'Server eingetragen, aber nicht mit TikTok verbunden.') : 'Benötigt deinen Autolab-Server (Einstellungen → TikTok).'}</p>
           <div id="pbApi" ${TT.connected ? '' : 'hidden'}>
             <div class="row"><select class="sel" id="pbPrivacy" aria-label="Sichtbarkeit"><option value="SELF_ONLY">Nur ich</option></select>
               <label class="toggle" style="font-weight:500"><input type="checkbox" id="pbCom" checked> Kommentare</label></div>
             <div class="row" style="margin-top:8px"><button class="btn small prim" id="pbPost">${ic('send')}Jetzt posten</button><button class="btn small" id="pbDraft">Als Entwurf an TikTok</button></div>
           </div>
-          ${TT.connected ? '' : `<a class="btn small" href="#/settings" id="pbSetup">Einrichten</a>`}
+          ${TT.connected ? '' : `<a class="btn small" href="#optionen" id="pbSetup">Einrichten</a>`}
           <div class="ptext" id="pbMsg"></div></div></div>
       </div>
     </div></div>`;
@@ -84,8 +84,8 @@ async function openPublish(id) {
     catch (e) { if (e.name !== 'AbortError') toast('Teilen nicht möglich: ' + e.message); }
   };
   $b('#pbStudio').onclick = async () => {
-    download(blob, file.name); await copyText(fullText(), 'Beschreibung & Hashtags kopiert');
-    window.open('https://www.tiktok.com/tiktokstudio/upload', '_blank', 'noopener');
+    // Der Link selbst öffnet TikTok Studio in einem neuen Tab
+    copyText(fullText(), 'Beschreibung & Hashtags kopiert'); await download(blob, file.name);
     const ok = await confirmBox('Hochgeladen?', 'Wenn du das Video in TikTok Studio veröffentlicht hast, markiere es hier als „Auf TikTok“ – so bleibt dein Dashboard aktuell.', 'Als veröffentlicht markieren');
     if (ok) { await persist({ status: 'gepostet', sharedAt: Date.now() }); toast('✓ Als veröffentlicht markiert'); }
   };
@@ -118,7 +118,7 @@ App.view('publish', {
     if (data && data.id) setTimeout(() => openPublish(data.id), 30);
     const vids = (await DB.list()).filter(p => p.kind === 'video');
     const g = $('#pubPick'); g.innerHTML = '';
-    if (!vids.length) g.innerHTML = `<div class="empty" style="grid-column:1/-1"><b>Noch keine Videos</b>Erstelle im Studio ein Video – danach kannst du es hier veröffentlichen.<div style="margin-top:12px"><a class="btn prim" href="#/studio">${ic('film')}Zum Studio</a></div></div>`;
+    if (!vids.length) g.innerHTML = `<div class="empty" style="grid-column:1/-1"><b>Noch keine Videos</b>Erstelle im Studio ein Video – danach kannst du es hier veröffentlichen.<div style="margin-top:12px"><a class="btn prim" href="#studio">${ic('film')}Zum Studio</a></div></div>`;
     vids.forEach(p => g.appendChild(projectCard(p, { compact: true, pick: x => openPublish(x.id) })));
     $('#pubApiInfo').innerHTML = TT.connected ? `Verbunden als <b>${esc(TT.status.user && TT.status.user.display_name || 'TikTok-Konto')}</b> – du kannst direkt posten.` : 'Mit eigenem Autolab-Server und TikTok-Entwickler-App kann Autolab direkt posten oder als Entwurf an TikTok senden.';
   }

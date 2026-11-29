@@ -192,7 +192,7 @@ App.view('voice', {
   },
   fail(e) { console.error(e); this.prog(1, '⚠ ' + e.message); App.emit('engine', { s: 'err', msg: 'Fehler – erneut versuchen' }); },
   async polish() {
-    if (!AI.ready) { toast('Für „KI verbessern“ in den Einstellungen einen Claude-Schlüssel hinterlegen.'); return App.go('settings'); }
+    if (!AI.ready) { toast('Für „KI verbessern“ in den Einstellungen einen Claude-Schlüssel hinterlegen.'); return App.go('optionen'); }
     const txt = $('#script').value.trim(); if (!txt) return toast('Erst Text schreiben.');
     const how = await new Promise(res => {
       const opts = [['Klarer und flüssiger zum Vorlesen machen', 'Flüssiger'], ['Stärkeren Hook am Anfang, mehr Spannung, gleiche Länge', 'Mehr Hook'], ['Auf etwa die Hälfte kürzen, Kernaussage behalten', 'Kürzen'], ['Lockerer und witziger formulieren', 'Lockerer'], ['Ins Englische übersetzen', 'Englisch']];
@@ -209,6 +209,7 @@ App.view('voice', {
     const segs = this.stats();
     if (!segs.length) { toast('Schreib zuerst einen Text.'); $('#script').focus(); return; }
     if (segs.length > 400) return toast('Text ist zu lang (max. ca. 400 Sätze).');
+    if (segs.some(sg => VS.slots[sg.slot].voice === NO_VOICE)) { toast('Bitte zuerst eine Stimme auswählen.'); return; }
     this.busy = true; $('#genBtn').disabled = true; $('#genLabel').textContent = 'Erzeuge …'; this.audio.pause();
     const t0 = performance.now();
     try {

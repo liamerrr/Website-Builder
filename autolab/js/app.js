@@ -18,8 +18,8 @@
   // Status-Chips
   App.on('engine', ({ s, msg }) => { $('#engineDot').className = 'dot ' + ({ ok: 'ok', busy: 'busy', err: 'err' }[s] || ''); $('#engineText').textContent = msg; });
   const aiState = () => {
-    const on = AI.ready; $('#aiDot').className = 'dot ' + (on ? 'ok' : ''); $('#aiText').textContent = on ? 'KI: Claude verbunden' : 'KI: nicht verbunden';
-    const pill = $('#aiPill'); pill.className = 'pill ' + (on ? 'ok' : ''); pill.textContent = on ? 'aktiv' : 'nicht verbunden';
+    const on = AI.ready; $('#aiDot').className = 'dot ' + (on ? 'ok' : ''); $('#aiText').textContent = on ? (AI.viaClaude ? 'KI: über Claude-Konto' : 'KI: Claude verbunden') : 'KI: nicht verbunden';
+    const pill = $('#aiPill'); pill.className = 'pill ' + (on ? 'ok' : ''); pill.textContent = on ? (AI.viaClaude ? 'über dein Claude-Konto' : 'aktiv') : 'nicht verbunden';
   };
   App.on('ai', aiState); aiState();
   App.on('tiktok', () => {

@@ -9,8 +9,19 @@
 const AI = {
   get key() { return store.get('aiKey', ''); },
   get model() { return store.get('aiModel', 'claude-opus-5-5'); },
-  get ready() { return !!this.key; },
+  /** In der Claude-Ansicht ohne eigenen Schlüssel: Anfragen laufen über dein Claude-Konto */
+  get viaClaude() { return !this.key && !!HOST.sample; },
+  get ready() { return !!this.key || !!HOST.sample; },
+  get label() { return this.viaClaude ? 'über dein Claude-Konto' : 'mit ' + this.model.replace('claude-', 'Claude ').replace(/-(\d)-(\d)$/, ' $1.$2').replace(/(opus|sonnet|haiku)/, s => s[0].toUpperCase() + s.slice(1)); },
   async json(system, prompt, schema, { effort = 'low', maxTokens = 16000 } = {}) {
+    if (this.viaClaude) {
+      const input = `${system}\n\n${prompt}\n\nAnswer with a single JSON value only (no markdown fences, no commentary) that matches this JSON Schema:\n${JSON.stringify(schema)}`;
+      try { return await HOST.sample.json(input, { modelTier: 'default' }); }
+      catch (e) {
+        const m = { not_granted: 'Du hast die KI für diese Seite nicht erlaubt.', rate_limited: 'Gerade zu viele KI-Anfragen – bitte kurz warten.', invalid_json: 'Die KI-Antwort war unvollständig – bitte erneut versuchen.', cancelled: 'Abgebrochen.' };
+        throw new Error(m[e && e.code] || 'KI nicht verfügbar (' + ((e && e.code) || 'Fehler') + ').');
+      }
+    }
     if (!this.key) throw new Error('Kein Claude-API-Schlüssel hinterlegt (Einstellungen → KI).');
     const body = {
       model: this.model, max_tokens: maxTokens, system,

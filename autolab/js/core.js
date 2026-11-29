@@ -31,9 +31,45 @@ function loadScript(src) {
     document.head.appendChild(s);
   });
 }
-function download(blob, name) {
+/* ---------- Claude-Ansicht (Artifact): Fähigkeiten der Umgebung ----------
+   In claude.ai läuft Autolab in einem geschützten Rahmen: Downloads gehen nur über
+   die „downloads“-Fähigkeit, KI-Anfragen über „sample“ (dein Claude-Konto). */
+const HOST = { inClaude: !!(window.claude && window.claude.use), downloads: null, sample: null };
+if (HOST.inClaude) {
+  window.claude.use('downloads').then(d => { HOST.downloads = d; }).catch(() => {});
+  window.claude.use('sample').then(s => { HOST.sample = s; App.emit('ai'); }).catch(() => {});
+}
+const SAVE_OK = /\.(gif|png|jpe?g|webp|mp4|webm|mov|txt|json|md|docx|pptx|epub|csv|ttf|html|svg|pdf|xlsx|zip)$/i;
+async function download(blob, name) {
+  if (HOST.inClaude) {
+    if (!HOST.downloads) return toast('Speichern ist in dieser Ansicht nicht möglich.');
+    // Dateitypen, die Claude nicht direkt speichert (WAV, SRT, VTT), kommen in ein ZIP
+    if (!SAVE_OK.test(name)) { blob = await zipStore([{ name, blob }]); name = name.replace(/\.[^.]+$/, '') + '.zip'; }
+    try { await HOST.downloads.save({ filename: name, data: blob }); }
+    catch (e) {
+      if (e && e.code === 'declined') return;
+      toast(e && e.code === 'host_unavailable' ? 'Diese App kann keine Dateien speichern – öffne Autolab im Browser.' : 'Speichern nicht möglich (' + ((e && e.code) || 'Fehler') + ').', 4000);
+    }
+    return;
+  }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+/** Minimaler ZIP-Packer (ohne Kompression) */
+async function zipStore(files) {
+  const crcT = zipStore.t || (zipStore.t = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; }));
+  const enc = new TextEncoder(); const parts = [], central = []; let off = 0;
+  const d = new Date(); const dt = ((d.getFullYear() - 1980) << 9 | (d.getMonth() + 1) << 5 | d.getDate()) & 0xffff, tm = (d.getHours() << 11 | d.getMinutes() << 5 | (d.getSeconds() >> 1)) & 0xffff;
+  for (const f of files) {
+    const data = new Uint8Array(await f.blob.arrayBuffer()), nm = enc.encode(f.name);
+    let crc = 0xffffffff; for (let i = 0; i < data.length; i++) crc = crcT[(crc ^ data[i]) & 0xff] ^ (crc >>> 8); crc = (crc ^ 0xffffffff) >>> 0;
+    const h = new DataView(new ArrayBuffer(30)); h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(10, tm, true); h.setUint16(12, dt, true); h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, nm.length, true);
+    const c = new DataView(new ArrayBuffer(46)); c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(12, tm, true); c.setUint16(14, dt, true); c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
+    parts.push(h.buffer, nm, data); central.push(c.buffer, nm); off += 30 + nm.length + data.length;
+  }
+  const csize = central.reduce((a, b) => a + b.byteLength, 0);
+  const e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, csize, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...central, e.buffer], { type: 'application/zip' });
 }
 function slug(t, max = 36) {
   return (t || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss')
@@ -153,9 +189,13 @@ const App = {
   view(name, def) { this.views[name] = def; },
   /** Daten zwischen Ansichten weiterreichen, z. B. Transkript → Studio */
   handoff: null,
-  go(name, data) { if (data !== undefined) this.handoff = { to: name, data }; location.hash = '#/' + name; if (('#/' + name) === location.hash) this.route(); },
+  go(name, data) { if (data !== undefined) this.handoff = { to: name, data }; if (location.hash === '#' + name) this.route(); else location.hash = '#' + name; },
+  /** Kurzadressen, die auf eine Ansicht zeigen */
+  alias: { untertitel: 'transcribe' },
   route() {
-    const name = (location.hash.match(/^#\/([\w-]+)/) || [])[1] || 'dashboard';
+    // Adressen ohne „/“ (#studio) – alte Links mit „#/studio“ funktionieren weiter
+    let name = (location.hash.match(/^#\/?([\w-]+)/) || [])[1] || 'dashboard';
+    this.hint = this.alias[name] ? name : null; name = this.alias[name] || name;
     const v = this.views[name] || this.views.dashboard; const key = this.views[name] ? name : 'dashboard';
     $$('.view').forEach(el => el.hidden = el.id !== 'v-' + key);
     $$('.nav a').forEach(a => a.setAttribute('aria-current', a.dataset.view === key ? 'page' : 'false'));

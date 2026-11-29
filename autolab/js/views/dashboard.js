@@ -86,7 +86,7 @@ App.view('dashboard', {
     $('#helloSub').textContent = all.length ? `Du hast ${vids.length} Video${vids.length === 1 ? '' : 's'} und ${all.length - vids.length} weitere Projekte. Was erstellen wir heute?` : 'Erstelle Voiceover, Untertitel und komplette Kurzvideos – alles im Browser.';
     // Videos
     const box = $('#dashVideos'); box.innerHTML = '';
-    if (!vids.length) box.innerHTML = `<div class="empty" style="grid-column:1/-1"><b>Noch keine Videos</b>Starte mit „Neues Video“ – die KI schreibt Skript und Szenen, Autolab vertont und schneidet.<div style="margin-top:12px"><a class="btn prim" href="#/studio">${ic('spark')}Erstes Video erstellen</a></div></div>`;
+    if (!vids.length) box.innerHTML = `<div class="empty" style="grid-column:1/-1"><b>Noch keine Videos</b>Starte mit „Neues Video“ – die KI schreibt Skript und Szenen, Autolab vertont und schneidet.<div style="margin-top:12px"><a class="btn prim" href="#studio">${ic('spark')}Erstes Video erstellen</a></div></div>`;
     vids.slice(0, 6).forEach(p => box.appendChild(projectCard(p)));
     // Zuletzt
     const rec = $('#dashRecent');

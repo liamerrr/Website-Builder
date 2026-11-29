@@ -21,15 +21,15 @@
       <div>Autolab<small>Creator-Studio</small></div>
     </div>
     <nav class="nav" aria-label="Hauptnavigation">
-      <a href="#/dashboard" data-view="dashboard"><span data-ic="home"></span>Dashboard</a>
+      <a href="#dashboard" data-view="dashboard"><span data-ic="home"></span>Dashboard</a>
       <div class="navlabel">Erstellen</div>
-      <a href="#/studio" data-view="studio"><span data-ic="film"></span>Text → Video</a>
-      <a href="#/voice" data-view="voice"><span data-ic="mic"></span>KI-Stimmen</a>
-      <a href="#/transcribe" data-view="transcribe"><span data-ic="text"></span>Transkription</a>
+      <a href="#studio" data-view="studio"><span data-ic="film"></span>Text → Video</a>
+      <a href="#voice" data-view="voice"><span data-ic="mic"></span>KI-Stimmen</a>
+      <a href="#transcribe" data-view="transcribe"><span data-ic="text"></span>Transkription</a>
       <div class="navlabel">Verwalten</div>
-      <a href="#/library" data-view="library"><span data-ic="wave"></span>Bibliothek <span class="badge" id="libCount">0</span></a>
-      <a href="#/publish" data-view="publish"><span data-ic="send"></span>Veröffentlichen</a>
-      <a href="#/settings" data-view="settings"><span data-ic="gear"></span>Einstellungen</a>
+      <a href="#library" data-view="library"><span data-ic="wave"></span>Bibliothek <span class="badge" id="libCount">0</span></a>
+      <a href="#publish" data-view="publish"><span data-ic="send"></span>Veröffentlichen</a>
+      <a href="#optionen" data-view="optionen"><span data-ic="gear"></span>Einstellungen</a>
     </nav>
     <div class="foot">
       <span class="chip" id="engineChip"><span class="dot" id="engineDot"></span><span id="engineText">Stimmen bereit zum Laden</span></span>
@@ -44,7 +44,7 @@
       <button class="iconbtn menuBtn" id="menuBtn" aria-label="Menü öffnen"><span data-ic="menu"></span></button>
       <div><h1 id="pageTitle">Dashboard</h1><div class="sub" id="pageSub"></div></div>
       <div class="spacer"></div>
-      <a class="btn prim" href="#/studio" id="newBtn"><span data-ic="plus"></span><span>Neues Video</span></a>
+      <a class="btn prim" href="#studio" id="newBtn"><span data-ic="plus"></span><span>Neues Video</span></a>
       <button class="iconbtn" id="themeBtn" title="Hell / Dunkel" aria-label="Hell oder dunkel umschalten"><span data-ic="moon"></span></button>
     </header>
 
@@ -54,10 +54,10 @@
         <div><h2 id="helloTitle">Willkommen bei Autolab</h2><p id="helloSub">Erstelle Voiceover, Untertitel und komplette Kurzvideos – alles im Browser.</p></div>
       </div>
       <div class="quick">
-        <a class="qa" href="#/studio"><span class="ic" style="background:linear-gradient(135deg,#7c4dff,#ff3d8b)"><span data-ic="spark"></span></span><span><b>Text → Video mit KI</b><span>Thema eingeben, KI schreibt Skript & Szenen</span></span></a>
-        <a class="qa" href="#/voice"><span class="ic" style="background:linear-gradient(135deg,#00b4ff,#6f3cff)"><span data-ic="mic"></span></span><span><b>KI-Stimme</b><span>Text in natürliche Sprache verwandeln</span></span></a>
-        <a class="qa" href="#/transcribe"><span class="ic" style="background:linear-gradient(135deg,#00c98a,#0080ff)"><span data-ic="text"></span></span><span><b>Video → Text</b><span>Transkribieren & Untertitel erzeugen</span></span></a>
-        <a class="qa" href="#/transcribe?captions"><span class="ic" style="background:linear-gradient(135deg,#ff8a00,#ff2d55)"><span data-ic="film"></span></span><span><b>Auto-Untertitel</b><span>Eigenes Video hochladen, Untertitel einbrennen</span></span></a>
+        <a class="qa" href="#studio"><span class="ic" style="background:linear-gradient(135deg,#7c4dff,#ff3d8b)"><span data-ic="spark"></span></span><span><b>Text → Video mit KI</b><span>Thema eingeben, KI schreibt Skript & Szenen</span></span></a>
+        <a class="qa" href="#voice"><span class="ic" style="background:linear-gradient(135deg,#00b4ff,#6f3cff)"><span data-ic="mic"></span></span><span><b>KI-Stimme</b><span>Text in natürliche Sprache verwandeln</span></span></a>
+        <a class="qa" href="#transcribe"><span class="ic" style="background:linear-gradient(135deg,#00c98a,#0080ff)"><span data-ic="text"></span></span><span><b>Video → Text</b><span>Transkribieren & Untertitel erzeugen</span></span></a>
+        <a class="qa" href="#untertitel"><span class="ic" style="background:linear-gradient(135deg,#ff8a00,#ff2d55)"><span data-ic="film"></span></span><span><b>Auto-Untertitel</b><span>Eigenes Video hochladen, Untertitel einbrennen</span></span></a>
       </div>
       <div class="kpis">
         <div class="kpi"><small>Videos</small><b id="kVideos">0</b><span id="kVideosSub">gesamt</span></div>
@@ -67,7 +67,7 @@
       </div>
       <div class="grid2 split-a">
         <div class="card">
-          <div class="cardhead"><h3>Meine Videos</h3><div class="spacer"></div><a class="btn small" href="#/library">Alle anzeigen</a></div>
+          <div class="cardhead"><h3>Meine Videos</h3><div class="spacer"></div><a class="btn small" href="#library">Alle anzeigen</a></div>
           <div class="lib" id="dashVideos"></div>
         </div>
         <div>
@@ -280,7 +280,7 @@
               <div class="row" style="margin-top:10px"><button class="btn dark" id="stSplit">In Szenen aufteilen</button><span class="hint">Ohne KI · Emojis und Überschriften werden automatisch vorgeschlagen</span></div>
             </div>
             <div id="stOwn" hidden>
-              <div class="note">Lade dein eigenes Video in <a href="#/transcribe?captions">Transkription</a> hoch – danach „Untertitel ins Video brennen“. Dein Original-Ton bleibt erhalten, Autolab legt animierte Untertitel darüber.</div>
+              <div class="note">Lade dein eigenes Video in <a href="#untertitel">Transkription</a> hoch – danach „Untertitel ins Video brennen“. Dein Original-Ton bleibt erhalten, Autolab legt animierte Untertitel darüber.</div>
             </div>
             <div class="ptext" id="stMsg" aria-live="polite"></div>
           </div>
@@ -297,7 +297,7 @@
             <div class="grid2" style="gap:14px">
               <div>
                 <label class="lab">Stimme</label>
-                <div class="row" style="flex-wrap:nowrap"><select class="sel full" id="stVoice"></select><a class="btn small" href="#/voice" title="Stimme fein einstellen"><span data-ic="gear"></span></a></div>
+                <div class="row" style="flex-wrap:nowrap"><select class="sel full" id="stVoice"></select><a class="btn small" href="#voice" title="Stimme fein einstellen"><span data-ic="gear"></span></a></div>
                 <label class="lab">Untertitel</label>
                 <div class="chips" id="stCap"><button data-cap="pop">Pop</button><button data-cap="box">Box</button><button data-cap="line">Zeile</button><button data-cap="off">Aus</button></div>
                 <div class="row" style="margin-top:8px">
@@ -354,14 +354,14 @@
           <div class="share-opts">
             <div class="sopt"><span class="ic"><span data-ic="phone"></span></span><div><b>Am Handy: Teilen → TikTok</b><p>Öffne Autolab auf dem Handy, tippe bei einem Video auf „Veröffentlichen“ → „Teilen“ und wähle TikTok. Das Video landet direkt im TikTok-Editor.</p></div></div>
             <div class="sopt"><span class="ic"><span data-ic="globe"></span></span><div><b>Am Computer: TikTok Studio</b><p>Autolab lädt das Video herunter, kopiert Caption & Hashtags und öffnet TikTok Studio zum Hochladen.</p></div></div>
-            <div class="sopt"><span class="ic"><span data-ic="link"></span></span><div><b>Direkt posten (TikTok-API)</b><p id="pubApiInfo">Mit eigenem Autolab-Server und TikTok-Entwickler-App kann Autolab direkt posten oder als Entwurf an TikTok senden.</p><a class="btn small" href="#/settings">Einrichten</a></div></div>
+            <div class="sopt"><span class="ic"><span data-ic="link"></span></span><div><b>Direkt posten (TikTok-API)</b><p id="pubApiInfo">Mit eigenem Autolab-Server und TikTok-Entwickler-App kann Autolab direkt posten oder als Entwurf an TikTok senden.</p><a class="btn small" href="#optionen">Einrichten</a></div></div>
           </div>
         </div>
       </div>
     </section>
 
     <!-- ================= EINSTELLUNGEN ================= -->
-    <section class="view" id="v-settings" hidden>
+    <section class="view" id="v-optionen" hidden>
       <div class="grid2">
         <div class="card">
           <div class="cardhead"><span class="ic"></span><h3>KI (Claude)</h3><div class="spacer"></div><span class="pill" id="aiPill">nicht verbunden</span></div>

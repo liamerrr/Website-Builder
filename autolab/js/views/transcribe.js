@@ -29,7 +29,7 @@ App.view('transcribe', {
     $('#trSave').onclick = () => this.save();
   },
   async enter(data) {
-    if (/captions/.test(location.hash) && !this.file) toast('Lade dein Video hoch – nach der Erkennung „Untertitel ins Video brennen“.', 4000);
+    if (App.hint === 'untertitel' && !this.file) toast('Lade dein Video hoch – nach der Erkennung „Untertitel ins Video brennen“.', 4000);
     if (data && data.project) {
       const p = await DB.get(data.project); if (!p) return;
       this.projectId = p.id; this.segs = p.segments || [{ start: 0, end: p.duration || 0, text: p.text || '' }]; this.lang = p.lang || 'de';
@@ -78,7 +78,7 @@ App.view('transcribe', {
       this.duration = dec.duration; this.lang = task === 'translate' ? 'en' : (lang === 'auto' ? 'de' : lang);
       this.projectId = null; this.renderSegs();
       this.prog(1, `✓ ${this.segs.length} Abschnitte aus ${mmss(dec.duration)} erkannt (${fmt((performance.now() - t0) / 1000, 1)} s).`);
-    } catch (e) { console.error(e); this.prog(1, '⚠ ' + e.message); }
+    } catch (e) { console.error(e); this.prog(1, '⚠ ' + (HOST.inClaude && !window.__autolabSTT ? 'Die Spracherkennung kann in der Claude-Ansicht nicht geladen werden (Modell-Downloads sind dort gesperrt). Öffne Autolab über den direkten Link, um zu transkribieren.' : e.message)); }
     finally { this.busy = false; $('#trGo').disabled = false; }
   },
   renderSegs() {
@@ -121,7 +121,7 @@ App.view('transcribe', {
     App.go('studio', { own: { file: this.file, segments: this.segs.map(s => ({ ...s })), title: this.baseName() } });
   },
   async summary() {
-    if (!AI.ready) { toast('Für KI-Zusammenfassungen in den Einstellungen einen Claude-Schlüssel hinterlegen.'); return App.go('settings'); }
+    if (!AI.ready) { toast('Für KI-Zusammenfassungen in den Einstellungen einen Claude-Schlüssel hinterlegen.'); return App.go('optionen'); }
     const box = $('#trSumBox'); box.hidden = false; box.innerHTML = '<span class="hint">KI fasst zusammen …</span>';
     try {
       const r = await AI.summarize(this.text(), this.lang);

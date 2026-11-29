@@ -2,7 +2,7 @@
 /* =========================================================================
    Einstellungen
    ========================================================================= */
-App.view('settings', {
+App.view('optionen', {
   title: 'Einstellungen', sub: 'KI, TikTok, Standards und Speicher',
   init() {
     // KI
@@ -24,10 +24,10 @@ App.view('settings', {
       $('#setServerMsg').textContent = 'Prüfe …'; const s = await TT.check();
       $('#setServerMsg').textContent = !TT.server ? 'Kein Server – Teilen per Datei bleibt aktiv.' : s && s.error ? '⚠ ' + s.error : s && s.connected ? '✓ Verbunden mit TikTok' : '✓ Server erreichbar – jetzt „Mit TikTok verbinden“.';
     };
-    $('#setTtLogin').onclick = () => { if (!TT.server) return toast('Erst die Server-Adresse eintragen.'); TT.login(); $('#setServerMsg').textContent = 'Melde dich im neuen Tab bei TikTok an und komm dann hierher zurück.'; };
+    $('#setTtLogin').onclick = () => { if (!TT.server) return toast('Erst die Server-Adresse eintragen.'); const m = $('#setServerMsg'); m.textContent = ''; const a = document.createElement('a'); a.href = TT.loginUrl(); a.target = '_blank'; a.rel = 'noopener'; a.className = 'btn small prim'; a.textContent = 'TikTok-Anmeldung öffnen'; m.append(a, ' Melde dich im neuen Tab an und komm dann hierher zurück.'); };
     $('#setTtLogout').onclick = () => TT.logout();
     App.on('tiktok', () => { $('#setTtLogout').hidden = !TT.connected; });
-    addEventListener('focus', () => TT.server && App.current === 'settings' && TT.check());
+    addEventListener('focus', () => TT.server && App.current === 'optionen' && TT.check());
     // Standards
     $('#setStt').innerHTML = Object.entries(STT_MODELS).map(([k, v]) => `<option value="${k}">${v[0]} – ${v[1]}</option>`).join('');
     $('#setStt').value = store.get('sttModel', 'onnx-community/whisper-base');

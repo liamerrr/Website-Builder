@@ -4,6 +4,12 @@ KI-Stimmen, Transkription, Video → Text, Text → Video mit KI und Veröffentl
 Läuft komplett im Browser – kein Build, kein Konto. `autolab/index.html` über einen kleinen
 Webserver öffnen (z. B. `python3 -m http.server` im Ordner `autolab`, dann http://localhost:8000).
 
+## Online öffnen
+
+- **Claude-Artifact (privat):** https://claude.ai/artifact/U78fjngCGLE81yoB77a1y8 – KI läuft dort über das Claude-Konto, Speichern über Claude. KI-Stimmen und Transkription brauchen Downloads von Hugging Face, die in der Claude-Ansicht gesperrt sind; Videos entstehen dort „ohne Sprecher“ mit Musik und Untertiteln.
+- **Vollständig:** über GitHub Pages (Settings → Pages → Branch wählen) oder einen eigenen Webserver.
+- Neu bauen fürs Artifact: `python3 autolab/build-artifact.py <ausgabe.html>`
+
 ## Bereiche
 
 | Bereich | Was er kann |
