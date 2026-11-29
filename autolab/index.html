@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autolab</title>
+<meta name="description" content="Autolab – Creator-Studio für Kurzvideos: KI-Stimmen, Transkription, Video zu Text, Text zu Video mit KI und Veröffentlichen auf TikTok. Läuft im Browser.">
+<meta name="theme-color" content="#6b3cf4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236b3cf4'/%3E%3Cstop offset='1' stop-color='%23e8307c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Cpath d='M7 14v4M11.5 10v12M16 6v20M20.5 11v10M25 14v4' stroke='white' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@800;900&family=Anton&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="app">
+  <!-- ================= Seitenleiste ================= -->
+  <aside class="side" id="side">
+    <div class="brand">
+      <div class="mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg></div>
+      <div>Autolab<small>Creator-Studio</small></div>
+    </div>
+    <nav class="nav" aria-label="Hauptnavigation">
+      <a href="#/dashboard" data-view="dashboard"><span data-ic="home"></span>Dashboard</a>
+      <div class="navlabel">Erstellen</div>
+      <a href="#/studio" data-view="studio"><span data-ic="film"></span>Text → Video</a>
+      <a href="#/voice" data-view="voice"><span data-ic="mic"></span>KI-Stimmen</a>
+      <a href="#/transcribe" data-view="transcribe"><span data-ic="text"></span>Transkription</a>
+      <div class="navlabel">Verwalten</div>
+      <a href="#/library" data-view="library"><span data-ic="wave"></span>Bibliothek <span class="badge" id="libCount">0</span></a>
+      <a href="#/publish" data-view="publish"><span data-ic="send"></span>Veröffentlichen</a>
+      <a href="#/settings" data-view="settings"><span data-ic="gear"></span>Einstellungen</a>
+    </nav>
+    <div class="foot">
+      <span class="chip" id="engineChip"><span class="dot" id="engineDot"></span><span id="engineText">Stimmen bereit zum Laden</span></span>
+      <span class="chip" id="aiChip"><span class="dot" id="aiDot"></span><span id="aiText">KI: nicht verbunden</span></span>
+      <span class="chip" id="ttChip"><span class="dot" id="ttDot"></span><span id="ttText">TikTok: teilen per Datei</span></span>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="iconbtn menuBtn" id="menuBtn" aria-label="Menü öffnen"><span data-ic="menu"></span></button>
+      <div><h1 id="pageTitle">Dashboard</h1><div class="sub" id="pageSub"></div></div>
+      <div class="spacer"></div>
+      <a class="btn prim" href="#/studio" id="newBtn"><span data-ic="plus"></span><span>Neues Video</span></a>
+      <button class="iconbtn" id="themeBtn" title="Hell / Dunkel" aria-label="Hell oder dunkel umschalten"><span data-ic="moon"></span></button>
+    </header>
+
+    <!-- ================= DASHBOARD ================= -->
+    <section class="view" id="v-dashboard" hidden>
+      <div class="hello">
+        <div><h2 id="helloTitle">Willkommen bei Autolab</h2><p id="helloSub">Erstelle Voiceover, Untertitel und komplette Kurzvideos – alles im Browser.</p></div>
+      </div>
+      <div class="quick">
+        <a class="qa" href="#/studio"><span class="ic" style="background:linear-gradient(135deg,#7c4dff,#ff3d8b)"><span data-ic="spark"></span></span><span><b>Text → Video mit KI</b><span>Thema eingeben, KI schreibt Skript & Szenen</span></span></a>
+        <a class="qa" href="#/voice"><span class="ic" style="background:linear-gradient(135deg,#00b4ff,#6f3cff)"><span data-ic="mic"></span></span><span><b>KI-Stimme</b><span>Text in natürliche Sprache verwandeln</span></span></a>
+        <a class="qa" href="#/transcribe"><span class="ic" style="background:linear-gradient(135deg,#00c98a,#0080ff)"><span data-ic="text"></span></span><span><b>Video → Text</b><span>Transkribieren & Untertitel erzeugen</span></span></a>
+        <a class="qa" href="#/transcribe?captions"><span class="ic" style="background:linear-gradient(135deg,#ff8a00,#ff2d55)"><span data-ic="film"></span></span><span><b>Auto-Untertitel</b><span>Eigenes Video hochladen, Untertitel einbrennen</span></span></a>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><small>Videos</small><b id="kVideos">0</b><span id="kVideosSub">gesamt</span></div>
+        <div class="kpi"><small>Diese Woche erstellt</small><b id="kWeek">0</b><span id="kWeekSub">Projekte</span></div>
+        <div class="kpi"><small>Gesamtlänge</small><b id="kDur">0:00</b><span>Minuten Inhalt</span></div>
+        <div class="kpi"><small>Veröffentlicht</small><b id="kPosted">0</b><span id="kPostedSub">auf TikTok</span></div>
+      </div>
+      <div class="grid2 split-a">
+        <div class="card">
+          <div class="cardhead"><h3>Meine Videos</h3><div class="spacer"></div><a class="btn small" href="#/library">Alle anzeigen</a></div>
+          <div class="lib" id="dashVideos"></div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="cardhead"><h3>Aktivität · 14 Tage</h3></div>
+            <svg class="chart" id="actChart" viewBox="0 0 420 150" preserveAspectRatio="none" role="img" aria-label="Erstellte Projekte pro Tag"></svg>
+            <div class="row hint" style="justify-content:space-between" id="actLegend"></div>
+          </div>
+          <div class="card">
+            <div class="cardhead"><h3>Zuletzt bearbeitet</h3></div>
+            <div id="dashRecent"></div>
+          </div>
+          <div class="card">
+            <div class="cardhead"><h3>Speicher</h3><div class="spacer"></div><span class="hint" id="storeTxt"></span></div>
+            <div class="meter"><i id="storeBar" style="width:0"></i></div>
+            <p class="hint" style="margin:8px 0 0">Alle Projekte liegen nur auf diesem Gerät – nichts wird hochgeladen, bis du selbst veröffentlichst.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= BIBLIOTHEK ================= -->
+    <section class="view" id="v-library" hidden>
+      <div class="toolbar">
+        <input class="inp search" id="libSearch" type="search" placeholder="Suchen …" aria-label="Projekte durchsuchen">
+        <div class="seg" id="libFilter" role="group" aria-label="Typ">
+          <button data-f="all" aria-pressed="true">Alle</button><button data-f="video" aria-pressed="false">Videos</button><button data-f="audio" aria-pressed="false">Voiceover</button><button data-f="text" aria-pressed="false">Transkripte</button>
+        </div>
+        <select class="sel" id="libSort" aria-label="Sortierung"><option value="new">Neueste zuerst</option><option value="old">Älteste zuerst</option><option value="long">Längste zuerst</option><option value="name">Name A–Z</option></select>
+        <div class="spacer" style="flex:1"></div>
+        <button class="btn small" id="libExport"><span data-ic="down"></span>Liste exportieren</button>
+      </div>
+      <div class="lib" id="libGrid"></div>
+    </section>
+
+    <!-- ================= KI-STIMMEN ================= -->
+    <section class="view" id="v-voice" hidden>
+      <div class="grid3">
+        <div class="card">
+          <div class="cardhead"><span class="num">1</span><h3>Skript</h3><div class="spacer"></div>
+            <select class="sel" id="tplSel" aria-label="Vorlage einfügen"><option value="">Vorlage …</option></select>
+          </div>
+          <div class="row" style="margin-bottom:8px">
+            <button class="btn small" data-ins="[pause]">⏸ Pause</button>
+            <button class="btn small" data-ins="[pause 2]">⏸ 2 s</button>
+            <button class="btn small" id="aiPolish" title="Mit KI verbessern"><span data-ic="spark"></span>KI verbessern</button>
+            <button class="btn small ghost" id="clearBtn">Leeren</button>
+          </div>
+          <textarea class="script" id="script" spellcheck="true" aria-label="Text, den die Stimme sprechen soll" placeholder="Schreib hier, was die Stimme sagen soll …"></textarea>
+          <div class="stats" aria-live="polite"><span><b id="stWords">0</b> Wörter</span><span><b id="stChars">0</b> Zeichen</span><span>ca. <b id="stDur">0 s</b></span><span id="stSegs"></span></div>
+          <div class="lenbar" aria-hidden="true"><i id="lenFill" style="width:0"></i></div>
+          <div class="lenmarks" aria-hidden="true"><span>0</span><span>15 s</span><span>30 s</span><span>45 s</span><span>60 s</span></div>
+          <div style="margin-top:14px"><label class="toggle"><input type="checkbox" id="dialogT"> Dialog-Modus (zwei Stimmen)</label>
+            <div class="hint" style="margin-top:4px">Zeilen mit <span class="mono">A:</span> und <span class="mono">B:</span> beginnen.</div></div>
+          <div id="tagBox" hidden><label class="lab">Gefühle mitten im Text</label><div class="tagrow" id="tagRow"></div></div>
+          <details style="margin-top:12px;font-size:13px;color:var(--ink2)"><summary style="cursor:pointer;font-weight:600;color:var(--ink)">Tipps</summary>
+            <ul style="padding-left:18px;margin:8px 0 0">
+              <li><span class="mono">[pause]</span> = kurze Pause, <span class="mono">[pause 1.5]</span> = 1,5 s; Leerzeile = Absatz-Pause.</li>
+              <li>Zahlen ausschreiben, wenn die Aussprache wichtig ist.</li>
+              <li>Emojis und # werden beim Sprechen übersprungen.</li>
+              <li>Mit <b>Thorsten · Gefühle</b>: <span class="mono">[wütend]</span>, <span class="mono">[flüstern]</span>, <span class="mono">[müde]</span> …</li>
+              <li><kbd>Strg</kbd> + <kbd>Enter</kbd> erzeugt die Stimme.</li>
+            </ul></details>
+        </div>
+
+        <div class="card">
+          <div class="cardhead"><span class="num">2</span><h3>Stimme</h3><div class="spacer"></div>
+            <div class="seg" role="group" aria-label="Sprache" id="langSeg"><button data-lang="de" aria-pressed="true">Deutsch</button><button data-lang="en" aria-pressed="false">English</button><button data-lang="xx" aria-pressed="false">Weitere</button></div>
+          </div>
+          <div class="slots" id="slots" hidden>
+            <button class="slot" data-slot="A" aria-pressed="true"><small>Rolle A</small><span id="slotA">–</span></button>
+            <button class="slot" data-slot="B" aria-pressed="false"><small>Rolle B</small><span id="slotB">–</span></button>
+          </div>
+          <div id="otherLangs" hidden style="margin-top:10px"><select class="sel full" id="langSel" aria-label="Sprache wählen"><option>Sprachen werden geladen …</option></select></div>
+          <div class="voices" id="voices" role="list"></div>
+          <div id="speakerBox" hidden>
+            <label class="lab" id="speakerLab">Gefühl</label>
+            <div class="emo" id="emoRow"></div>
+            <div class="row" id="spkRow" hidden><input class="inp" style="width:110px" type="number" id="spkNum" min="0" value="0" aria-label="Sprecher-Nummer"><button class="btn small" id="spkRnd">🎲 Zufällig</button><span class="hint" id="spkInfo"></span></div>
+          </div>
+          <label class="lab">Klang</label>
+          <div class="chips" id="presetChips">
+            <button data-preset="normal">Normal</button><button data-preset="hype">⚡ Hype</button><button data-preset="erzaehler">🎙 Erzähler</button><button data-preset="doku">🎬 Doku</button><button data-preset="chipmunk">🐿 Chipmunk</button><button data-preset="monster">👹 Monster</button>
+          </div>
+          <div class="slider"><span>Tempo</span><input type="range" id="tempo" min="0.6" max="1.8" step="0.05" value="1"><output id="tempoO">1,00×</output></div>
+          <div class="slider"><span>Tonhöhe</span><input type="range" id="pitch" min="0.6" max="1.7" step="0.02" value="1"><output id="pitchO" title="Halbtöne">±0</output></div>
+          <div class="slider"><span>Ausdruck</span><input type="range" id="expr" min="0.2" max="1.6" step="0.05" value="1"><output id="exprO">100 %</output></div>
+          <div class="slider"><span>Satzpausen</span><input type="range" id="gap" min="0" max="1" step="0.05" value="0.2"><output id="gapO">0,20 s</output></div>
+          <label class="lab">Effekt</label>
+          <div class="chips" id="fxChips">
+            <button data-fx="none">Kein</button><button data-fx="robot">🤖 Roboter</button><button data-fx="phone">📞 Telefon</button><button data-fx="mega">📢 Megafon</button><button data-fx="hall">⛪ Halle</button><button data-fx="echo">🏔 Echo</button><button data-fx="radio">📻 Radio</button>
+          </div>
+          <div style="margin-top:12px"><label class="toggle"><input type="checkbox" id="loudT" checked> Laut & klar für Social Media</label></div>
+          <p class="hint" style="margin:10px 0 0">Stimmen werden einmalig geladen (20–115 MB) und im Browser gespeichert. Die Sprachausgabe läuft auf deinem Gerät.</p>
+        </div>
+
+        <div class="card span">
+          <div class="cardhead"><span class="num">3</span><h3>Ergebnis</h3></div>
+          <button class="btn prim big" id="genBtn"><span data-ic="wave"></span><span id="genLabel">Stimme erzeugen</span></button>
+          <div class="progress" id="vProg" hidden><i></i></div>
+          <div class="ptext" id="vText" aria-live="polite"></div>
+          <div class="wave" id="wave"><canvas id="waveCanvas"></canvas><div class="ph" id="wavePh">Hier erscheint deine Tonspur.<br>Klick hinein, um zu springen.</div></div>
+          <div class="player">
+            <button class="pbtn" id="playBtn" disabled aria-label="Abspielen"><span data-ic="play"></span></button>
+            <span class="time" id="timeO">0:00 / 0:00</span>
+          </div>
+          <div class="capline" id="capLine"><span class="hint">Untertitel laufen hier beim Abspielen mit.</span></div>
+          <div class="row" style="margin-top:12px">
+            <button class="btn small" id="dlWav" disabled><span data-ic="down"></span>WAV</button>
+            <button class="btn small" id="dlSrt" disabled><span data-ic="down"></span>SRT</button>
+            <button class="btn small" id="dlVtt" disabled><span data-ic="down"></span>VTT</button>
+            <button class="btn small" id="cpTxt" disabled><span data-ic="copy"></span>Text</button>
+          </div>
+          <div class="row" style="margin-top:8px">
+            <button class="btn" id="saveVoice" disabled><span data-ic="check"></span>In Bibliothek speichern</button>
+            <button class="btn dark" id="toVideo" disabled><span data-ic="film"></span>Video daraus machen</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TRANSKRIPTION ================= -->
+    <section class="view" id="v-transcribe" hidden>
+      <div class="grid2 split-b">
+        <div>
+          <div class="card">
+            <div class="cardhead"><span class="num">1</span><h3>Audio oder Video</h3></div>
+            <div class="drop" id="trDrop">
+              <input type="file" accept="audio/*,video/*" aria-label="Datei auswählen">
+              <span data-ic="upload"></span><b>Datei hierher ziehen oder klicken</b>
+              <span class="hint">MP4, MOV, WebM, MP3, WAV, M4A … · bleibt auf deinem Gerät</span>
+            </div>
+            <div id="trMediaBox" hidden style="margin-top:12px"></div>
+            <div class="row" style="margin-top:10px"><button class="btn small" id="trRecord"><span data-ic="mic"></span><span>Mit Mikrofon aufnehmen</span></button><span class="hint" id="trFileInfo"></span></div>
+          </div>
+          <div class="card">
+            <div class="cardhead"><span class="num">2</span><h3>Erkennung</h3></div>
+            <label class="lab">Sprache</label><select class="sel full" id="trLang"></select>
+            <label class="lab">Genauigkeit</label><div class="seg" id="trModel" role="group" aria-label="Modell"></div>
+            <div class="hint" id="trModelHint" style="margin-top:6px"></div>
+            <label class="lab">Aufgabe</label>
+            <div class="seg" id="trTask" role="group" aria-label="Aufgabe"><button data-t="transcribe" aria-pressed="true">Transkribieren</button><button data-t="translate" aria-pressed="false">Ins Englische übersetzen</button></div>
+            <button class="btn prim big" id="trGo" style="margin-top:16px" disabled><span data-ic="text"></span>Transkription starten</button>
+            <div class="progress" id="trProg" hidden><i></i></div>
+            <div class="ptext" id="trText" aria-live="polite"></div>
+            <p class="hint" style="margin:6px 0 0">Die Erkennung (Whisper) läuft lokal im Browser – mit WebGPU deutlich schneller. Das Modell wird beim ersten Mal geladen.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="cardhead"><span class="num">3</span><h3>Transkript</h3><div class="spacer"></div>
+            <span class="hint" id="trStats"></span>
+          </div>
+          <div id="trEmpty" class="empty"><b>Noch kein Transkript</b>Lade eine Datei hoch und starte die Erkennung. Du kannst den Text danach direkt bearbeiten.</div>
+          <div id="trResult" hidden>
+            <div class="row" style="margin-bottom:8px">
+              <div class="seg" id="trViewSeg" role="group" aria-label="Ansicht"><button data-v="segs" aria-pressed="true">Mit Zeiten</button><button data-v="plain" aria-pressed="false">Fließtext</button></div>
+              <div class="spacer" style="flex:1"></div>
+              <button class="btn small" id="trCopy"><span data-ic="copy"></span>Kopieren</button>
+            </div>
+            <div class="segs" id="trSegs"></div>
+            <textarea class="inp" id="trPlain" hidden rows="16" aria-label="Transkript als Fließtext"></textarea>
+            <div class="row" style="margin-top:12px">
+              <button class="btn small" data-ex="txt"><span data-ic="down"></span>TXT</button>
+              <button class="btn small" data-ex="srt"><span data-ic="down"></span>SRT</button>
+              <button class="btn small" data-ex="vtt"><span data-ic="down"></span>VTT</button>
+              <button class="btn small" data-ex="json"><span data-ic="down"></span>JSON</button>
+            </div>
+            <div class="row" style="margin-top:10px">
+              <button class="btn dark" id="trBurn"><span data-ic="film"></span>Untertitel ins Video brennen</button>
+              <button class="btn" id="trToStudio"><span data-ic="spark"></span>Als Skript für neues Video</button>
+              <button class="btn" id="trToVoice"><span data-ic="mic"></span>Neu vertonen</button>
+              <button class="btn" id="trSummary"><span data-ic="spark"></span>KI-Zusammenfassung</button>
+              <button class="btn" id="trSave"><span data-ic="check"></span>Speichern</button>
+            </div>
+            <div id="trSumBox" hidden class="note" style="margin-top:12px"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= STUDIO: TEXT → VIDEO ================= -->
+    <section class="view" id="v-studio" hidden>
+      <div class="studio">
+        <div>
+          <div class="card">
+            <div class="cardhead"><span class="num">★</span><h3>Vorlagen</h3><span class="hint">Fertige Beispiele – anklicken, anpassen, vertonen</span><div class="spacer"></div>
+              <div class="seg" id="tplFilter" role="group" aria-label="Sprache der Vorlagen"><button data-l="de" aria-pressed="true">Deutsch</button><button data-l="en" aria-pressed="false">English</button></div>
+            </div>
+            <div class="tpls" id="stTemplates"></div>
+          </div>
+          <div class="card">
+            <div class="cardhead"><span class="num">1</span><h3>Inhalt</h3><div class="spacer"></div>
+              <div class="seg" id="stMode" role="group" aria-label="Quelle"><button data-m="ai" aria-pressed="true">✨ KI-Idee</button><button data-m="text" aria-pressed="false">Eigener Text</button><button data-m="own" aria-pressed="false">Eigenes Video</button></div>
+            </div>
+            <div id="stAi">
+              <label class="lab">Worum geht's?</label>
+              <textarea class="inp" id="stTopic" rows="2" placeholder="z. B. 5 Fakten über Oktopusse, die niemand kennt"></textarea>
+              <div class="grid3" style="margin-top:4px;gap:10px">
+                <div><label class="lab">Format</label><select class="sel full" id="stFormat"><option>Fakten-Liste</option><option>Story / Erzählung</option><option>Tutorial / Anleitung</option><option>Produkt-Review</option><option>Mythos vs. Wahrheit</option><option>POV / Sketch</option><option>Motivation</option><option>News-Erklärung</option></select></div>
+                <div><label class="lab">Tonfall</label><select class="sel full" id="stTone"><option>locker & witzig</option><option>energisch & motivierend</option><option>ruhig & sachlich</option><option>spannend & dramatisch</option><option>freundlich & warm</option></select></div>
+                <div><label class="lab">Länge</label><select class="sel full" id="stLen"><option value="15">15 s</option><option value="30" selected>30 s</option><option value="45">45 s</option><option value="60">60 s</option><option value="90">90 s</option></select></div>
+              </div>
+              <label class="lab">Zusätzliche Wünsche (optional)</label>
+              <input class="inp" id="stExtra" placeholder="z. B. Zielgruppe Studenten, endet mit Frage an die Zuschauer">
+              <div class="row" style="margin-top:12px"><button class="btn prim" id="stGenAi"><span data-ic="spark"></span>Skript & Szenen mit KI erstellen</button><span class="hint" id="stAiHint"></span></div>
+            </div>
+            <div id="stText" hidden>
+              <label class="lab">Dein Skript – Leerzeile = neue Szene</label>
+              <textarea class="inp" id="stScript" rows="8" placeholder="Erster Absatz wird Szene 1 …&#10;&#10;Zweiter Absatz wird Szene 2 …"></textarea>
+              <div class="row" style="margin-top:10px"><button class="btn dark" id="stSplit">In Szenen aufteilen</button><span class="hint">Ohne KI · Emojis und Überschriften werden automatisch vorgeschlagen</span></div>
+            </div>
+            <div id="stOwn" hidden>
+              <div class="note">Lade dein eigenes Video in <a href="#/transcribe?captions">Transkription</a> hoch – danach „Untertitel ins Video brennen“. Dein Original-Ton bleibt erhalten, Autolab legt animierte Untertitel darüber.</div>
+            </div>
+            <div class="ptext" id="stMsg" aria-live="polite"></div>
+          </div>
+
+          <div class="card">
+            <div class="cardhead"><span class="num">2</span><h3>Szenen</h3><span class="hint" id="stSceneInfo"></span><div class="spacer"></div>
+              <button class="btn small" id="stAddScene"><span data-ic="plus"></span>Szene</button>
+            </div>
+            <div class="scenes" id="stScenes"><div class="empty"><b>Noch keine Szenen</b>Lass die KI ein Skript schreiben oder füge eigenen Text ein.</div></div>
+          </div>
+
+          <div class="card">
+            <div class="cardhead"><span class="num">3</span><h3>Stimme, Stil & Musik</h3></div>
+            <div class="grid2" style="gap:14px">
+              <div>
+                <label class="lab">Stimme</label>
+                <div class="row" style="flex-wrap:nowrap"><select class="sel full" id="stVoice"></select><a class="btn small" href="#/voice" title="Stimme fein einstellen"><span data-ic="gear"></span></a></div>
+                <label class="lab">Untertitel</label>
+                <div class="chips" id="stCap"><button data-cap="pop">Pop</button><button data-cap="box">Box</button><button data-cap="line">Zeile</button><button data-cap="off">Aus</button></div>
+                <div class="row" style="margin-top:8px">
+                  <select class="sel" id="stCapWords" aria-label="Wörter pro Einblendung"><option value="1">1 Wort</option><option value="2">2 Wörter</option><option value="3">3 Wörter</option><option value="5">5 Wörter</option></select>
+                  <select class="sel" id="stCapPos" aria-label="Position"><option value="0.62">Unten</option><option value="0.5">Mitte</option><option value="0.75">Ganz unten</option></select>
+                  <select class="sel" id="stFont" aria-label="Schrift"><option value="montserrat">Montserrat</option><option value="anton">Anton</option><option value="inter">Inter</option></select>
+                </div>
+                <label class="lab">Titel oben (optional)</label>
+                <input class="inp" id="stTitle" maxlength="60" placeholder="z. B. 3 Fakten, die du nicht kennst">
+              </div>
+              <div>
+                <label class="lab">Hintergrund</label>
+                <div class="chips" id="stBg"><button data-bg="gradient">Verlauf</button><button data-bg="bars">Equalizer</button><button data-bg="orb">Orb</button><button data-bg="black">Dunkel</button></div>
+                <label class="lab">Farbwelt</label>
+                <div class="row" id="stColors" style="gap:6px"></div>
+                <div class="row" style="margin-top:8px;gap:16px">
+                  <label class="toggle"><input type="checkbox" id="stVary"> Farbe pro Szene</label>
+                  <label class="toggle"><input type="checkbox" id="stHeads"> Szenen-Überschriften</label>
+                </div>
+                <label class="lab">Musik (lizenzfrei, wird generiert)</label>
+                <div class="row" style="flex-wrap:nowrap"><select class="sel" id="stMusic"></select><input type="range" id="stMusicVol" min="0" max="0.6" step="0.02" aria-label="Musik-Lautstärke"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage">
+          <div class="card">
+            <div class="phone"><canvas id="stCanvas" width="540" height="960" aria-label="Video-Vorschau"></canvas></div>
+            <input type="range" class="scrub" id="stScrub" min="0" max="1" step="0.01" value="0" aria-label="Zeitleiste" disabled>
+            <div class="row" style="justify-content:space-between"><span class="time" id="stTime">0:00 / 0:00</span><span class="hint" id="stDirty"></span></div>
+            <button class="btn prim big" id="stRender" style="margin-top:10px"><span data-ic="wave"></span><span id="stRenderLabel">Vertonen & Vorschau</span></button>
+            <div class="row" style="margin-top:8px">
+              <button class="btn" id="stPlay" disabled style="flex:1"><span data-ic="play"></span><span>Abspielen</span></button>
+              <button class="btn dark" id="stExport" disabled style="flex:1"><span data-ic="down"></span>Exportieren</button>
+            </div>
+            <div class="progress" id="stProg" hidden><i></i></div>
+            <div class="ptext" id="stProgText" aria-live="polite"></div>
+            <button class="btn big" id="stPost" disabled style="margin-top:6px"><span data-ic="send"></span>Auf TikTok veröffentlichen</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VERÖFFENTLICHEN ================= -->
+    <section class="view" id="v-publish" hidden>
+      <div class="grid2 split-c">
+        <div class="card">
+          <div class="cardhead"><h3>Video auswählen</h3></div>
+          <div class="lib" id="pubPick"></div>
+        </div>
+        <div class="card">
+          <div class="cardhead"><h3>So kommt dein Video auf TikTok</h3></div>
+          <div class="share-opts">
+            <div class="sopt"><span class="ic"><span data-ic="phone"></span></span><div><b>Am Handy: Teilen → TikTok</b><p>Öffne Autolab auf dem Handy, tippe bei einem Video auf „Veröffentlichen“ → „Teilen“ und wähle TikTok. Das Video landet direkt im TikTok-Editor.</p></div></div>
+            <div class="sopt"><span class="ic"><span data-ic="globe"></span></span><div><b>Am Computer: TikTok Studio</b><p>Autolab lädt das Video herunter, kopiert Caption & Hashtags und öffnet TikTok Studio zum Hochladen.</p></div></div>
+            <div class="sopt"><span class="ic"><span data-ic="link"></span></span><div><b>Direkt posten (TikTok-API)</b><p id="pubApiInfo">Mit eigenem Autolab-Server und TikTok-Entwickler-App kann Autolab direkt posten oder als Entwurf an TikTok senden.</p><a class="btn small" href="#/settings">Einrichten</a></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= EINSTELLUNGEN ================= -->
+    <section class="view" id="v-settings" hidden>
+      <div class="grid2">
+        <div class="card">
+          <div class="cardhead"><span class="ic"></span><h3>KI (Claude)</h3><div class="spacer"></div><span class="pill" id="aiPill">nicht verbunden</span></div>
+          <p class="hint" style="margin-top:0">Für „Text → Video mit KI“, Zusammenfassungen, Captions und „KI verbessern“. Du brauchst einen eigenen API-Schlüssel von <a href="https://console.anthropic.com/" target="_blank" rel="noopener">console.anthropic.com</a>. Der Schlüssel wird nur in diesem Browser gespeichert und direkt an Anthropic gesendet.</p>
+          <label class="lab" for="setKey">API-Schlüssel</label>
+          <div class="row" style="flex-wrap:nowrap"><input class="inp mono" id="setKey" type="password" autocomplete="off" placeholder="sk-ant-…"><button class="btn" id="setKeyShow">Zeigen</button></div>
+          <label class="lab" for="setModel">Modell</label>
+          <select class="sel full" id="setModel">
+            <option value="claude-opus-5-5">Claude Opus 5.5 – beste Qualität (empfohlen)</option>
+            <option value="claude-sonnet-5-5">Claude Sonnet 5.5 – schnell & günstiger</option>
+            <option value="claude-haiku-5-5">Claude Haiku 5.5 – am günstigsten</option>
+          </select>
+          <div class="row" style="margin-top:12px"><button class="btn prim" id="setKeySave">Speichern</button><button class="btn" id="setKeyTest">Verbindung testen</button><button class="btn ghost danger" id="setKeyDel">Entfernen</button></div>
+          <div class="ptext" id="setKeyMsg"></div>
+          <div class="note warn" style="margin-top:10px"><b>Hinweis:</b> Nutze Autolab mit eigenem Schlüssel nur auf deinem eigenen Gerät. Jeder, der Zugriff auf diesen Browser hat, könnte den Schlüssel verwenden. Kosten entstehen pro Anfrage bei Anthropic.</div>
+        </div>
+
+        <div class="card">
+          <div class="cardhead"><h3>TikTok</h3><div class="spacer"></div><span class="pill" id="ttPill">Teilen per Datei</span></div>
+          <p class="hint" style="margin-top:0">Ohne Einrichtung kannst du Videos jederzeit per Teilen-Menü (Handy) oder TikTok Studio (Computer) hochladen. Für <b>direktes Posten</b> verlangt TikTok eine registrierte Entwickler-App und einen Server, der die Anmeldung sicher abwickelt. Autolab liefert diesen Server mit: <span class="mono">autolab/server/tiktok-server.mjs</span>.</p>
+          <label class="lab" for="setServer">Adresse deines Autolab-Servers</label>
+          <input class="inp mono" id="setServer" placeholder="http://localhost:8787">
+          <label class="lab" for="setSecret">Server-Passwort (AUTOLAB_SECRET, optional)</label>
+          <input class="inp mono" id="setSecret" type="password" autocomplete="off" placeholder="nur nötig, wenn der Server öffentlich erreichbar ist">
+          <div class="row" style="margin-top:12px"><button class="btn prim" id="setServerSave">Speichern & prüfen</button><button class="btn" id="setTtLogin">Mit TikTok verbinden</button><button class="btn ghost danger" id="setTtLogout" hidden>Trennen</button></div>
+          <div class="ptext" id="setServerMsg"></div>
+          <details style="margin-top:8px;font-size:13px;color:var(--ink2)"><summary style="cursor:pointer;font-weight:600;color:var(--ink)">Einrichtung in 4 Schritten</summary>
+            <ol style="padding-left:18px;margin:8px 0 0">
+              <li>Auf <a href="https://developers.tiktok.com/" target="_blank" rel="noopener">developers.tiktok.com</a> eine App anlegen, Produkte <b>Login Kit</b> und <b>Content Posting API</b> hinzufügen, Scopes <span class="mono">user.info.basic, video.upload, video.publish</span>.</li>
+              <li>Als Redirect-URI <span class="mono">http://localhost:8787/auth/callback</span> (bzw. deine Server-Adresse) eintragen.</li>
+              <li>Server starten: <span class="mono">TIKTOK_CLIENT_KEY=… TIKTOK_CLIENT_SECRET=… node autolab/server/tiktok-server.mjs</span></li>
+              <li>Hier die Adresse eintragen und „Mit TikTok verbinden“. Bis TikTok deine App geprüft hat, sind direkte Posts nur als „privat“ möglich – Entwürfe funktionieren immer.</li>
+            </ol></details>
+        </div>
+
+        <div class="card">
+          <div class="cardhead"><h3>Standards</h3></div>
+          <label class="lab" for="setStt">Transkriptions-Modell</label><select class="sel full" id="setStt"></select>
+          <label class="lab" for="setTag">Standard-Hashtags (ohne #)</label><input class="inp" id="setTag" placeholder="z. B. lernenmittiktok fakten">
+          <label class="lab">Erscheinungsbild</label>
+          <div class="seg" id="setTheme" role="group" aria-label="Thema"><button data-th="auto">Automatisch</button><button data-th="light">Hell</button><button data-th="dark">Dunkel</button></div>
+        </div>
+
+        <div class="card">
+          <div class="cardhead"><h3>Daten & Speicher</h3></div>
+          <p class="hint" style="margin-top:0">Projekte, Stimmen und Modelle werden nur lokal in diesem Browser gespeichert.</p>
+          <div class="row"><span class="hint" id="setStore"></span></div>
+          <div class="row" style="margin-top:10px">
+            <button class="btn" id="setVoices">Gespeicherte Stimmen verwalten</button>
+            <button class="btn danger" id="setWipe"><span data-ic="trash"></span>Alle Projekte löschen</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<canvas id="exportCanvas" width="1080" height="1920" aria-hidden="true"></canvas>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="js/core.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/render.js"></script>
+<script src="js/templates.js"></script>
+<script src="js/views/dashboard.js"></script>
+<script src="js/views/voice.js"></script>
+<script src="js/views/transcribe.js"></script>
+<script src="js/views/studio.js"></script>
+<script src="js/views/publish.js"></script>
+<script src="js/views/settings.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
