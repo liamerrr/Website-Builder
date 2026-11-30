@@ -1,11 +1,57 @@
 {
   "ortBase": "piper/",
   "phWasm": "piper/phonemize.wasm",
-  "phData": ["piper/phonemize.data.0.wasm", "piper/phonemize.data.1.wasm"],
+  "phData": [
+    "piper/phonemize.data.0.wasm",
+    "piper/phonemize.data.1.wasm"
+  ],
   "voices": {
-    "de_DE-thorsten-low": { "label": "Thorsten", "desc": "Männlich, klar – in Autolab enthalten", "g": "m", "size": 63104526, "json": "voices/thorsten.json",
-      "parts": ["voices/thorsten.onnx.0.wasm", "voices/thorsten.onnx.1.wasm", "voices/thorsten.onnx.2.wasm", "voices/thorsten.onnx.3.wasm", "voices/thorsten.onnx.4.wasm"] },
-    "de_DE-eva_k-x_low": { "label": "Eva", "desc": "Weiblich, schnell geladen – in Autolab enthalten", "g": "w", "size": 20628813, "json": "voices/eva.json",
-      "parts": ["voices/eva.onnx.0.wasm", "voices/eva.onnx.1.wasm"] }
+    "de_DE-thorsten-low": {
+      "label": "Thorsten",
+      "desc": "Männlich, klar – in Autolab enthalten",
+      "g": "m",
+      "size": 63104526,
+      "json": "voices/thorsten.json",
+      "parts": [
+        "voices/thorsten.onnx.0.wasm",
+        "voices/thorsten.onnx.1.wasm",
+        "voices/thorsten.onnx.2.wasm",
+        "voices/thorsten.onnx.3.wasm",
+        "voices/thorsten.onnx.4.wasm"
+      ]
+    },
+    "de_DE-eva_k-x_low": {
+      "label": "Eva",
+      "desc": "Weiblich, schnell geladen – in Autolab enthalten",
+      "g": "w",
+      "size": 20628813,
+      "json": "voices/eva.json",
+      "parts": [
+        "voices/eva.onnx.0.wasm",
+        "voices/eva.onnx.1.wasm"
+      ]
+    }
+  },
+  "stt": {
+    "de": {
+      "label": "Deutsch",
+      "size": 46476437,
+      "parts": [
+        "stt/de.tgz.0.wasm",
+        "stt/de.tgz.1.wasm",
+        "stt/de.tgz.2.wasm",
+        "stt/de.tgz.3.wasm"
+      ]
+    },
+    "en": {
+      "label": "Englisch",
+      "size": 41184862,
+      "parts": [
+        "stt/en.tgz.0.wasm",
+        "stt/en.tgz.1.wasm",
+        "stt/en.tgz.2.wasm",
+        "stt/en.tgz.3.wasm"
+      ]
+    }
   }
 }

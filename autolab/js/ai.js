@@ -148,10 +148,53 @@ self.onmessage = async ({ data }) => {
     self.postMessage({ type: 'done', out });
   } catch (e) { self.postMessage({ type: 'error', message: String(e && e.message || e) }); }
 };`;
+/* ---------- Vosk (Kaldi) – mitgelieferte Erkennung für die Claude-Ansicht ----------
+   Whisper braucht Downloads von Hugging Face, die dort gesperrt sind. Vosk läuft als
+   einzelnes Skript; die Sprachmodelle liegen als Teile neben der Seite. */
+const VOSK_SRC = 'https://cdn.jsdelivr.net/npm/vosk-browser@0.0.8/dist/vosk.js';
+async function voskRun(audio16k, { language }, onMsg) {
+  const lang = LOCAL.stt[language] ? language : Object.keys(LOCAL.stt)[0];
+  const m = LOCAL.stt[lang];
+  onMsg(0.03, 'Lade Spracherkennung …');
+  await loadScript(VOSK_SRC);
+  if (!STT.vosk || STT.voskLang !== lang) {
+    const bytes = await fetchParts(m.parts, g => onMsg(0.03 + 0.37 * g / m.size, `Lade Sprachmodell (${m.label}) … ${Math.round(g / m.size * 100)} %`));
+    const url = URL.createObjectURL(new Blob([bytes], { type: 'application/gzip' }));
+    onMsg(0.42, 'Entpacke Sprachmodell …');
+    try { STT.vosk && STT.vosk.terminate(); } catch {}
+    STT.vosk = await Vosk.createModel(url); STT.voskLang = lang;
+    URL.revokeObjectURL(url);
+  }
+  const rec = new STT.vosk.KaldiRecognizer(16000); rec.setWords(true);
+  const step = 16000; const chunks = Math.ceil(audio16k.length / step);
+  const results = []; let seen = 0;
+  const done = new Promise((res, rej) => {
+    const tick = () => { seen++; if (seen % 20 === 0) onMsg(0.45 + 0.53 * Math.min(1, seen / chunks), `Erkenne Sprache … ${Math.round(Math.min(1, seen / chunks) * 100)} %`); if (seen === chunks + 1) res(); };
+    rec.on('result', msg => { if (msg.result && msg.result.result && msg.result.result.length) results.push(msg.result); tick(); });
+    rec.on('partialresult', tick);
+    rec.on('error', msg => rej(new Error(msg.error || 'Erkennung fehlgeschlagen')));
+  });
+  for (let i = 0; i < chunks; i++) rec.acceptWaveformFloat(audio16k.slice(i * step, (i + 1) * step).map(v => v * (window.__voskScale ?? 32767)), 16000);
+  rec.retrieveFinalResult();
+  await done;
+  try { rec.remove(); } catch {}
+  // In kurze Abschnitte (≤ 8 Wörter, an Pausen getrennt) aufteilen – mit echten Wortzeiten
+  const chunksOut = [];
+  for (const r of results) {
+    let cur = [];
+    r.result.forEach((w, i) => {
+      const nx = r.result[i + 1]; cur.push(w);
+      if (!nx || cur.length >= 8 || nx.start - w.end > 0.45) { chunksOut.push({ text: cur.map(x => x.word).join(' '), timestamp: [cur[0].start, cur[cur.length - 1].end] }); cur = []; }
+    });
+  }
+  chunksOut.forEach(c => { c.text = ' ' + c.text.charAt(0).toUpperCase() + c.text.slice(1); });
+  return { text: chunksOut.map(c => c.text).join(''), chunks: chunksOut, engine: 'vosk' };
+}
 const STT = {
   worker: null,
   run(audio16k, { model, language, task }, onMsg) {
     if (window.__autolabSTT) return window.__autolabSTT(audio16k, { model, language, task }, onMsg);
+    if (LOCAL && LOCAL.stt) return voskRun(audio16k, { language }, onMsg);
     return new Promise((res, rej) => {
       if (!this.worker) {
         try { this.worker = new Worker(URL.createObjectURL(new Blob([STT_WORKER], { type: 'text/javascript' })), { type: 'module' }); }

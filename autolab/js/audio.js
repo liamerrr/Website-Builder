@@ -103,7 +103,7 @@ class PiperEngine {
     this.ph = { wasm: wasm.buffer, data: data.buffer };
     this.setState('ok', 'Stimmen bereit');
   }
-  async phonemize(text, voice) {
+  async phonemize(text, voice, idMap) {
     const lines = [];
     const mod = await createPiperPhonemize({
       print: l => lines.push(l), printErr: l => console.warn('[espeak]', l),
@@ -112,7 +112,16 @@ class PiperEngine {
     });
     mod.callMain(['-l', voice, '--input', JSON.stringify([{ text }]), '--espeak_data', '/espeak-ng-data']);
     const ids = [];
-    for (const l of lines) { try { const j = JSON.parse(l); if (j.phoneme_ids) ids.push(...j.phoneme_ids); } catch {} }
+    for (const l of lines) {
+      let j; try { j = JSON.parse(l); } catch { continue; }
+      if (idMap && j.phonemes && idMap['^'] && idMap['$'] && idMap['_']) {
+        // Laute mit der Tabelle DIESES Modells in Nummern übersetzen (wie Piper selbst):
+        // ^ _ (Laut _)* $ – unbekannte Laute werden übersprungen
+        const pad = idMap['_'][0]; ids.push(idMap['^'][0], pad);
+        for (const ph of j.phonemes) if (idMap[ph]) ids.push(idMap[ph][0], pad);
+        ids.push(idMap['$'][0]);
+      } else if (j.phoneme_ids) ids.push(...j.phoneme_ids);
+    }
     return ids;
   }
   async load(key, onMsg) {
@@ -129,7 +138,7 @@ class PiperEngine {
   async synth(text, key, { length = 1, noise = 1, sid = 0 } = {}, onMsg) {
     key = realVoice(key);
     const { session, cfg } = await this.load(key, onMsg);
-    const ids = await this.phonemize(text, cfg.espeak.voice);
+    const ids = await this.phonemize(text, cfg.espeak.voice, cfg.phoneme_id_map);
     if (!ids.length) return { pcm: new Float32Array(0), sampleRate: cfg.audio.sample_rate };
     const inf = cfg.inference || {};
     const feeds = {

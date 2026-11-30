@@ -6,7 +6,7 @@ Webserver öffnen (z. B. `python3 -m http.server` im Ordner `autolab`, dann http
 
 ## Online öffnen
 
-- **Claude-Artifact (privat):** https://claude.ai/artifact/U78fjngCGLE81yoB77a1y8 – KI läuft dort über das Claude-Konto, Speichern über Claude. Weil Hugging Face dort gesperrt ist, bringt die Artifact-Version Sprach-Engine und zwei deutsche Stimmen (Thorsten, Eva) als eigene Dateien mit. Transkription (Whisper) braucht weiterhin den direkten Link.
+- **Claude-Artifact (privat):** https://claude.ai/artifact/U78fjngCGLE81yoB77a1y8 – KI läuft dort über das Claude-Konto, Speichern über Claude. Weil Hugging Face dort gesperrt ist, bringt die Artifact-Version Sprach-Engine und zwei deutsche Stimmen (Thorsten, Eva) als eigene Dateien mit. Für die Transkription nutzt sie Vosk (Kaldi, Apache-2.0) mit kleinen Modellen für Deutsch und Englisch; die direkte Version nutzt Whisper.
 - **Vollständig:** über GitHub Pages (Settings → Pages → Branch wählen) oder einen eigenen Webserver.
 - Neu bauen fürs Artifact: `python3 autolab/build-artifact.py <ausgabe.html> autolab/stimmen-paket.json`
 
@@ -15,7 +15,8 @@ Webserver öffnen (z. B. `python3 -m http.server` im Ordner `autolab`, dann http
 `stimmen-paket.json` beschreibt die mitgelieferten Dateien (nicht im Repo, zu groß). Herkunft:
 `ort-wasm-simd.wasm` aus npm `onnxruntime-web@1.18.0`, `phonemize.wasm`/`.data` aus npm
 `@diffusionstudio/piper-wasm@1.0.0`, Stimmen aus github.com/rhasspy/piper/releases/v0.0.2
-(`voice-de-thorsten-low`, CC0; `voice-de-eva_k-x-low`, M-AILABS). Große Dateien werden mit
+(`voice-de-thorsten-low`, CC0; `voice-de-eva_k-x-low`, M-AILABS). Vosk-Modelle `vosk-model-small-de-0.15` / `-en-us-0.15` (Alpha Cephei, Apache-2.0) aus dem gh-pages-Zweig von ccoreilly/vosk-browser, Skript `vosk-browser@0.0.8` vom CDN.
+Große Dateien werden mit
 `split` in Teile unter 15 MB zerlegt und mit der Endung `.wasm` veröffentlicht (erlaubter Binärtyp).
 
 ## Bereiche

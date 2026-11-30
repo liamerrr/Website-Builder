@@ -15,6 +15,16 @@ App.view('transcribe', {
     $$('#trModel button').forEach(b => b.onclick = () => { $$('#trModel button').forEach(x => x.setAttribute('aria-pressed', x === b)); store.set('sttModel', b.dataset.m); hint(); });
     hint();
     $$('#trTask button').forEach(b => b.onclick = () => $$('#trTask button').forEach(x => x.setAttribute('aria-pressed', x === b)));
+    if (LOCAL && LOCAL.stt) {
+      // Claude-Ansicht: mitgelieferte Vosk-Erkennung (Deutsch/Englisch), ohne Modellwahl und Übersetzen
+      $('#trLang').innerHTML = Object.entries(LOCAL.stt).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('');
+      $('#trLang').value = LOCAL.stt[store.get('sttLang', 'de')] ? store.get('sttLang', 'de') : 'de';
+      $('#trModel').hidden = true; $('#trTask').hidden = true;
+      $$('#v-transcribe .lab').forEach(l => { if (/Genauigkeit|Aufgabe/.test(l.textContent)) l.hidden = true; });
+      $('#trModelHint').textContent = 'Erkennung: Vosk, in Autolab enthalten (Deutsch ca. 46 MB, Englisch ca. 41 MB, einmal pro Sitzung geladen). Ohne Satzzeichen – die kann die KI ergänzen.';
+      const note = [...$$('#v-transcribe .hint')].find(h => /Whisper/.test(h.textContent)); if (note) note.textContent = 'Die Erkennung läuft lokal in deinem Browser – deine Datei wird nicht hochgeladen.';
+    }
+    $('#trPunct').onclick = () => this.punctuate();
     $$('#trViewSeg button').forEach(b => b.onclick = () => { $$('#trViewSeg button').forEach(x => x.setAttribute('aria-pressed', x === b)); this.showPlain(b.dataset.v === 'plain'); });
     bindDrop($('#trDrop'), f => this.setFile(f));
     $('#trGo').onclick = () => this.run();
@@ -78,7 +88,7 @@ App.view('transcribe', {
       this.duration = dec.duration; this.lang = task === 'translate' ? 'en' : (lang === 'auto' ? 'de' : lang);
       this.projectId = null; this.renderSegs();
       this.prog(1, `✓ ${this.segs.length} Abschnitte aus ${mmss(dec.duration)} erkannt (${fmt((performance.now() - t0) / 1000, 1)} s).`);
-    } catch (e) { console.error(e); this.prog(1, '⚠ ' + (HOST.inClaude && !window.__autolabSTT ? 'Die Spracherkennung kann in der Claude-Ansicht nicht geladen werden (Modell-Downloads sind dort gesperrt). Öffne Autolab über den direkten Link, um zu transkribieren.' : e.message)); }
+    } catch (e) { console.error(e); this.prog(1, '⚠ ' + (HOST.inClaude && !(LOCAL && LOCAL.stt) && !window.__autolabSTT ? 'Die Spracherkennung kann in der Claude-Ansicht nicht geladen werden (Modell-Downloads sind dort gesperrt). Öffne Autolab über den direkten Link, um zu transkribieren.' : e.message)); }
     finally { this.busy = false; $('#trGo').disabled = false; }
   },
   renderSegs() {
@@ -119,6 +129,26 @@ App.view('transcribe', {
   burn() {
     if (!this.file) return toast('Für eingebrannte Untertitel wird die Originaldatei benötigt.');
     App.go('studio', { own: { file: this.file, segments: this.segs.map(s => ({ ...s })), title: this.baseName() } });
+  },
+  /** Satzzeichen und Großschreibung per KI ergänzen – Abschnitte und Zeiten bleiben gleich */
+  async punctuate() {
+    if (!AI.ready) { toast('Für die KI in den Optionen einen Claude-Schlüssel hinterlegen.'); return App.go('optionen'); }
+    if (!this.segs.length) return;
+    const btn = $('#trPunct'); btn.disabled = true; this.prog(0.5, 'KI setzt Satzzeichen …');
+    try {
+      const schema = { type: 'object', additionalProperties: false, required: ['lines'], properties: { lines: { type: 'array', items: { type: 'string' } } } };
+      const out = [];
+      for (let i = 0; i < this.segs.length; i += 120) {
+        const part = this.segs.slice(i, i + 120).map(s => s.text);
+        const r = await AI.json('You restore punctuation and capitalization in speech-recognition transcripts. Never add, remove or reorder words, except fixing obvious misrecognitions of common words. Keep exactly one output line per input line.',
+          `Language: ${this.lang === 'en' ? 'English' : 'German'}. Fix punctuation and capitalization of these ${part.length} transcript lines (they belong together, sentences may continue across lines). Return the same number of lines.\n\n${JSON.stringify(part)}`, schema);
+        if (!r.lines || r.lines.length !== part.length) throw new Error('Die KI hat die Abschnitte verändert – bitte erneut versuchen.');
+        out.push(...r.lines);
+      }
+      out.forEach((t, i) => { this.segs[i].text = t.trim(); });
+      this.renderSegs(); this.prog(1, '✓ Satzzeichen und Großschreibung ergänzt.');
+    } catch (e) { this.prog(1, '⚠ ' + e.message); }
+    finally { btn.disabled = false; }
   },
   async summary() {
     if (!AI.ready) { toast('Für KI-Zusammenfassungen in den Einstellungen einen Claude-Schlüssel hinterlegen.'); return App.go('optionen'); }
