@@ -3,7 +3,7 @@
    Veröffentlichen auf TikTok
    1) Handy: Web-Share mit Datei → TikTok-App
    2) Computer: Download + Caption kopieren + TikTok Studio öffnen
-   3) Direkt per Content Posting API über den eigenen Autolab-Server
+   3) Direkt per Content Posting API über den eigenen Clipsmith-Server
    ========================================================================= */
 const TT = {
   get server() { return (store.get('ttServer', '') || '').replace(/\/+$/, ''); },
@@ -52,9 +52,9 @@ async function openPublish(id) {
       <input class="inp" id="pbTags" value="${esc(tags.map(t => '#' + t.replace(/^#/, '')).join(' '))}">
       <div class="row" style="margin-top:8px"><button class="btn small" id="pbAi">${ic('spark')}Mit KI schreiben</button><span class="hint" id="pbLen"></span></div>
       <div class="share-opts" style="margin-top:16px">
-        <div class="sopt"><span class="ic">${ic('phone')}</span><div><b>${canShare ? 'Teilen → TikTok-App' : 'Teilen (am Handy)'}</b><p>${canShare ? 'Öffnet das Teilen-Menü deines Geräts – dort TikTok wählen. Die Beschreibung wird vorher kopiert.' : 'Dieses Gerät kann Videos nicht direkt teilen. Öffne Autolab am Handy oder nutze TikTok Studio.'}</p><button class="btn small prim" id="pbShare" ${canShare ? '' : 'disabled'}>${ic('share')}Teilen …</button></div></div>
+        <div class="sopt"><span class="ic">${ic('phone')}</span><div><b>${canShare ? 'Teilen → TikTok-App' : 'Teilen (am Handy)'}</b><p>${canShare ? 'Öffnet das Teilen-Menü deines Geräts – dort TikTok wählen. Die Beschreibung wird vorher kopiert.' : 'Dieses Gerät kann Videos nicht direkt teilen. Öffne Clipsmith am Handy oder nutze TikTok Studio.'}</p><button class="btn small prim" id="pbShare" ${canShare ? '' : 'disabled'}>${ic('share')}Teilen …</button></div></div>
         <div class="sopt"><span class="ic">${ic('globe')}</span><div><b>TikTok Studio (Computer)</b><p>Lädt das Video herunter, kopiert Beschreibung & Hashtags und öffnet TikTok Studio zum Hochladen.</p><a class="btn small dark" id="pbStudio" href="https://www.tiktok.com/tiktokstudio/upload" target="_blank" rel="noopener">${ic('upload')}Video speichern & TikTok Studio öffnen</a></div></div>
-        <div class="sopt"><span class="ic">${ic('send')}</span><div><b>Direkt posten</b><p id="pbApiTxt">${TT.server ? (TT.connected ? `Verbunden als <b>${esc(TT.status.user && TT.status.user.display_name || 'TikTok-Konto')}</b>.` : 'Server eingetragen, aber nicht mit TikTok verbunden.') : 'Benötigt deinen Autolab-Server (Einstellungen → TikTok).'}</p>
+        <div class="sopt"><span class="ic">${ic('send')}</span><div><b>Direkt posten</b><p id="pbApiTxt">${TT.server ? (TT.connected ? `Verbunden als <b>${esc(TT.status.user && TT.status.user.display_name || 'TikTok-Konto')}</b>.` : 'Server eingetragen, aber nicht mit TikTok verbunden.') : 'Benötigt deinen Clipsmith-Server (Einstellungen → TikTok).'}</p>
           <div id="pbApi" ${TT.connected ? '' : 'hidden'}>
             <div class="row"><select class="sel" id="pbPrivacy" aria-label="Sichtbarkeit"><option value="SELF_ONLY">Nur ich</option></select>
               <label class="toggle" style="font-weight:500"><input type="checkbox" id="pbCom" checked> Kommentare</label></div>
@@ -120,6 +120,6 @@ App.view('publish', {
     const g = $('#pubPick'); g.innerHTML = '';
     if (!vids.length) g.innerHTML = `<div class="empty" style="grid-column:1/-1"><b>Noch keine Videos</b>Erstelle im Studio ein Video – danach kannst du es hier veröffentlichen.<div style="margin-top:12px"><a class="btn prim" href="#studio">${ic('film')}Zum Studio</a></div></div>`;
     vids.forEach(p => g.appendChild(projectCard(p, { compact: true, pick: x => openPublish(x.id) })));
-    $('#pubApiInfo').innerHTML = TT.connected ? `Verbunden als <b>${esc(TT.status.user && TT.status.user.display_name || 'TikTok-Konto')}</b> – du kannst direkt posten.` : 'Mit eigenem Autolab-Server und TikTok-Entwickler-App kann Autolab direkt posten oder als Entwurf an TikTok senden.';
+    $('#pubApiInfo').innerHTML = TT.connected ? `Verbunden als <b>${esc(TT.status.user && TT.status.user.display_name || 'TikTok-Konto')}</b> – du kannst direkt posten.` : 'Mit eigenem Clipsmith-Server und TikTok-Entwickler-App kann Clipsmith direkt posten oder als Entwurf an TikTok senden.';
   }
 });

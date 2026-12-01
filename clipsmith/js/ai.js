@@ -4,7 +4,7 @@
    ========================================================================= */
 
 /* ---------- Claude (Messages API, direkt aus dem Browser mit eigenem Schlüssel) ----------
-   Hinweis: Autolab ist eine statische Seite ohne Build-Schritt, darum ein schlichter
+   Hinweis: Clipsmith ist eine statische Seite ohne Build-Schritt, darum ein schlichter
    fetch-Aufruf statt des SDK. Der Schlüssel bleibt im Browser (localStorage). */
 const AI = {
   get key() { return store.get('aiKey', ''); },

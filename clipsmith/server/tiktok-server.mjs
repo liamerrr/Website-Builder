@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /* =========================================================================
-   Autolab – TikTok-Server (Login + Content Posting API)
+   Clipsmith – TikTok-Server (Login + Content Posting API)
    -------------------------------------------------------------------------
    Kleiner Node-Server (Node 18+, keine Abhängigkeiten). Er erledigt, was ein
    Browser allein nicht darf: die TikTok-Anmeldung mit Client-Secret und den
    Upload an die Content Posting API.
 
    Start:
-     TIKTOK_CLIENT_KEY=xxx TIKTOK_CLIENT_SECRET=yyy node autolab/server/tiktok-server.mjs
+     TIKTOK_CLIENT_KEY=xxx TIKTOK_CLIENT_SECRET=yyy node clipsmith/server/tiktok-server.mjs
 
    Umgebungsvariablen:
      TIKTOK_CLIENT_KEY      (Pflicht) aus developers.tiktok.com
@@ -15,7 +15,7 @@
      PORT                   Standard 8787
      PUBLIC_URL             Adresse dieses Servers, Standard http://localhost:PORT
                             (Redirect-URI in der TikTok-App: PUBLIC_URL/auth/callback)
-     ALLOWED_ORIGINS        Kommagetrennt, woher die Autolab-Seite geladen wird.
+     ALLOWED_ORIGINS        Kommagetrennt, woher die Clipsmith-Seite geladen wird.
                             Standard: * (für lokale Nutzung). Bei öffentlichem Server setzen!
      AUTOLAB_SECRET         Optionales Passwort; die App schickt es als x-autolab-key.
                             Unbedingt setzen, wenn der Server öffentlich erreichbar ist.
@@ -97,7 +97,7 @@ function readBody(req, limit) {
 }
 const html = (res, title, text, back) => {
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-  res.end(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><body style="font:16px system-ui;display:grid;place-items:center;min-height:90vh;background:#0b0b10;color:#eee;text-align:center"><div><h1 style="font-size:22px">${title}</h1><p>${text}</p>${back ? `<p><a style="color:#a78bfa" href="${back}">Zurück zu Autolab</a></p>` : ''}<p style="color:#888;font-size:13px">Dieses Fenster kann geschlossen werden.</p></div></body>`);
+  res.end(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><body style="font:16px system-ui;display:grid;place-items:center;min-height:90vh;background:#0b0b10;color:#eee;text-align:center"><div><h1 style="font-size:22px">${title}</h1><p>${text}</p>${back ? `<p><a style="color:#a78bfa" href="${back}">Zurück zu Clipsmith</a></p>` : ''}<p style="color:#888;font-size:13px">Dieses Fenster kann geschlossen werden.</p></div></body>`);
 };
 const escHtml = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -118,11 +118,11 @@ const server = http.createServer(async (req, res) => {
     }
     if (url.pathname === '/auth/callback') {
       const st = pendingStates.get(url.searchParams.get('state') || '');
-      if (!st) return html(res, 'Anmeldung ungültig', 'Der Anmeldevorgang ist abgelaufen oder stammt nicht von diesem Server. Bitte in Autolab erneut „Mit TikTok verbinden“.');
+      if (!st) return html(res, 'Anmeldung ungültig', 'Der Anmeldevorgang ist abgelaufen oder stammt nicht von diesem Server. Bitte in Clipsmith erneut „Mit TikTok verbinden“.');
       pendingStates.delete(url.searchParams.get('state'));
       if (url.searchParams.get('error')) return html(res, 'Anmeldung abgebrochen', escHtml(url.searchParams.get('error_description') || url.searchParams.get('error')), st.returnTo);
       saveToken(await tokenRequest({ code: url.searchParams.get('code'), grant_type: 'authorization_code', redirect_uri: REDIRECT }));
-      return html(res, '✓ Mit TikTok verbunden', 'Autolab kann jetzt Videos an dein Konto senden.', st.returnTo);
+      return html(res, '✓ Mit TikTok verbunden', 'Clipsmith kann jetzt Videos an dein Konto senden.', st.returnTo);
     }
     // --- API für die App ---
     if (!url.pathname.startsWith('/api/')) return send(res, 404, { error: 'Nicht gefunden' });
@@ -180,7 +180,7 @@ const server = http.createServer(async (req, res) => {
   }
 });
 server.listen(PORT, () => {
-  console.log(`Autolab TikTok-Server läuft auf ${PUBLIC_URL}`);
+  console.log(`Clipsmith TikTok-Server läuft auf ${PUBLIC_URL}`);
   console.log(`Redirect-URI für die TikTok-App: ${REDIRECT}`);
   if (!SECRET && !/localhost|127\.0\.0\.1/.test(PUBLIC_URL)) console.warn('⚠ Öffentlicher Server ohne AUTOLAB_SECRET – jeder könnte über dein Konto posten!');
 });

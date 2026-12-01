@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Baut Autolab als eine einzige Datei für die Veröffentlichung als Claude-Artifact.
+"""Baut Clipsmith als eine einzige Datei für die Veröffentlichung als Claude-Artifact.
 
 Das Artifact bekommt beim Veröffentlichen ein eigenes HTML-Gerüst, darum enthält
 die Ausgabe kein <html>/<head>/<body>. CSS und alle Skripte werden eingebettet.
 
-  python3 autolab/build-artifact.py <ausgabe.html> [stimmen-paket.json]
+  python3 clipsmith/build-artifact.py <ausgabe.html> [stimmen-paket.json]
 
 Das optionale Stimmen-Paket (JSON) beschreibt mitgelieferte Engine- und Stimmen-
 dateien, die neben der Seite veröffentlicht werden (siehe README, Abschnitt

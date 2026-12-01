@@ -32,7 +32,7 @@ function loadScript(src) {
   });
 }
 /* ---------- Claude-Ansicht (Artifact): Fähigkeiten der Umgebung ----------
-   In claude.ai läuft Autolab in einem geschützten Rahmen: Downloads gehen nur über
+   In claude.ai läuft Clipsmith in einem geschützten Rahmen: Downloads gehen nur über
    die „downloads“-Fähigkeit, KI-Anfragen über „sample“ (dein Claude-Konto). */
 const HOST = { inClaude: !!(window.claude && window.claude.use), downloads: null, sample: null };
 if (HOST.inClaude) {
@@ -48,7 +48,7 @@ async function download(blob, name) {
     try { await HOST.downloads.save({ filename: name, data: blob }); }
     catch (e) {
       if (e && e.code === 'declined') return;
-      toast(e && e.code === 'host_unavailable' ? 'Diese App kann keine Dateien speichern – öffne Autolab im Browser.' : 'Speichern nicht möglich (' + ((e && e.code) || 'Fehler') + ').', 4000);
+      toast(e && e.code === 'host_unavailable' ? 'Diese App kann keine Dateien speichern – öffne Clipsmith im Browser.' : 'Speichern nicht möglich (' + ((e && e.code) || 'Fehler') + ').', 4000);
     }
     return;
   }
@@ -73,7 +73,7 @@ async function zipStore(files) {
 }
 function slug(t, max = 36) {
   return (t || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss')
-    .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, max) || 'autolab';
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, max) || 'clipsmith';
 }
 async function copyText(t, msg = 'Kopiert') {
   try { await navigator.clipboard.writeText(t); toast(msg); return true; }
@@ -200,7 +200,7 @@ const App = {
     $$('.view').forEach(el => el.hidden = el.id !== 'v-' + key);
     $$('.nav a').forEach(a => a.setAttribute('aria-current', a.dataset.view === key ? 'page' : 'false'));
     $('#pageTitle').textContent = v.title; $('#pageSub').textContent = v.sub || '';
-    document.title = (key === 'dashboard' ? '' : v.title + ' · ') + 'Autolab';
+    document.title = (key === 'dashboard' ? '' : v.title + ' · ') + 'Clipsmith';
     $('.side').classList.remove('open'); $('#scrim').hidden = true;
     if (this.current && this.current !== key && this.views[this.current].leave) this.views[this.current].leave();
     if (!v._init) { v._init = true; v.init && v.init(); }

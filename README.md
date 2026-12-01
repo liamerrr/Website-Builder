@@ -1,6 +1,6 @@
 # Genom – Websites nicht bauen, sondern züchten
 
-> 🎙 **Neu: [Autolab](autolab/README.md)** – Creator-Studio für Kurzvideos (KI-Stimmen, Transkription, Text → Video, TikTok).
+> 🎙 **Neu: [Clipsmith](clipsmith/README.md)** – Creator-Studio für Kurzvideos (KI-Stimmen, Transkription, Text → Video, TikTok).
 
 > 📋 **Was als Nächstes dran ist:** [AUFGABEN.md](AUFGABEN.md) · 📝 [NOTIZEN.md](NOTIZEN.md) · 🕘 [CHANGELOG.md](CHANGELOG.md)
 

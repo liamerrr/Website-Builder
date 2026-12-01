@@ -1,14 +1,14 @@
-# Autolab – Creator-Studio für Kurzvideos
+# Clipsmith – Creator-Studio für Kurzvideos
 
 KI-Stimmen, Transkription, Video → Text, Text → Video mit KI und Veröffentlichen auf TikTok.
-Läuft komplett im Browser – kein Build, kein Konto. `autolab/index.html` über einen kleinen
-Webserver öffnen (z. B. `python3 -m http.server` im Ordner `autolab`, dann http://localhost:8000).
+Läuft komplett im Browser – kein Build, kein Konto. `clipsmith/index.html` über einen kleinen
+Webserver öffnen (z. B. `python3 -m http.server` im Ordner `clipsmith`, dann http://localhost:8000).
 
 ## Online öffnen
 
 - **Claude-Artifact (privat):** https://claude.ai/artifact/U78fjngCGLE81yoB77a1y8 – KI läuft dort über das Claude-Konto, Speichern über Claude. Weil Hugging Face dort gesperrt ist, bringt die Artifact-Version Sprach-Engine und zwei deutsche Stimmen (Thorsten, Eva) als eigene Dateien mit. Für die Transkription nutzt sie Vosk (Kaldi, Apache-2.0) mit kleinen Modellen für Deutsch und Englisch; die direkte Version nutzt Whisper.
 - **Vollständig:** über GitHub Pages (Settings → Pages → Branch wählen) oder einen eigenen Webserver.
-- Neu bauen fürs Artifact: `python3 autolab/build-artifact.py <ausgabe.html> autolab/stimmen-paket.json`
+- Neu bauen fürs Artifact: `python3 clipsmith/build-artifact.py <ausgabe.html> clipsmith/stimmen-paket.json`
 
 ### Stimmen in der Claude-Ansicht
 
@@ -40,7 +40,7 @@ Große Dateien werden mit
 - **Daten:** Projekte in IndexedDB, Einstellungen in localStorage – alles nur auf dem eigenen Gerät.
 
 ```
-autolab/
+clipsmith/
 ├── index.html            App-Gerüst mit allen Ansichten
 ├── css/app.css           Design-System (hell/dunkel, responsiv)
 ├── js/core.js            Hilfen, Projekt-Datenbank, Navigation, Dialoge

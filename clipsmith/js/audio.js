@@ -235,7 +235,7 @@ function silentPart(text) {
   return { pcm: new Float32Array(Math.round(sr * Math.max(1.2, words / (2.3 * VS.tempo)))), sampleRate: sr };
 }
 function voiceError(e) {
-  if (HOST.inClaude) return new Error('Die Sprach-Engine konnte in der Claude-Ansicht nicht starten (' + (e && e.message || 'Fehler') + '). Wähle „Ohne Sprecher“ oder öffne Autolab über den direkten Link.');
+  if (HOST.inClaude) return new Error('Die Sprach-Engine konnte in der Claude-Ansicht nicht starten (' + (e && e.message || 'Fehler') + '). Wähle „Ohne Sprecher“ oder öffne Clipsmith über den direkten Link.');
   return e;
 }
 async function synthSegments(segs, onProg) {

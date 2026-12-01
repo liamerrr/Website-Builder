@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Autolab</title>
-<meta name="description" content="Autolab – Creator-Studio für Kurzvideos: KI-Stimmen, Transkription, Video zu Text, Text zu Video mit KI und Veröffentlichen auf TikTok. Läuft im Browser.">
+<title>Clipsmith</title>
+<meta name="description" content="Clipsmith – Creator-Studio für Kurzvideos: KI-Stimmen, Transkription, Video zu Text, Text zu Video mit KI und Veröffentlichen auf TikTok. Läuft im Browser.">
 <meta name="theme-color" content="#6b3cf4">
 <link rel="artifact-thumbnail" href="img/vorschau.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236b3cf4'/%3E%3Cstop offset='1' stop-color='%23e8307c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Cpath d='M7 14v4M11.5 10v12M16 6v20M20.5 11v10M25 14v4' stroke='white' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -19,7 +19,7 @@
   <aside class="side" id="side">
     <div class="brand">
       <div class="mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg></div>
-      <div>Autolab<small>Creator-Studio</small></div>
+      <div>Clipsmith<small>Creator-Studio</small></div>
     </div>
     <nav class="nav" aria-label="Hauptnavigation">
       <a href="#dashboard" data-view="dashboard"><span data-ic="home"></span>Dashboard</a>
@@ -52,7 +52,7 @@
     <!-- ================= DASHBOARD ================= -->
     <section class="view" id="v-dashboard" hidden>
       <div class="hello">
-        <div><h2 id="helloTitle">Willkommen bei Autolab</h2><p id="helloSub">Erstelle Voiceover, Untertitel und komplette Kurzvideos – alles im Browser.</p></div>
+        <div><h2 id="helloTitle">Willkommen bei Clipsmith</h2><p id="helloSub">Erstelle Voiceover, Untertitel und komplette Kurzvideos – alles im Browser.</p></div>
       </div>
       <div class="quick">
         <a class="qa" href="#studio"><span class="ic" style="background:linear-gradient(135deg,#7c4dff,#ff3d8b)"><span data-ic="spark"></span></span><span><b>Text → Video mit KI</b><span>Thema eingeben, KI schreibt Skript & Szenen</span></span></a>
@@ -282,7 +282,7 @@
               <div class="row" style="margin-top:10px"><button class="btn dark" id="stSplit">In Szenen aufteilen</button><span class="hint">Ohne KI · Emojis und Überschriften werden automatisch vorgeschlagen</span></div>
             </div>
             <div id="stOwn" hidden>
-              <div class="note">Lade dein eigenes Video in <a href="#untertitel">Transkription</a> hoch – danach „Untertitel ins Video brennen“. Dein Original-Ton bleibt erhalten, Autolab legt animierte Untertitel darüber.</div>
+              <div class="note">Lade dein eigenes Video in <a href="#untertitel">Transkription</a> hoch – danach „Untertitel ins Video brennen“. Dein Original-Ton bleibt erhalten, Clipsmith legt animierte Untertitel darüber.</div>
             </div>
             <div class="ptext" id="stMsg" aria-live="polite"></div>
           </div>
@@ -354,9 +354,9 @@
         <div class="card">
           <div class="cardhead"><h3>So kommt dein Video auf TikTok</h3></div>
           <div class="share-opts">
-            <div class="sopt"><span class="ic"><span data-ic="phone"></span></span><div><b>Am Handy: Teilen → TikTok</b><p>Öffne Autolab auf dem Handy, tippe bei einem Video auf „Veröffentlichen“ → „Teilen“ und wähle TikTok. Das Video landet direkt im TikTok-Editor.</p></div></div>
-            <div class="sopt"><span class="ic"><span data-ic="globe"></span></span><div><b>Am Computer: TikTok Studio</b><p>Autolab lädt das Video herunter, kopiert Caption & Hashtags und öffnet TikTok Studio zum Hochladen.</p></div></div>
-            <div class="sopt"><span class="ic"><span data-ic="link"></span></span><div><b>Direkt posten (TikTok-API)</b><p id="pubApiInfo">Mit eigenem Autolab-Server und TikTok-Entwickler-App kann Autolab direkt posten oder als Entwurf an TikTok senden.</p><a class="btn small" href="#optionen">Einrichten</a></div></div>
+            <div class="sopt"><span class="ic"><span data-ic="phone"></span></span><div><b>Am Handy: Teilen → TikTok</b><p>Öffne Clipsmith auf dem Handy, tippe bei einem Video auf „Veröffentlichen“ → „Teilen“ und wähle TikTok. Das Video landet direkt im TikTok-Editor.</p></div></div>
+            <div class="sopt"><span class="ic"><span data-ic="globe"></span></span><div><b>Am Computer: TikTok Studio</b><p>Clipsmith lädt das Video herunter, kopiert Caption & Hashtags und öffnet TikTok Studio zum Hochladen.</p></div></div>
+            <div class="sopt"><span class="ic"><span data-ic="link"></span></span><div><b>Direkt posten (TikTok-API)</b><p id="pubApiInfo">Mit eigenem Clipsmith-Server und TikTok-Entwickler-App kann Clipsmith direkt posten oder als Entwurf an TikTok senden.</p><a class="btn small" href="#optionen">Einrichten</a></div></div>
           </div>
         </div>
       </div>
@@ -378,13 +378,13 @@
           </select>
           <div class="row" style="margin-top:12px"><button class="btn prim" id="setKeySave">Speichern</button><button class="btn" id="setKeyTest">Verbindung testen</button><button class="btn ghost danger" id="setKeyDel">Entfernen</button></div>
           <div class="ptext" id="setKeyMsg"></div>
-          <div class="note warn" style="margin-top:10px"><b>Hinweis:</b> Nutze Autolab mit eigenem Schlüssel nur auf deinem eigenen Gerät. Jeder, der Zugriff auf diesen Browser hat, könnte den Schlüssel verwenden. Kosten entstehen pro Anfrage bei Anthropic.</div>
+          <div class="note warn" style="margin-top:10px"><b>Hinweis:</b> Nutze Clipsmith mit eigenem Schlüssel nur auf deinem eigenen Gerät. Jeder, der Zugriff auf diesen Browser hat, könnte den Schlüssel verwenden. Kosten entstehen pro Anfrage bei Anthropic.</div>
         </div>
 
         <div class="card">
           <div class="cardhead"><h3>TikTok</h3><div class="spacer"></div><span class="pill" id="ttPill">Teilen per Datei</span></div>
-          <p class="hint" style="margin-top:0">Ohne Einrichtung kannst du Videos jederzeit per Teilen-Menü (Handy) oder TikTok Studio (Computer) hochladen. Für <b>direktes Posten</b> verlangt TikTok eine registrierte Entwickler-App und einen Server, der die Anmeldung sicher abwickelt. Autolab liefert diesen Server mit: <span class="mono">autolab/server/tiktok-server.mjs</span>.</p>
-          <label class="lab" for="setServer">Adresse deines Autolab-Servers</label>
+          <p class="hint" style="margin-top:0">Ohne Einrichtung kannst du Videos jederzeit per Teilen-Menü (Handy) oder TikTok Studio (Computer) hochladen. Für <b>direktes Posten</b> verlangt TikTok eine registrierte Entwickler-App und einen Server, der die Anmeldung sicher abwickelt. Clipsmith liefert diesen Server mit: <span class="mono">clipsmith/server/tiktok-server.mjs</span>.</p>
+          <label class="lab" for="setServer">Adresse deines Clipsmith-Servers</label>
           <input class="inp mono" id="setServer" placeholder="http://localhost:8787">
           <label class="lab" for="setSecret">Server-Passwort (AUTOLAB_SECRET, optional)</label>
           <input class="inp mono" id="setSecret" type="password" autocomplete="off" placeholder="nur nötig, wenn der Server öffentlich erreichbar ist">
@@ -394,7 +394,7 @@
             <ol style="padding-left:18px;margin:8px 0 0">
               <li>Auf <a href="https://developers.tiktok.com/" target="_blank" rel="noopener">developers.tiktok.com</a> eine App anlegen, Produkte <b>Login Kit</b> und <b>Content Posting API</b> hinzufügen, Scopes <span class="mono">user.info.basic, video.upload, video.publish</span>.</li>
               <li>Als Redirect-URI <span class="mono">http://localhost:8787/auth/callback</span> (bzw. deine Server-Adresse) eintragen.</li>
-              <li>Server starten: <span class="mono">TIKTOK_CLIENT_KEY=… TIKTOK_CLIENT_SECRET=… node autolab/server/tiktok-server.mjs</span></li>
+              <li>Server starten: <span class="mono">TIKTOK_CLIENT_KEY=… TIKTOK_CLIENT_SECRET=… node clipsmith/server/tiktok-server.mjs</span></li>
               <li>Hier die Adresse eintragen und „Mit TikTok verbinden“. Bis TikTok deine App geprüft hat, sind direkte Posts nur als „privat“ möglich – Entwürfe funktionieren immer.</li>
             </ol></details>
         </div>

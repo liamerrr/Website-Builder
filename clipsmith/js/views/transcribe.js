@@ -21,7 +21,7 @@ App.view('transcribe', {
       $('#trLang').value = LOCAL.stt[store.get('sttLang', 'de')] ? store.get('sttLang', 'de') : 'de';
       $('#trModel').hidden = true; $('#trTask').hidden = true;
       $$('#v-transcribe .lab').forEach(l => { if (/Genauigkeit|Aufgabe/.test(l.textContent)) l.hidden = true; });
-      $('#trModelHint').textContent = 'Erkennung: Vosk, in Autolab enthalten (Deutsch ca. 46 MB, Englisch ca. 41 MB, einmal pro Sitzung geladen). Ohne Satzzeichen – die kann die KI ergänzen.';
+      $('#trModelHint').textContent = 'Erkennung: Vosk, in Clipsmith enthalten (Deutsch ca. 46 MB, Englisch ca. 41 MB, einmal pro Sitzung geladen). Ohne Satzzeichen – die kann die KI ergänzen.';
       const note = [...$$('#v-transcribe .hint')].find(h => /Whisper/.test(h.textContent)); if (note) note.textContent = 'Die Erkennung läuft lokal in deinem Browser – deine Datei wird nicht hochgeladen.';
     }
     $('#trPunct').onclick = () => this.punctuate();
@@ -88,7 +88,7 @@ App.view('transcribe', {
       this.duration = dec.duration; this.lang = task === 'translate' ? 'en' : (lang === 'auto' ? 'de' : lang);
       this.projectId = null; this.renderSegs();
       this.prog(1, `✓ ${this.segs.length} Abschnitte aus ${mmss(dec.duration)} erkannt (${fmt((performance.now() - t0) / 1000, 1)} s).`);
-    } catch (e) { console.error(e); this.prog(1, '⚠ ' + (HOST.inClaude && !(LOCAL && LOCAL.stt) && !window.__autolabSTT ? 'Die Spracherkennung kann in der Claude-Ansicht nicht geladen werden (Modell-Downloads sind dort gesperrt). Öffne Autolab über den direkten Link, um zu transkribieren.' : e.message)); }
+    } catch (e) { console.error(e); this.prog(1, '⚠ ' + (HOST.inClaude && !(LOCAL && LOCAL.stt) && !window.__autolabSTT ? 'Die Spracherkennung kann in der Claude-Ansicht nicht geladen werden (Modell-Downloads sind dort gesperrt). Öffne Clipsmith über den direkten Link, um zu transkribieren.' : e.message)); }
     finally { this.busy = false; $('#trGo').disabled = false; }
   },
   renderSegs() {

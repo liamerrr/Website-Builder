@@ -82,11 +82,11 @@ App.view('dashboard', {
     $('#kPosted').textContent = posted;
     $('#kPostedSub').textContent = vids.length ? `${Math.round(posted / vids.length * 100)} % deiner Videos` : 'auf TikTok';
     const h = new Date().getHours();
-    $('#helloTitle').textContent = (h < 11 ? 'Guten Morgen' : h < 18 ? 'Hallo' : 'Guten Abend') + (all.length ? ' 👋' : ' – willkommen bei Autolab');
+    $('#helloTitle').textContent = (h < 11 ? 'Guten Morgen' : h < 18 ? 'Hallo' : 'Guten Abend') + (all.length ? ' 👋' : ' – willkommen bei Clipsmith');
     $('#helloSub').textContent = all.length ? `Du hast ${vids.length} Video${vids.length === 1 ? '' : 's'} und ${all.length - vids.length} weitere Projekte. Was erstellen wir heute?` : 'Erstelle Voiceover, Untertitel und komplette Kurzvideos – alles im Browser.';
     // Videos
     const box = $('#dashVideos'); box.innerHTML = '';
-    if (!vids.length) box.innerHTML = `<div class="empty" style="grid-column:1/-1"><b>Noch keine Videos</b>Starte mit „Neues Video“ – die KI schreibt Skript und Szenen, Autolab vertont und schneidet.<div style="margin-top:12px"><a class="btn prim" href="#studio">${ic('spark')}Erstes Video erstellen</a></div></div>`;
+    if (!vids.length) box.innerHTML = `<div class="empty" style="grid-column:1/-1"><b>Noch keine Videos</b>Starte mit „Neues Video“ – die KI schreibt Skript und Szenen, Clipsmith vertont und schneidet.<div style="margin-top:12px"><a class="btn prim" href="#studio">${ic('spark')}Erstes Video erstellen</a></div></div>`;
     vids.slice(0, 6).forEach(p => box.appendChild(projectCard(p)));
     // Zuletzt
     const rec = $('#dashRecent');
@@ -136,7 +136,7 @@ App.view('library', {
     $('#libExport').onclick = async () => {
       const all = await DB.list();
       const rows = [['Titel', 'Typ', 'Status', 'Länge (s)', 'Erstellt', 'Caption'], ...all.map(p => [p.title, KIND[p.kind][0], (STATUS[p.status] || STATUS.entwurf)[0], Math.round(p.duration || 0), new Date(p.created).toLocaleString('de-DE'), p.caption || ''])];
-      download(new Blob(['﻿' + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\n')], { type: 'text/csv;charset=utf-8' }), 'autolab-projekte.csv');
+      download(new Blob(['﻿' + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\n')], { type: 'text/csv;charset=utf-8' }), 'clipsmith-projekte.csv');
     };
   },
   async enter() {

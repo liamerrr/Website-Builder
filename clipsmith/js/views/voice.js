@@ -220,7 +220,7 @@ App.view('voice', {
       const mix = await renderMix(parts, { gap: VS.gap, pitch: VS.pitch, fx: VS.fx, loud: VS.loud });
       mix.words = wordTimes(mix.timeline); mix.blob = wavBlob(mix.pcm, mix.sampleRate);
       if (this.result) URL.revokeObjectURL(this.result.url);
-      mix.url = URL.createObjectURL(mix.blob); mix.title = segs[0].text.slice(0, 60); mix.name = 'autolab-' + slug(segs[0].text, 30);
+      mix.url = URL.createObjectURL(mix.blob); mix.title = segs[0].text.slice(0, 60); mix.name = 'clipsmith-' + slug(segs[0].text, 30);
       mix.voices = [...new Set(segs.map(s => voiceLabel(VS.slots[s.slot].voice)))].join(' + ');
       this.result = mix; this.saved = false;
       this.audio.src = mix.url;
