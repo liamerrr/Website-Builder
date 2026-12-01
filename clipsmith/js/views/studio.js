@@ -54,6 +54,7 @@ App.view('studio', {
   enter(data) {
     $('#stAiHint').textContent = AI.ready ? AI.label : 'Claude-Schlüssel in den Optionen hinterlegen';
     if (!data) { this.draw(this.time()); return; }
+    if (data.template) { const t = VIDEO_TEMPLATES.find(x => x.id === data.template); if (t) this.applyTemplate(t, true); }
     if (data.text) { this.reset(); this.setMode('text'); $('#stScript').value = data.text; store.set('studioScript', data.text); this.scenes = scenesFromText(data.text).map(s => this.mkScene(s)); this.meta.title = data.title || data.text.slice(0, 50); this.renderScenes(); toast('Szenen erstellt – jetzt „Vertonen & Vorschau“'); }
     if (data.own) { this.reset(); this.loadOwn(data.own); }
     if (data.project) this.loadProject(data.project);
@@ -72,15 +73,11 @@ App.view('studio', {
     const box = $('#stTemplates'); box.innerHTML = '';
     const f = this.tplLang;
     VIDEO_TEMPLATES.filter(t => f === 'fun' ? t.fun : f === 'en' ? t.lang === 'en' && !t.fun : t.lang === 'de' && !t.fun).forEach(t => {
-      const b = document.createElement('button'); b.className = 'tpl'; b.title = `Vorlage „${t.name}“ laden`;
-      b.innerHTML = `<canvas width="270" height="480" aria-hidden="true"></canvas><b>${esc(t.name)}</b><small>${esc(t.desc)} · ${t.scenes.length} Szenen${t.lang === 'en' && f === 'fun' ? ' · EN' : ''}</small>`;
-      drawTemplateThumb(b.querySelector('canvas'), t);
-      b.onclick = () => this.applyTemplate(t);
-      box.appendChild(b);
+      box.appendChild(templateCard(t, x => this.applyTemplate(x)));
     });
   },
-  async applyTemplate(t) {
-    if ((this.scenes.length || this.own) && !(await confirmBox('Vorlage laden?', 'Deine aktuellen Szenen werden ersetzt.', 'Vorlage laden'))) return;
+  async applyTemplate(t, skipAsk) {
+    if (!skipAsk && (this.scenes.length || this.own) && !(await confirmBox('Vorlage laden?', 'Deine aktuellen Szenen werden ersetzt.', 'Vorlage laden'))) return;
     this.reset(); this.setMode('text');
     VS.slots.A.voice = t.voice; VS.slots.A.sid = 0; VS.dialog = false; saveVS(); this.fillVoices(); App.emit('voicechange');
     Object.assign(this.style, STYLE_DEFAULT, t.style); store.set('studioStyle', this.style); this.syncStyle();
@@ -100,8 +97,12 @@ App.view('studio', {
     }));
     if (this.scenes !== scenes) return;
     this.renderScenes(); this.draw(0);
-    this.msg(`✓ Vorlage „${t.name}“ geladen${ok ? ` mit ${ok} Bildern` : ''} – Texte anpassen, Bilder per Klick tauschen, dann „Vertonen & Vorschau“.`);
-    toast('Vorlage geladen');
+    this.msg(`✓ Vorlage „${t.name}“ geladen${ok ? ` mit ${ok} Bildern` : ''}. Danach kannst du Texte ändern, Bilder per Klick tauschen und neu vertonen.`);
+    toast('Vorlage geladen – wird jetzt vertont');
+    // Ein-Klick-Video: direkt vertonen, damit sofort eine Vorschau läuft
+    $('.stage').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    await this.render();
+    if (this.comp && !this.dirty) this.play();
   },
   syncStyle() {
     const st = this.style;

@@ -99,6 +99,8 @@ App.view('dashboard', {
     }
     this.chart(all);
     this.storage(all);
+    const tb = $('#dashTpls');
+    if (!tb.childElementCount) VIDEO_TEMPLATES.filter(t => t.fun).slice(0, 6).forEach(t => tb.appendChild(templateCard(t, x => App.go('studio', { template: x.id }), { compact: true })));
   },
   chart(all) {
     const days = 14, today = new Date(); today.setHours(0, 0, 0, 0);

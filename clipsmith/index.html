@@ -60,6 +60,10 @@
         <a class="qa" href="#transcribe"><span class="ic" style="background:linear-gradient(135deg,#00c98a,#0080ff)"><span data-ic="text"></span></span><span><b>Video → Text</b><span>Transkribieren & Untertitel erzeugen</span></span></a>
         <a class="qa" href="#untertitel"><span class="ic" style="background:linear-gradient(135deg,#ff8a00,#ff2d55)"><span data-ic="film"></span></span><span><b>Auto-Untertitel</b><span>Eigenes Video hochladen, Untertitel einbrennen</span></span></a>
       </div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="cardhead"><h3>Schnellstart: Vorlage anklicken – fertig ist dein Video</h3><div class="spacer"></div><a class="btn small" href="#studio">Alle Vorlagen</a></div>
+        <div class="tpls tplrow" id="dashTpls"></div>
+      </div>
       <div class="kpis">
         <div class="kpi"><small>Videos</small><b id="kVideos">0</b><span id="kVideosSub">gesamt</span></div>
         <div class="kpi"><small>Diese Woche erstellt</small><b id="kWeek">0</b><span id="kWeekSub">Projekte</span></div>
@@ -258,7 +262,7 @@
             <div class="cardhead"><span class="num">★</span><h3>Vorlagen</h3><span class="hint">Fertige Beispiele – anklicken, anpassen, vertonen</span><div class="spacer"></div>
               <div class="seg" id="tplFilter" role="group" aria-label="Vorlagen filtern"><button data-l="fun" aria-pressed="true">😂 Lustig</button><button data-l="de" aria-pressed="false">Wissen & Alltag</button><button data-l="en" aria-pressed="false">English</button></div>
             </div>
-            <div class="tpls" id="stTemplates"></div>
+            <div class="tpls tplrow" id="stTemplates"></div>
           </div>
           <div class="card">
             <div class="cardhead"><span class="num">1</span><h3>Inhalt</h3><div class="spacer"></div>

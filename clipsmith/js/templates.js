@@ -204,10 +204,10 @@ function loadTplImage(src) {
   const p = new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
   tplImgCache.set(src, p); return p;
 }
-/** Kleines Vorschaubild einer Vorlage zeichnen (mit Bild der ersten Szene, sobald geladen) */
-async function drawTemplateThumb(cv, tpl) {
+/** Kleines Vorschaubild einer Vorlage zeichnen (Szene i, mit Bild sobald geladen) */
+async function drawTemplateThumb(cv, tpl, i = 0) {
   const g = cv.getContext('2d');
-  const s0 = tpl.scenes[0];
+  const s0 = tpl.scenes[i] || tpl.scenes[0];
   const draw = img => {
     const sc = { voiceover: s0[0], headline: s0[1], emoji: s0[2], start: 0, end: 3, color: null, media: img ? { type: 'img', el: img } : null };
     const words = cleanSpoken(s0[0].replace(/\[[^\]]+\]/g, '')).split(/\s+/).slice(0, 4).join(' ');
@@ -216,6 +216,23 @@ async function drawTemplateThumb(cv, tpl) {
     drawFrame(g, cv.width, cv.height, 0.6, { duration: 0, timeline: tl, words: wordTimes(tl), env: null, scenes: [sc], style, base: null });
   };
   draw(null);
-  const img = await loadTplImage(TPL_IMG(tpl.id, 0));
-  if (img) draw(img);
+  const img = await loadTplImage(TPL_IMG(tpl.id, i));
+  if (img && cv.dataset.scene == String(i)) draw(img);
+}
+/** Vorlagen-Karte: Vorschau, beim Drüberfahren laufen die Szenen durch */
+function templateCard(tpl, onPick, { compact = false } = {}) {
+  // div statt button: Buttons zentrieren ihren Inhalt senkrecht, Karten sollen oben bündig sein
+  const b = document.createElement('div'); b.className = 'tpl' + (compact ? ' compact' : ''); b.title = `Vorlage „${tpl.name}“ öffnen`;
+  b.tabIndex = 0; b.setAttribute('role', 'button');
+  b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); b.click(); } });
+  b.innerHTML = `<span class="tplimg"><canvas width="270" height="480" aria-hidden="true"></canvas><span class="tplplay" aria-hidden="true">▶</span>${tpl.fun ? '<span class="tplbadge">😂 Lustig</span>' : ''}</span><b>${esc(tpl.name)}</b><small>${esc(tpl.desc)}${tpl.lang === 'en' ? ' · EN' : ''}</small>`;
+  const cv = b.querySelector('canvas'); cv.dataset.scene = '0'; drawTemplateThumb(cv, tpl, 0);
+  let timer = null, i = 0;
+  const step = () => { i = (i + 1) % tpl.scenes.length; cv.dataset.scene = String(i); drawTemplateThumb(cv, tpl, i); };
+  const start = () => { if (timer || matchMedia('(prefers-reduced-motion: reduce)').matches) return; step(); timer = setInterval(step, 900); };
+  const stop = () => { clearInterval(timer); timer = null; i = 0; cv.dataset.scene = '0'; drawTemplateThumb(cv, tpl, 0); };
+  b.addEventListener('mouseenter', start); b.addEventListener('mouseleave', stop);
+  b.addEventListener('focus', start); b.addEventListener('blur', stop);
+  b.onclick = () => { stop(); onPick(tpl); };
+  return b;
 }
