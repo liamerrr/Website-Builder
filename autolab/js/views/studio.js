@@ -37,8 +37,8 @@ App.view('studio', {
     $('#stMusic').value = st.music; $('#stMusic').onchange = e => { set('music', e.target.value, false); this.markDirty(); };
     $('#stMusicVol').value = st.musicVol; $('#stMusicVol').onchange = e => { set('musicVol', +e.target.value, false); this.markDirty(); };
     // Vorlagen
-    this.tplLang = langOf(VS.slots.A.voice) === 'en' ? 'en' : 'de';
-    $$('#tplFilter button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.l === this.tplLang); b.onclick = () => { this.tplLang = b.dataset.l; $$('#tplFilter button').forEach(x => x.setAttribute('aria-pressed', x === b)); this.renderTemplates(); }; });
+    this.tplLang = store.get('tplFilter', 'fun');
+    $$('#tplFilter button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.l === this.tplLang); b.onclick = () => { this.tplLang = b.dataset.l; store.set('tplFilter', b.dataset.l); $$('#tplFilter button').forEach(x => x.setAttribute('aria-pressed', x === b)); this.renderTemplates(); }; });
     this.renderTemplates();
     document.fonts && document.fonts.ready.then(() => this.renderTemplates());
     // Wiedergabe
@@ -70,9 +70,10 @@ App.view('studio', {
   },
   renderTemplates() {
     const box = $('#stTemplates'); box.innerHTML = '';
-    VIDEO_TEMPLATES.filter(t => t.lang === this.tplLang).forEach(t => {
+    const f = this.tplLang;
+    VIDEO_TEMPLATES.filter(t => f === 'fun' ? t.fun : f === 'en' ? t.lang === 'en' && !t.fun : t.lang === 'de' && !t.fun).forEach(t => {
       const b = document.createElement('button'); b.className = 'tpl'; b.title = `Vorlage „${t.name}“ laden`;
-      b.innerHTML = `<canvas width="270" height="480" aria-hidden="true"></canvas><b>${esc(t.name)}</b><small>${esc(t.desc)} · ${t.scenes.length} Szenen</small>`;
+      b.innerHTML = `<canvas width="270" height="480" aria-hidden="true"></canvas><b>${esc(t.name)}</b><small>${esc(t.desc)} · ${t.scenes.length} Szenen${t.lang === 'en' && f === 'fun' ? ' · EN' : ''}</small>`;
       drawTemplateThumb(b.querySelector('canvas'), t);
       b.onclick = () => this.applyTemplate(t);
       box.appendChild(b);
@@ -87,7 +88,19 @@ App.view('studio', {
     this.meta = { title: t.name, caption: t.caption, hashtags: t.hashtags.slice() };
     $('#stScript').value = t.scenes.map(x => x[0]).join('\n\n'); store.set('studioScript', $('#stScript').value);
     this.renderScenes(); this.draw(0);
-    this.msg(`✓ Vorlage „${t.name}“ geladen – Texte anpassen, eigene Bilder hinzufügen, dann „Vertonen & Vorschau“.`);
+    this.msg(`Lade Bilder für „${t.name}“ …`);
+    // Szenenbilder der Vorlage laden (wie selbst hochgeladene Bilder – austauschbar per Klick)
+    const scenes = this.scenes; let ok = 0;
+    await Promise.all(t.scenes.map(async (_, i) => {
+      try {
+        const r = await fetch(TPL_IMG(t.id, i)); if (!r.ok) return;
+        const blob = await r.blob(); if (this.scenes !== scenes || !scenes[i]) return;
+        this.setMedia(scenes[i], new File([blob], `${t.id}-${i}.jpg`, { type: blob.type || 'image/jpeg' }), true); ok++;
+      } catch {}
+    }));
+    if (this.scenes !== scenes) return;
+    this.renderScenes(); this.draw(0);
+    this.msg(`✓ Vorlage „${t.name}“ geladen${ok ? ` mit ${ok} Bildern` : ''} – Texte anpassen, Bilder per Klick tauschen, dann „Vertonen & Vorschau“.`);
     toast('Vorlage geladen');
   },
   syncStyle() {
@@ -168,7 +181,7 @@ App.view('studio', {
       box.appendChild(el);
     });
   },
-  setMedia(s, f) {
+  setMedia(s, f, quiet) {
     if (!/^(image|video)\//.test(f.type)) return toast('Bitte Bild oder Video wählen.');
     const url = URL.createObjectURL(f); const isV = f.type.startsWith('video');
     const el = isV ? Object.assign(document.createElement('video'), { src: url, muted: true, loop: true, playsInline: true, preload: 'auto' }) : new Image();
@@ -176,7 +189,7 @@ App.view('studio', {
     (isV ? el.addEventListener('loadeddata', () => this.draw(this.time())) : el.onload = () => this.draw(this.time()));
     if (s.media) URL.revokeObjectURL(s.media.url);
     s.media = { type: isV ? 'video' : 'img', el, url, blob: f };
-    this.renderScenes();
+    if (!quiet) this.renderScenes();
   },
 
   /* ---------- Eigenes Video ---------- */
