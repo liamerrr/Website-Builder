@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Towerlab – Merge-Duell gegen Bots</title>
+<style>
+  :root{--bg:#12142a;--panel:#1d2142;--panel2:#272c58;--txt:#eef0ff;--mut:#9aa0d0;--acc:#ffcf3f;--good:#5ee08a;--bad:#ff5d6c}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:radial-gradient(circle at 50% 0,#2a2f66,var(--bg) 70%);color:var(--txt);
+    font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;user-select:none}
+  #app{max-width:440px;margin:0 auto;padding:10px 10px 24px;min-height:100%}
+  .hidden{display:none!important}
+  header.top{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .cur{display:flex;gap:8px}
+  .pill{background:var(--panel);border-radius:999px;padding:5px 12px;font-weight:700;white-space:nowrap}
+  button{font:inherit;color:inherit;border:0;border-radius:12px;padding:10px 14px;background:var(--panel2);cursor:pointer;font-weight:700}
+  button:active{transform:scale(.97)}
+  button:disabled{opacity:.45;cursor:default}
+  .big{width:100%;font-size:20px;padding:16px;background:linear-gradient(180deg,#ffd94f,#f5a623);color:#2a1a00;box-shadow:0 4px 0 #b7770e}
+  .icon-btn{padding:8px 11px}
+  h1{font-size:34px;margin:6px 0 0;text-align:center;letter-spacing:1px}
+  h1 span{color:var(--acc)}
+  h2{font-size:17px;margin:20px 0 8px;color:var(--mut);text-transform:uppercase;letter-spacing:1px}
+  .sub{text-align:center;color:var(--mut);margin:0 0 16px}
+  .seg{display:flex;background:var(--panel);border-radius:12px;padding:4px;gap:4px;margin-bottom:12px}
+  .seg button{flex:1;background:transparent;padding:8px}
+  .seg button.on{background:var(--panel2);color:var(--acc)}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .card{background:var(--panel);border-radius:14px;padding:8px 6px;text-align:center;border:2px solid transparent;position:relative}
+  .card.indeck{border-color:var(--acc)}
+  .card .nm{font-weight:800}
+  .card .lv{font-size:12px;color:var(--mut)}
+  .card .ds{font-size:11px;color:var(--mut);min-height:30px}
+  .card button{width:100%;margin-top:6px;padding:6px;font-size:12px}
+  .tal{font-size:11px;text-align:left;background:#0003;border-radius:8px;padding:4px 6px;margin-top:4px;color:var(--mut)}
+  .tal.on{color:var(--acc)}
+  .tal i{font-style:normal;color:var(--mut);font-size:10px}
+  .card .badge{position:absolute;top:4px;right:6px;font-size:11px;color:var(--acc)}
+  .row{display:flex;gap:8px}
+  .row>*{flex:1}
+  .box{background:var(--panel);border-radius:14px;padding:12px}
+  .hint{color:var(--mut);font-size:13px;text-align:center;margin:6px 0 0}
+  /* Spiel */
+  #hud{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px}
+  #cv{width:min(100%, calc((100dvh - 250px) * 0.58));margin:0 auto}
+  canvas{width:100%;display:block;border-radius:16px;background:#181b38;touch-action:none}
+  #controls{display:flex;gap:6px;margin-top:8px}
+  #summon{flex:1;font-size:18px;background:linear-gradient(180deg,#7ee7a2,#2fbf68);color:#06301a;box-shadow:0 4px 0 #1f8748}
+  #boosts{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
+  #boosts button{padding:4px 2px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px}
+  #boosts canvas{width:28px;height:28px;background:none;border-radius:0}
+  .overlay{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+  .modal{background:var(--panel);border-radius:18px;padding:18px;max-width:400px;width:100%;max-height:90vh;overflow:auto}
+  .modal h3{margin:0 0 12px;font-size:22px}
+  .modal label{display:block;margin:10px 0 4px;color:var(--mut);font-size:13px}
+  .modal input{width:100%;font:inherit;padding:10px;border-radius:10px;border:0;background:var(--bg);color:var(--txt)}
+  .modal .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .danger{background:#5a2030}
+  #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000c;padding:10px 16px;border-radius:12px;z-index:20;pointer-events:none;transition:opacity .3s;opacity:0;text-align:center}
+  .result{text-align:center}
+  .result .t{font-size:30px;font-weight:900;margin:4px 0}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="cur"><span class="pill">💎 <span id="dia">0</span></span><span class="pill">✨ <span id="staub">0</span></span></div>
+    <button class="icon-btn" id="cheatBtn" title="Cheat-Menü">🛠 Cheats</button>
+  </header>
+
+  <!-- MENÜ -->
+  <section id="menu">
+    <h1>Tower<span>lab</span></h1>
+    <p class="sub">Merge-Duell gegen Bots · Siege: <b id="wins">0</b> · Rekord: Welle <b id="best">0</b></p>
+    <div class="seg" id="diffSeg">
+      <button data-d="leicht">😊 Leicht</button>
+      <button data-d="normal">😐 Normal</button>
+      <button data-d="schwer">😈 Schwer</button>
+    </div>
+    <button class="big" id="playBtn">⚔️ Gegen Bot spielen</button>
+    <p class="hint" id="deckHint"></p>
+
+    <h2>Deck &amp; Labor</h2>
+    <p class="hint" style="text-align:left;margin:-4px 0 8px">Tippe eine Karte an, um sie ins Deck zu nehmen (genau 5). Mit Staub wertest du Einheiten dauerhaft auf.</p>
+    <div class="cards" id="cards"></div>
+
+    <h2>Truhe</h2>
+    <div class="box row" style="align-items:center">
+      <div>🎁 <b>Labor-Truhe</b><br><span class="hint" style="margin:0">150–500 ✨ und Chance auf ein Gratis-Level</span></div>
+      <button id="chestBtn" style="flex:0 0 auto">100 💎</button>
+    </div>
+
+    <h2>So geht's</h2>
+    <div class="box hint" style="text-align:left;margin:0">
+      Gegner laufen auf deinem Feld (unten) und dem des Bots (oben) im Bogen um das Spielfeld.
+      <b>Beschwören</b> setzt eine zufällige Einheit aus deinem Deck. Ziehe zwei <b>gleiche</b> Einheiten
+      mit <b>gleich vielen Punkten</b> aufeinander, dann entsteht eine stärkere. Mit den Knöpfen unter dem Feld
+      verstärkst du eine Einheitenart für diese Runde. Wer zuerst alle Leben verliert, verliert die Runde.
+    </div>
+  </section>
+
+  <!-- SPIEL -->
+  <section id="game" class="hidden">
+    <div id="hud">
+      <span class="pill">Welle <b id="hWave">0</b></span>
+      <span class="pill">⚡ <b id="hEnergy">0</b></span>
+      <button class="icon-btn" id="speedBtn">▶ 1x</button>
+      <button class="icon-btn" id="pauseBtn">❚❚</button>
+      <button class="icon-btn danger" id="quitBtn">✖</button>
+    </div>
+    <canvas id="cv" width="400" height="690"></canvas>
+    <div id="controls">
+      <button id="summon">✨ Beschwören <span id="hCost">10</span>⚡</button>
+    </div>
+    <div id="boosts"></div>
+  </section>
+</div>
+
+<!-- CHEAT-MENÜ -->
+<div class="overlay hidden" id="cheatModal">
+  <div class="modal">
+    <h3>🛠 Cheat-Menü</h3>
+    <label for="cDia">💎 Diamanten</label>
+    <input id="cDia" type="number" min="0" inputmode="numeric">
+    <label for="cStaub">✨ Staub</label>
+    <input id="cStaub" type="number" min="0" inputmode="numeric">
+    <div class="grid2">
+      <button id="cApply">Übernehmen</button>
+      <button id="cInf">Unbegrenzt ♾️</button>
+      <button id="cAddDia">+10.000 💎</button>
+      <button id="cAddStaub">+10.000 ✨</button>
+      <button id="cMax" style="grid-column:1/-1">Alle Einheiten auf Max-Stufe</button>
+    </div>
+    <div id="gameCheats">
+      <label>Im laufenden Spiel</label>
+      <div class="grid2">
+        <button id="cEnergy">+1.000 ⚡</button>
+        <button id="cLives">Leben auffüllen</button>
+        <button id="cWave">Welle überspringen</button>
+        <button id="cBotHit">Bot −1 Leben</button>
+      </div>
+    </div>
+    <div class="grid2">
+      <button id="cReset" class="danger">Spielstand löschen</button>
+      <button id="cClose">Schließen</button>
+    </div>
+  </div>
+</div>
+
+<!-- ERGEBNIS -->
+<div class="overlay hidden" id="resultModal">
+  <div class="modal result">
+    <div id="rEmoji" style="font-size:54px">🏆</div>
+    <div class="t" id="rTitle">Sieg!</div>
+    <p id="rText"></p>
+    <p><span class="pill">💎 +<span id="rDia">0</span></span> <span class="pill">✨ +<span id="rStaub">0</span></span></p>
+    <button class="big" id="rBack">Weiter</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* =========================================================
+   Daten
+   ========================================================= */
+const UNITS = {
+  funke : {name:'Funke',  color:'#ffd23f', shape:'star',    dmg:22, rate:0.55, desc:'Schnelle Einzelschüsse'},
+  frost : {name:'Frost',  color:'#5bc8ff', shape:'diamond', dmg:12, rate:1.0,  desc:'Verlangsamt Gegner'},
+  gift  : {name:'Gift',   color:'#6fdc5a', shape:'drop',    dmg:7,  rate:0.9,  desc:'Vergiftet über Zeit'},
+  kanone: {name:'Kanone', color:'#ff8a3d', shape:'square',  dmg:32, rate:1.5,  desc:'Flächenschaden'},
+  prisma: {name:'Prisma', color:'#b37bff', shape:'hex',     dmg:9,  rate:0.45, desc:'Wird am selben Ziel stärker'},
+  akku  : {name:'Akku',   color:'#e9ecff', shape:'circle',  dmg:0,  rate:4,    desc:'Erzeugt Energie'},
+};
+const MAX_LVL = 15, MAX_RANK = 7;
+// Talente: werden auf Stufe 5 und 10 freigeschaltet
+const TALENTS = {
+  funke : [{lvl:5, name:'Kettenblitz', desc:'Jeder Treffer springt auf einen zweiten Gegner über (50 % Schaden).'},
+           {lvl:10,name:'Überladung',  desc:'Jeder 4. Schuss macht dreifachen Schaden.'}],
+  frost : [{lvl:5, name:'Sprödes Eis', desc:'Verlangsamte Gegner nehmen 20 % mehr Schaden von allen.'},
+           {lvl:10,name:'Schockfrost', desc:'15 % Chance, den Gegner 1 Sekunde einzufrieren.'}],
+  gift  : [{lvl:5, name:'Ätzend',      desc:'Vergiftete Gegner nehmen 15 % mehr Schaden von allen.'},
+           {lvl:10,name:'Seuche',      desc:'Das Gift springt auf Gegner in der Nähe über.'}],
+  kanone: [{lvl:5, name:'Großkaliber', desc:'Explosionsradius +40 %.'},
+           {lvl:10,name:'Brandsatz',   desc:'Getroffene Gegner brennen 2 Sekunden lang.'}],
+  prisma: [{lvl:5, name:'Fokuslinse',  desc:'Kann sich bis zu 25-mal aufladen statt 15-mal.'},
+           {lvl:10,name:'Durchschlag', desc:'Ab 10 Ladungen trifft der Strahl auch den Gegner dahinter.'}],
+  akku  : [{lvl:5, name:'Hochvolt',    desc:'Erzeugt 50 % mehr Energie.'},
+           {lvl:10,name:'Sparschaltung',desc:'Beschwören wird jedes Mal nur um 7 statt 10 ⚡ teurer.'}],
+};
+// hat diese Seite das Talent (Einheit im Deck und Stufe erreicht)?
+const hasTalent = (side,type,n) => side.deck.includes(type) && side.lvl[type] >= TALENTS[type][n].lvl;
+const ENEMY = {
+  normal:{hp:1,   spd:40, r:10, col:'#e8505b'},
+  fast  :{hp:.55, spd:72, r:8,  col:'#ff9fb2'},
+  tank  :{hp:3,   spd:27, r:13, col:'#8b5cf6'},
+  boss  :{hp:26,  spd:21, r:19, col:'#ff3d3d'},
+};
+// Schwierigkeit: Bot-Stärke, Denkpause, Leben, Gegner-Leben
+const DIFF = {
+  leicht:{botDmg:0.4, think:2.2, merge:0.6, boost:false, lives:5, botLives:2, hp:0.75, reward:1, botEnergy:0.55},
+  normal:{botDmg:0.9, think:0.8, merge:0.8, boost:true,  lives:3, botLives:3, hp:1,    reward:1.5, botEnergy:0.9},
+  schwer:{botDmg:1.25,think:0.35,merge:1,   boost:true,  lives:3, botLives:3, hp:1.15, reward:2.5, botEnergy:1},
+};
+
+/* =========================================================
+   Spielstand
+   ========================================================= */
+const SAVE_KEY = 'towerlab-save-v1';
+function defaultSave(){
+  return {dia:300, staub:500, wins:0, best:0, diff:'leicht',
+    lvl:{funke:1,frost:1,gift:1,kanone:1,prisma:1,akku:1},
+    deck:['funke','frost','gift','kanone','akku']};
+}
+function loadSave(){
+  try{
+    const s = JSON.parse(localStorage.getItem(SAVE_KEY));
+    if(s){ const d = defaultSave(); return {...d, ...s, lvl:{...d.lvl, ...(s.lvl||{})}}; }
+  }catch(e){}
+  return defaultSave();
+}
+let save = loadSave();
+function persist(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }catch(e){} }
+
+/* =========================================================
+   Hilfen
+   ========================================================= */
+const $ = id => document.getElementById(id);
+const fmt = n => Math.floor(n).toLocaleString('de-DE');
+const rnd = arr => arr[Math.floor(Math.random()*arr.length)];
+const clampNum = v => Math.max(0, Math.min(999999999, Math.floor(Number(v)||0)));
+let toastT;
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.style.opacity=1; clearTimeout(toastT); toastT=setTimeout(()=>t.style.opacity=0,1800); }
+
+function drawShape(ctx, s, x, y, r, col){
+  ctx.fillStyle = col; ctx.beginPath();
+  switch(s){
+    case 'circle': ctx.arc(x,y,r,0,Math.PI*2); break;
+    case 'square': ctx.rect(x-r*.82,y-r*.82,r*1.64,r*1.64); break;
+    case 'diamond': ctx.moveTo(x,y-r); ctx.lineTo(x+r,y); ctx.lineTo(x,y+r); ctx.lineTo(x-r,y); ctx.closePath(); break;
+    case 'hex': for(let i=0;i<6;i++){const a=Math.PI/3*i+Math.PI/6; ctx.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r);} ctx.closePath(); break;
+    case 'star': for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2, rr=i%2?r*.45:r; ctx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr);} ctx.closePath(); break;
+    case 'drop': ctx.moveTo(x,y-r); ctx.bezierCurveTo(x+r*.9,y,x+r*.75,y+r,x,y+r); ctx.bezierCurveTo(x-r*.75,y+r,x-r*.9,y,x,y-r); break;
+  }
+  ctx.fill();
+}
+function iconCanvas(type, size){
+  const c=document.createElement('canvas'); c.width=c.height=size*2;
+  const x=c.getContext('2d'); x.scale(2,2);
+  drawShape(x, UNITS[type].shape, size/2, size/2, size*0.38, UNITS[type].color);
+  c.style.width=c.style.height=size+'px'; return c;
+}
+
+/* =========================================================
+   Menü
+   ========================================================= */
+const upCost = lvl => Math.round(40*lvl*lvl);
+function renderTop(){ $('dia').textContent=fmt(save.dia); $('staub').textContent=fmt(save.staub); }
+function renderMenu(){
+  renderTop();
+  $('wins').textContent=fmt(save.wins); $('best').textContent=save.best;
+  document.querySelectorAll('#diffSeg button').forEach(b=>b.classList.toggle('on', b.dataset.d===save.diff));
+  const cards=$('cards'); cards.innerHTML='';
+  for(const id in UNITS){
+    const u=UNITS[id], lvl=save.lvl[id], inDeck=save.deck.includes(id);
+    const el=document.createElement('div'); el.className='card'+(inDeck?' indeck':'');
+    el.appendChild(iconCanvas(id,44));
+    el.insertAdjacentHTML('beforeend',
+      `${inDeck?'<span class="badge">im Deck</span>':''}<div class="nm">${u.name}</div><div class="lv">Stufe ${lvl}${lvl>=MAX_LVL?' (max)':''}</div><div class="ds">${u.desc}</div>`+
+      TALENTS[id].map(t=>`<div class="tal${lvl>=t.lvl?' on':''}" title="${t.desc}">${lvl>=t.lvl?'★':'🔒'} ${t.name}<small>${lvl>=t.lvl?'':' (St. '+t.lvl+')'}</small><br><i>${t.desc}</i></div>`).join(''));
+    const b=document.createElement('button');
+    if(lvl>=MAX_LVL){ b.textContent='Max'; b.disabled=true; }
+    else { b.textContent=`⬆ ${fmt(upCost(lvl))} ✨`; b.disabled = save.staub < upCost(lvl); }
+    b.onclick=e=>{ e.stopPropagation(); const c=upCost(save.lvl[id]); if(save.staub>=c && save.lvl[id]<MAX_LVL){ save.staub-=c; save.lvl[id]++; persist(); renderMenu(); toast(`${u.name} ist jetzt Stufe ${save.lvl[id]}`);} };
+    el.appendChild(b);
+    el.onclick=()=>{
+      if(inDeck) save.deck=save.deck.filter(d=>d!==id);
+      else if(save.deck.length<5) save.deck.push(id);
+      else { toast('Das Deck ist voll. Nimm erst eine Karte heraus.'); return; }
+      persist(); renderMenu();
+    };
+    cards.appendChild(el);
+  }
+  const ok = save.deck.length===5;
+  $('playBtn').disabled=!ok;
+  $('deckHint').textContent = ok ? '' : `Dein Deck hat ${save.deck.length} von 5 Karten.`;
+  $('chestBtn').disabled = save.dia<100;
+}
+document.querySelectorAll('#diffSeg button').forEach(b=>b.onclick=()=>{ save.diff=b.dataset.d; persist(); renderMenu(); });
+$('chestBtn').onclick=()=>{
+  if(save.dia<100) return;
+  save.dia-=100;
+  const st=150+Math.floor(Math.random()*351); save.staub+=st;
+  let msg=`🎁 +${st} ✨`;
+  if(Math.random()<0.35){
+    const cand=Object.keys(UNITS).filter(k=>save.lvl[k]<MAX_LVL);
+    if(cand.length){ const k=rnd(cand); save.lvl[k]++; msg+=` · ${UNITS[k].name} +1 Stufe!`; }
+  }
+  persist(); renderMenu(); toast(msg);
+};
+
+/* =========================================================
+   Cheat-Menü
+   ========================================================= */
+function openCheats(){
+  $('cDia').value=save.dia; $('cStaub').value=save.staub;
+  $('gameCheats').classList.toggle('hidden', !G || G.over);
+  if(G && !G.over) G.paused=true;
+  $('cheatModal').classList.remove('hidden');
+}
+function closeCheats(){
+  $('cheatModal').classList.add('hidden');
+  if(G && !G.over){ G.paused=false; updatePauseBtn(); }
+  renderMenu();
+}
+function cheatDone(msg){ persist(); renderTop(); $('cDia').value=save.dia; $('cStaub').value=save.staub; toast(msg); }
+$('cheatBtn').onclick=openCheats;
+$('cClose').onclick=closeCheats;
+$('cheatModal').onclick=e=>{ if(e.target.id==='cheatModal') closeCheats(); };
+$('cApply').onclick=()=>{ save.dia=clampNum($('cDia').value); save.staub=clampNum($('cStaub').value); cheatDone('Übernommen ✔'); };
+$('cInf').onclick=()=>{ save.dia=999999999; save.staub=999999999; cheatDone('Unbegrenzt 💎 und ✨'); };
+$('cAddDia').onclick=()=>{ save.dia=clampNum(save.dia+10000); cheatDone('+10.000 💎'); };
+$('cAddStaub').onclick=()=>{ save.staub=clampNum(save.staub+10000); cheatDone('+10.000 ✨'); };
+$('cMax').onclick=()=>{ for(const k in save.lvl) save.lvl[k]=MAX_LVL; cheatDone('Alle Einheiten auf Stufe '+MAX_LVL); };
+$('cEnergy').onclick=()=>{ if(G){ G.me.energy+=1000; toast('+1.000 ⚡'); } };
+$('cLives').onclick=()=>{ if(G){ G.me.lives=G.me.maxLives; toast('Leben aufgefüllt'); } };
+$('cWave').onclick=()=>{ if(G){ for(const s of G.sides){ s.enemies=[]; s.queue=[]; } G.nextT=0.1; toast('Welle übersprungen'); } };
+$('cBotHit').onclick=()=>{ if(G){ G.bot.lives--; toast('Bot verliert ein Leben'); } };
+$('cReset').onclick=()=>{
+  if(!confirm('Wirklich den ganzen Spielstand löschen?')) return;
+  save=defaultSave(); persist(); cheatDone('Spielstand gelöscht');
+};
+
+/* =========================================================
+   Spielfeld-Geometrie (eine Seite = 345 px hoch)
+   ========================================================= */
+const W=400, SIDE_H=345, CELL=60, GX=50, GOY=70, COLS=5, ROWS=3;
+const PATH=[[25,335],[25,38],[375,38],[375,335]];
+const SEGS=[]; let PATH_LEN=0;
+for(let i=0;i<PATH.length-1;i++){ const a=PATH[i], b=PATH[i+1], len=Math.hypot(b[0]-a[0],b[1]-a[1]); SEGS.push({a,b,len}); PATH_LEN+=len; }
+function posAt(d){
+  for(const s of SEGS){ if(d<=s.len){ const t=d/s.len; return [s.a[0]+(s.b[0]-s.a[0])*t, s.a[1]+(s.b[1]-s.a[1])*t]; } d-=s.len; }
+  return PATH[PATH.length-1].slice();
+}
+const cellCenter = (side,i) => [GX+(i%COLS)*CELL+CELL/2, side.oy+GOY+Math.floor(i/COLS)*CELL+CELL/2];
+function cellAt(side,x,y){
+  const c=Math.floor((x-GX)/CELL), r=Math.floor((y-side.oy-GOY)/CELL);
+  return (c>=0&&c<COLS&&r>=0&&r<ROWS) ? r*COLS+c : -1;
+}
+
+/* =========================================================
+   Spiel
+   ========================================================= */
+let G=null;
+function makeSide(isBot, oy, deck, lvl, dmgMul, lives){
+  const boost={}; deck.forEach(d=>boost[d]=0);
+  return {isBot, oy, deck, lvl, dmgMul, lives, maxLives:lives, energy:100, cost:10,
+    grid:Array(COLS*ROWS).fill(null), enemies:[], shots:[], fx:[], queue:[], spawnT:0, boost, think:1, kills:0};
+}
+function newGame(){
+  const D=DIFF[save.diff];
+  // Bot bekommt ein zufälliges Deck
+  const all=Object.keys(UNITS);
+  const botDeck=all.slice().sort(()=>Math.random()-.5).slice(0,4);
+  if(!botDeck.includes('akku')) botDeck.push('akku'); else botDeck.push(all.find(k=>!botDeck.includes(k)));
+  const avg=Math.round(Object.values(save.lvl).reduce((a,b)=>a+b,0)/6);
+  const botLvlVal = save.diff==='leicht' ? 1 : save.diff==='normal' ? avg : Math.min(MAX_LVL, avg+2);
+  const botLvl={}; all.forEach(k=>botLvl[k]=botLvlVal);
+  const bot=makeSide(true, 0, botDeck, botLvl, D.botDmg, D.botLives);
+  const me =makeSide(false, SIDE_H, save.deck.slice(), save.lvl, 1, D.lives);
+  G={D, bot, me, sides:[bot,me], wave:0, nextT:3, waveT:0, speed:1, paused:false, over:false, drag:null, banner:null, time:0};
+  buildBoostButtons(); updatePauseBtn(); $('speedBtn').textContent='▶ 1x';
+}
+
+function makeUnit(type, rank){ return {type, rank, cd:Math.random()*0.5, stack:0, last:null, pop:0.25}; }
+function summon(side){
+  if(side.energy<side.cost) return false;
+  const empty=side.grid.map((u,i)=>u?-1:i).filter(i=>i>=0);
+  if(!empty.length) return false;
+  side.energy-=side.cost; side.cost+= hasTalent(side,'akku',1) ? 7 : 10;
+  side.grid[rnd(empty)]=makeUnit(rnd(side.deck),1);
+  return true;
+}
+function canMerge(a,b){ return a&&b&&a!==b&&a.type===b.type&&a.rank===b.rank&&a.rank<MAX_RANK; }
+function merge(side, from, to){
+  const r=side.grid[to].rank+1;
+  side.grid[from]=null; side.grid[to]=makeUnit(rnd(side.deck), r);
+  const [x,y]=cellCenter(side,to); side.fx.push({k:'ring',x,y,t:0.4,col:'#fff'});
+}
+const boostCost = b => 100*(b+1);
+function buyBoost(side,type){
+  const b=side.boost[type]; if(b>=5||side.energy<boostCost(b)) return false;
+  side.energy-=boostCost(b); side.boost[type]++; return true;
+}
+
+function startWave(){
+  G.wave++; G.waveT=0; const w=G.wave;
+  let q=[];
+  if(w%10===0){ q=['boss','fast','fast','fast']; }
+  else{
+    const n=6+Math.floor(w*0.7);
+    for(let i=0;i<n;i++){ const r=Math.random(); q.push(w>=4&&r<0.18?'tank':(w>=2&&r<0.45?'fast':'normal')); }
+  }
+  for(const s of G.sides){ s.queue=q.slice(); s.spawnT=0; }
+  G.banner={text: w%10===0?`⚠ Boss-Welle ${w}`:`Welle ${w}`, t:1.6};
+}
+function spawn(side, kind){
+  const e=ENEMY[kind], w=G.wave;
+  const hp=50*Math.pow(1.17,w-1)*e.hp*G.D.hp;
+  side.enemies.push({kind, hp, max:hp, spd:e.spd, r:e.r, col:e.col, d:0, x:0, y:0, slow:0, slowT:0, poison:0, poisonT:0, burn:0, burnT:0, freezeT:0, flash:0, dead:false,
+    reward: kind==='boss' ? 80+5*w : 8+w});
+}
+function unitDmg(side,u){
+  return UNITS[u.type].dmg*Math.pow(2.2,u.rank-1)*(1+0.12*(side.lvl[u.type]-1))*(1+0.3*(side.boost[u.type]||0))*side.dmgMul;
+}
+function pickTarget(side, pref){
+  let best=null, bestPref=null;
+  for(const e of side.enemies){
+    if(e.dead) continue;
+    if(!best||e.d>best.d) best=e;
+    if(pref&&pref(e)&&(!bestPref||e.d>bestPref.d)) bestPref=e;
+  }
+  return bestPref||best;
+}
+function hit(side,e,d){
+  if(e.dead) return;
+  if(e.slowT>0 && hasTalent(side,'frost',0)) d*=1.2;
+  if(e.poisonT>0 && hasTalent(side,'gift',0)) d*=1.15;
+  e.hp-=d; e.flash=0.08;
+  if(e.hp<=0){ e.dead=true; side.energy+=Math.round(e.reward*(side.isBot?G.D.botEnergy:1)); side.kills++; side.fx.push({k:'burst',x:e.x,y:e.y,t:0.35,col:e.col}); }
+}
+
+function updateSide(side, dt){
+  // Gegner erscheinen
+  if(side.queue.length){
+    side.spawnT-=dt;
+    if(side.spawnT<=0){ spawn(side, side.queue.shift()); side.spawnT=0.8; }
+  }
+  // Einheiten
+  side.grid.forEach((u,i)=>{
+    if(!u) return;
+    u.pop=Math.max(0,u.pop-dt);
+    u.cd-=dt; if(u.cd>0) return;
+    const def=UNITS[u.type];
+    if(u.type==='akku'){
+      const gain=Math.round(3*u.rank*(1+0.1*(side.lvl.akku-1))*(1+0.3*(side.boost.akku||0))*(hasTalent(side,'akku',0)?1.5:1));
+      side.energy+=gain; u.cd=def.rate;
+      const [x,y]=cellCenter(side,i); side.fx.push({k:'text',x,y:y-18,t:0.8,text:`+${gain}⚡`,col:'#ffe066'});
+      return;
+    }
+    let pref=null;
+    if(u.type==='frost') pref=e=>e.slowT<=0;
+    if(u.type==='gift')  pref=e=>e.poisonT<=0;
+    const t=pickTarget(side,pref);
+    if(!t){ u.cd=0; return; }
+    let dmg=unitDmg(side,u);
+    let crit=false;
+    if(u.type==='prisma'){ const mx=hasTalent(side,'prisma',0)?25:15; if(u.last===t) u.stack=Math.min(u.stack+1,mx); else { u.stack=0; u.last=t; } dmg*=1+0.2*u.stack; }
+    if(u.type==='funke' && hasTalent(side,'funke',1)){ u.shots=(u.shots||0)+1; if(u.shots%4===0){ dmg*=3; crit=true; } }
+    const [x,y]=cellCenter(side,i);
+    side.shots.push({x,y,t,tx:t.x,ty:t.y,type:u.type,rank:u.rank,dmg,col:crit?'#ffffff':def.color,crit,stack:u.stack});
+    u.cd=def.rate; u.pop=0.08;
+  });
+  // Geschosse
+  side.shots=side.shots.filter(s=>{
+    if(!s.t.dead){ s.tx=s.t.x; s.ty=s.t.y; }
+    const dx=s.tx-s.x, dy=s.ty-s.y, dist=Math.hypot(dx,dy), step=560*dt;
+    if(dist>step){ s.x+=dx/dist*step; s.y+=dy/dist*step; return true; }
+    // Treffer
+    if(s.type==='kanone'){
+      const rad = hasTalent(side,'kanone',0) ? 63 : 45;
+      side.fx.push({k:'ring',x:s.tx,y:s.ty,t:0.3,col:s.col,r:rad});
+      for(const e of side.enemies) if(!e.dead&&Math.hypot(e.x-s.tx,e.y-s.ty)<rad){
+        hit(side,e,s.dmg);
+        if(hasTalent(side,'kanone',1)&&!e.dead){ e.burn=Math.max(e.burn||0,s.dmg*0.3); e.burnT=2; }
+      }
+    } else if(!s.t.dead){
+      const e=s.t;
+      // zuerst Effekte, damit Talente wie "Sprödes Eis" schon beim ersten Treffer wirken
+      if(s.type==='frost'){
+        e.slow=Math.max(e.slow,Math.min(0.6,0.25+0.05*s.rank)); e.slowT=Math.max(e.slowT,2);
+        if(hasTalent(side,'frost',1)&&Math.random()<0.15){ e.freezeT=1; side.fx.push({k:'text',x:e.x,y:e.y-14,t:0.6,text:'❄',col:'#bfe9ff'}); }
+      }
+      if(s.type==='gift'){
+        e.poison=Math.max(e.poison,s.dmg*1.6); e.poisonT=3;
+        if(hasTalent(side,'gift',1)) for(const o of side.enemies)
+          if(o!==e&&!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<40){ o.poison=Math.max(o.poison,s.dmg*0.8); o.poisonT=Math.max(o.poisonT,3); }
+      }
+      hit(side,e,s.dmg);
+      if(s.crit) side.fx.push({k:'text',x:e.x,y:e.y-14,t:0.6,text:'⚡x3',col:'#fff'});
+      // Kettenblitz / Durchschlag: nächster Gegner in der Nähe bzw. dahinter
+      const chain = (s.type==='funke'&&hasTalent(side,'funke',0)) ? 0.5 : (s.type==='prisma'&&hasTalent(side,'prisma',1)&&s.stack>=10) ? 1 : 0;
+      if(chain){
+        let n=null, nd=1e9;
+        for(const o of side.enemies){ if(o===e||o.dead) continue; const dd=Math.hypot(o.x-s.tx,o.y-s.ty); if(dd<nd&&dd<90){ nd=dd; n=o; } }
+        if(n){ hit(side,n,s.dmg*chain); side.fx.push({k:'line',x:s.tx,y:s.ty,x2:n.x,y2:n.y,t:0.15,col:s.col}); }
+      }
+    }
+    return false;
+  });
+  // Gegner bewegen
+  for(const e of side.enemies){
+    if(e.dead) continue;
+    e.flash=Math.max(0,e.flash-dt);
+    if(e.poisonT>0){ e.poisonT-=dt; hit(side,e,e.poison*dt); if(e.dead) continue; }
+    if(e.burnT>0){ e.burnT-=dt; hit(side,e,e.burn*dt); if(e.dead) continue; }
+    let v=e.spd; if(e.slowT>0){ e.slowT-=dt; v*=1-e.slow; } else e.slow=0;
+    if(e.freezeT>0){ e.freezeT-=dt; v=e.kind==='boss'?v*0.5:0; }
+    e.d+=v*dt;
+    const [x,y]=posAt(e.d); e.x=x; e.y=side.oy+y;
+    if(e.d>=PATH_LEN){ e.dead=true; side.lives-= e.kind==='boss'?2:1; side.fx.push({k:'hurt',t:0.4}); }
+  }
+  side.enemies=side.enemies.filter(e=>!e.dead);
+  side.fx=side.fx.filter(f=>(f.t-=dt)>0);
+}
+
+function botThink(side, dt){
+  side.think-=dt; if(side.think>0) return;
+  const D=G.D; side.think=D.think*(0.7+Math.random()*0.6);
+  const g=side.grid, full=g.every(Boolean);
+  // Mögliche Zusammenführungen, schwächste zuerst. Akkus nur bei vollem Feld (sie liefern Energie).
+  const pairs=[];
+  for(let i=0;i<g.length;i++) for(let j=i+1;j<g.length;j++)
+    if(canMerge(g[i],g[j]) && (g[i].type!=='akku' || full)) pairs.push([i,j,g[i].rank]);
+  pairs.sort((a,b)=>a[2]-b[2]);
+  // Gefahr: ein Gegner hat schon drei Viertel des Wegs geschafft
+  const danger=side.enemies.some(e=>e.d>PATH_LEN*0.75);
+  if(pairs.length && (danger || Math.random()<D.merge)){ merge(side,pairs[0][0],pairs[0][1]); return; }
+  if(summon(side)) return;
+  // Stärkste Einheitenart verstärken, wenn genug Energie übrig ist
+  if(D.boost){
+    const power={};
+    g.forEach(u=>{ if(u&&u.type!=='akku') power[u.type]=(power[u.type]||0)+Math.pow(2.2,u.rank-1); });
+    const best=Object.keys(power).sort((a,b)=>power[b]-power[a])[0];
+    if(best && side.energy>=boostCost(side.boost[best]) && (full || side.energy>side.cost*2) && buyBoost(side,best)) return;
+  }
+  if(pairs.length) merge(side,pairs[0][0],pairs[0][1]);
+}
+
+function step(dt){
+  G.time+=dt;
+  if(G.banner && (G.banner.t-=dt)<=0) G.banner=null;
+  const anyLeft=G.sides.some(s=>s.queue.length||s.enemies.length);
+  G.waveT+=dt;
+  if(!anyLeft || G.waveT>40){ G.nextT-=dt; if(G.nextT<=0){ startWave(); G.nextT=2.5; } }
+  for(const s of G.sides) updateSide(s,dt);
+  botThink(G.bot,dt);
+  if(G.me.lives<=0 || G.bot.lives<=0) endGame();
+}
+
+function endGame(){
+  if(G.over) return; G.over=true;
+  const win = G.bot.lives<=0 && G.me.lives>0;
+  const m=G.D.reward, w=G.wave;
+  const dia=Math.round((win?40:5)*m + w*2);
+  const staub=Math.round((win?150:30)*m + w*12 + G.me.kills);
+  save.dia=clampNum(save.dia+dia); save.staub=clampNum(save.staub+staub);
+  if(win) save.wins++;
+  save.best=Math.max(save.best,w); persist();
+  $('rEmoji').textContent = win?'🏆':'💥';
+  $('rTitle').textContent = win?'Sieg!':'Niederlage';
+  $('rText').textContent = win ? `Du hast den Bot in Welle ${w} besiegt.` : `Der Bot hat in Welle ${w} gewonnen. Werte deine Einheiten auf und versuch es nochmal!`;
+  $('rDia').textContent=fmt(dia); $('rStaub').textContent=fmt(staub);
+  $('resultModal').classList.remove('hidden');
+}
+
+/* =========================================================
+   Zeichnen
+   ========================================================= */
+const cv=$('cv'), ctx=cv.getContext('2d');
+function roundRect(x,y,w,h,r){ ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x,y,w,h,r) : ctx.rect(x,y,w,h); }
+function drawSide(side){
+  const oy=side.oy;
+  ctx.fillStyle = side.isBot ? '#1f1a36' : '#16203a';
+  ctx.fillRect(0,oy,W,SIDE_H);
+  // Weg
+  ctx.strokeStyle = side.isBot ? '#3a2d55' : '#2b3c66'; ctx.lineWidth=30; ctx.lineJoin='round'; ctx.lineCap='round';
+  ctx.beginPath(); PATH.forEach((p,i)=>i?ctx.lineTo(p[0],oy+p[1]):ctx.moveTo(p[0],oy+p[1])); ctx.stroke();
+  ctx.fillStyle='#ffffff22'; ctx.font='bold 11px system-ui'; ctx.textAlign='center';
+  ctx.fillText('START',25,oy+SIDE_H-4); ctx.fillText('ZIEL',375,oy+SIDE_H-4);
+  // Raster
+  const drag=G.drag;
+  for(let i=0;i<COLS*ROWS;i++){
+    const x=GX+(i%COLS)*CELL, y=oy+GOY+Math.floor(i/COLS)*CELL;
+    let col = side.isBot ? '#2a2347' : '#22305a';
+    if(!side.isBot && drag && drag.from!==i && canMerge(side.grid[drag.from], side.grid[i])) col='#3d6b4a';
+    ctx.fillStyle=col; roundRect(x+3,y+3,CELL-6,CELL-6,10); ctx.fill();
+  }
+  // Einheiten
+  side.grid.forEach((u,i)=>{
+    if(!u || (!side.isBot && drag && drag.from===i)) return;
+    const [x,y]=cellCenter(side,i);
+    drawUnit(u,x,y,1+u.pop);
+  });
+  // Gegner
+  for(const e of side.enemies){
+    if(e.kind==='tank'){ ctx.fillStyle=e.flash>0?'#fff':e.col; ctx.fillRect(e.x-e.r,e.y-e.r,e.r*2,e.r*2); }
+    else { ctx.fillStyle=e.flash>0?'#fff':e.col; ctx.beginPath(); ctx.arc(e.x,e.y,e.r,0,Math.PI*2); ctx.fill(); }
+    if(e.slowT>0){ ctx.strokeStyle='#5bc8ff'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(e.x,e.y,e.r+3,0,Math.PI*2); ctx.stroke(); }
+    if(e.freezeT>0){ ctx.fillStyle='#bfe9ff88'; ctx.beginPath(); ctx.arc(e.x,e.y,e.r+2,0,Math.PI*2); ctx.fill(); }
+    if(e.burnT>0){ ctx.fillStyle='#ff8a3d'; ctx.beginPath(); ctx.arc(e.x-e.r*.7,e.y-e.r*.7,3,0,Math.PI*2); ctx.fill(); }
+    if(e.poisonT>0){ ctx.fillStyle='#6fdc5a'; ctx.beginPath(); ctx.arc(e.x+e.r*.7,e.y-e.r*.7,3,0,Math.PI*2); ctx.fill(); }
+    const bw=e.r*2.2; ctx.fillStyle='#0008'; ctx.fillRect(e.x-bw/2,e.y-e.r-8,bw,4);
+    ctx.fillStyle='#5ee08a'; ctx.fillRect(e.x-bw/2,e.y-e.r-8,bw*Math.max(0,e.hp/e.max),4);
+    if(e.kind==='boss'){ ctx.fillStyle='#fff'; ctx.font='bold 14px system-ui'; ctx.fillText('👑',e.x,e.y+5); }
+  }
+  // Geschosse
+  for(const s of side.shots){ ctx.fillStyle=s.col; ctx.beginPath(); ctx.arc(s.x,s.y,s.type==='kanone'?5:3.5,0,Math.PI*2); ctx.fill(); }
+  // Effekte
+  for(const f of side.fx){
+    if(f.k==='burst'){ ctx.globalAlpha=f.t/0.35; ctx.fillStyle=f.col; for(let a=0;a<6;a++){ const ang=a*Math.PI/3, r=(0.35-f.t)*60; ctx.beginPath(); ctx.arc(f.x+Math.cos(ang)*r,f.y+Math.sin(ang)*r,2.5,0,Math.PI*2); ctx.fill(); } }
+    if(f.k==='ring'){ ctx.globalAlpha=f.t/0.4; ctx.strokeStyle=f.col; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(f.x,f.y,(f.r||30)*(1-f.t/0.6),0,Math.PI*2); ctx.stroke(); }
+    if(f.k==='text'){ ctx.globalAlpha=Math.min(1,f.t*2); ctx.fillStyle=f.col; ctx.font='bold 12px system-ui'; ctx.fillText(f.text,f.x,f.y-(0.8-f.t)*20); }
+    if(f.k==='line'){ ctx.globalAlpha=f.t/0.15; ctx.strokeStyle=f.col; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(f.x,f.y); ctx.lineTo(f.x2,f.y2); ctx.stroke(); }
+    if(f.k==='hurt'){ ctx.globalAlpha=f.t; ctx.fillStyle='#ff304055'; ctx.fillRect(0,oy,W,SIDE_H); }
+    ctx.globalAlpha=1;
+  }
+  // Kopfzeile der Seite
+  ctx.textAlign='left'; ctx.font='bold 13px system-ui'; ctx.fillStyle='#fff';
+  const label = side.isBot ? `🤖 Bot (${save.diff})` : '🧑 Du';
+  ctx.fillText(label, 52, oy+GOY+ROWS*CELL+22);
+  ctx.textAlign='right';
+  ctx.fillText('❤'.repeat(Math.max(0,side.lives)) + '♡'.repeat(Math.max(0,side.maxLives-Math.max(0,side.lives))), 348, oy+GOY+ROWS*CELL+22);
+  if(side.isBot){ ctx.fillStyle='#ffffff99'; ctx.fillText(`⚡ ${fmt(side.energy)}`, 348, oy+GOY+ROWS*CELL+40); }
+  ctx.textAlign='center';
+}
+function drawUnit(u,x,y,scale){
+  const def=UNITS[u.type];
+  drawShape(ctx, def.shape, x, y-4, 15*scale, def.color);
+  ctx.fillStyle='#fff';
+  for(let k=0;k<u.rank;k++){ ctx.beginPath(); ctx.arc(x-(u.rank-1)*3.5+k*7, y+19, 2.6, 0, Math.PI*2); ctx.fill(); }
+  if(u.type==='prisma' && u.stack>0){ ctx.strokeStyle='#b37bff'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(x,y-4,18,-Math.PI/2,-Math.PI/2+Math.PI*2*u.stack/25); ctx.stroke(); }
+}
+function draw(){
+  ctx.clearRect(0,0,cv.width,cv.height);
+  drawSide(G.bot);
+  ctx.fillStyle='#ffcf3f'; ctx.fillRect(0,SIDE_H-1,W,2);
+  drawSide(G.me);
+  if(G.drag){ const u=G.me.grid[G.drag.from]; if(u){ ctx.globalAlpha=0.85; drawUnit(u,G.drag.x,G.drag.y,1.2); ctx.globalAlpha=1; } }
+  if(G.banner){
+    ctx.globalAlpha=Math.min(1,G.banner.t*2); ctx.fillStyle='#000a'; ctx.fillRect(0,SIDE_H-26,W,52);
+    ctx.fillStyle='#ffcf3f'; ctx.font='900 26px system-ui'; ctx.textAlign='center'; ctx.fillText(G.banner.text,W/2,SIDE_H+9); ctx.globalAlpha=1;
+  }
+  if(G.paused && !G.over){ ctx.fillStyle='#0008'; ctx.fillRect(0,0,W,cv.height); ctx.fillStyle='#fff'; ctx.font='900 30px system-ui'; ctx.fillText('Pause',W/2,cv.height/2); }
+}
+
+/* =========================================================
+   HUD & Eingabe
+   ========================================================= */
+function buildBoostButtons(){
+  const box=$('boosts'); box.innerHTML='';
+  G.me.deck.forEach(t=>{
+    const b=document.createElement('button'); b.dataset.t=t;
+    b.appendChild(iconCanvas(t,28));
+    b.insertAdjacentHTML('beforeend','<span class="bl"></span><span class="bc"></span>');
+    b.onclick=()=>{ if(G.over||G.paused) return; if(buyBoost(G.me,t)) toast(`${UNITS[t].name} verstärkt!`); };
+    box.appendChild(b);
+  });
+}
+function hud(){
+  const me=G.me;
+  $('hWave').textContent=G.wave; $('hEnergy').textContent=fmt(me.energy); $('hCost').textContent=me.cost;
+  $('summon').disabled = me.energy<me.cost || me.grid.every(Boolean);
+  document.querySelectorAll('#boosts button').forEach(b=>{
+    const t=b.dataset.t, lv=me.boost[t];
+    b.querySelector('.bl').textContent=`St. ${lv}/5`;
+    b.querySelector('.bc').textContent= lv>=5 ? 'max' : `${boostCost(lv)}⚡`;
+    b.disabled = lv>=5 || me.energy<boostCost(lv);
+  });
+}
+function updatePauseBtn(){ $('pauseBtn').textContent = G&&G.paused ? '▶' : '❚❚'; }
+function canvasPos(ev){ const r=cv.getBoundingClientRect(); return [(ev.clientX-r.left)*W/r.width, (ev.clientY-r.top)*cv.height/r.height]; }
+cv.addEventListener('pointerdown',ev=>{
+  if(!G||G.over||G.paused) return;
+  const [x,y]=canvasPos(ev), i=cellAt(G.me,x,y);
+  if(i>=0 && G.me.grid[i]){ G.drag={from:i,x,y}; cv.setPointerCapture(ev.pointerId); }
+});
+cv.addEventListener('pointermove',ev=>{ if(G&&G.drag){ const [x,y]=canvasPos(ev); G.drag.x=x; G.drag.y=y; } });
+cv.addEventListener('pointerup',ev=>{
+  if(!G||!G.drag) return;
+  const [x,y]=canvasPos(ev), j=cellAt(G.me,x,y), from=G.drag.from; G.drag=null;
+  if(j<0||j===from) return;
+  if(canMerge(G.me.grid[from],G.me.grid[j])) merge(G.me,from,j);
+  else if(G.me.grid[j]) toast('Nur gleiche Einheiten mit gleich vielen Punkten');
+  else { G.me.grid[j]=G.me.grid[from]; G.me.grid[from]=null; } // verschieben
+});
+cv.addEventListener('pointercancel',()=>{ if(G) G.drag=null; });
+
+$('summon').onclick=()=>{ if(G&&!G.over&&!G.paused) summon(G.me); };
+$('speedBtn').onclick=()=>{ G.speed = G.speed===1?2:G.speed===2?3:1; $('speedBtn').textContent=`▶ ${G.speed}x`; };
+$('pauseBtn').onclick=()=>{ G.paused=!G.paused; updatePauseBtn(); };
+$('quitBtn').onclick=()=>{ if(confirm('Runde aufgeben?')){ G.me.lives=0; endGame(); } };
+$('rBack').onclick=()=>{ $('resultModal').classList.add('hidden'); G=null; showMenu(); };
+document.addEventListener('keydown',e=>{
+  if(!G||G.over) return;
+  if(e.code==='Space'){ e.preventDefault(); summon(G.me); }
+  if(e.key==='p') { G.paused=!G.paused; updatePauseBtn(); }
+});
+
+function showMenu(){ $('game').classList.add('hidden'); $('menu').classList.remove('hidden'); renderMenu(); }
+$('playBtn').onclick=()=>{
+  if(save.deck.length!==5) return;
+  newGame();
+  $('menu').classList.add('hidden'); $('game').classList.remove('hidden');
+  window.scrollTo(0,0);
+};
+
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(0.05,(now-last)/1000); last=now;
+  if(G){
+    if(!G.paused && !G.over) for(let k=0;k<G.speed;k++) step(dt);
+    draw(); hud();
+  }
+  requestAnimationFrame(loop);
+}
+renderMenu();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

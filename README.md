@@ -1,5 +1,7 @@
 # Genom – Websites nicht bauen, sondern züchten
 
+> 🎮 **Neu: [Towerlab](towerlab/README.md)** – Merge-Tower-Defense gegen Bots, mit Talenten und Cheat-Menü.
+
 > 🎙 **Neu: [Autolab](autolab/README.md)** – Creator-Studio für Kurzvideos (KI-Stimmen, Transkription, Text → Video, TikTok).
 
 > 📋 **Was als Nächstes dran ist:** [AUFGABEN.md](AUFGABEN.md) · 📝 [NOTIZEN.md](NOTIZEN.md) · 🕘 [CHANGELOG.md](CHANGELOG.md)
