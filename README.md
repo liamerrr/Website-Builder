@@ -1,6 +1,6 @@
 # Genom – Websites nicht bauen, sondern züchten
 
-> 🎮 **Neu: [Towerlab](towerlab/README.md)** – Merge-Tower-Defense gegen Bots, 12 Einheiten mit wählbaren Talenten, Cheat-Menü.
+> 🎮 **Neu: [Towerlab](towerlab/README.md)** – Merge-Tower-Defense mit unendlichen Runden gegen 6 verschiedene Bots, 12 Einheiten mit je 4 Talentstufen, Bosse, Cheat-Menü.
 
 > 🎙 **Neu: [Autolab](autolab/README.md)** – Creator-Studio für Kurzvideos (KI-Stimmen, Transkription, Text → Video, TikTok).
 

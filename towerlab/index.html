@@ -38,7 +38,10 @@
   .tal{font-size:11px;text-align:left;background:#0003;border-radius:8px;padding:4px 6px;margin-top:3px;color:var(--mut);border:1px solid transparent;cursor:pointer;opacity:.6}
   .tal.pick{border-color:#ffffff55;opacity:1;color:var(--txt)}
   .tal.on{border-color:var(--acc);color:var(--acc)}
-  .tal i{font-style:normal;color:var(--mut);font-size:10px}
+  .tal i{font-style:normal;color:var(--mut);font-size:11px}
+  .tpair{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .tpair .tal{font-size:13px;padding:8px;margin:0}
+  .talbtn{background:#3a3270}
   .card .badge{position:absolute;top:4px;right:6px;font-size:11px;color:var(--acc)}
   .row{display:flex;gap:8px}
   .row>*{flex:1}
@@ -60,7 +63,7 @@
   .modal input{width:100%;font:inherit;padding:10px;border-radius:10px;border:0;background:var(--bg);color:var(--txt)}
   .modal .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
   .danger{background:#5a2030}
-  #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000c;padding:10px 16px;border-radius:12px;z-index:20;pointer-events:none;transition:opacity .3s;opacity:0;text-align:center}
+  #toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#000c;padding:10px 16px;border-radius:12px;z-index:20;pointer-events:none;transition:opacity .3s;opacity:0;text-align:center}
   .result{text-align:center}
   .result .t{font-size:30px;font-weight:900;margin:4px 0}
 </style>
@@ -75,7 +78,7 @@
   <!-- MENÜ -->
   <section id="menu">
     <h1>Tower<span>lab</span></h1>
-    <p class="sub">Merge-Duell gegen Bots · Siege: <b id="wins">0</b> · Rekord: Welle <b id="best">0</b></p>
+    <p class="sub">Unendliche Runden gegen Bots · Bots besiegt: <b id="wins">0</b> · Rekord: Welle <b id="best">0</b></p>
     <div class="seg" id="diffSeg">
       <button data-d="leicht">😊 Leicht</button>
       <button data-d="normal">😐 Normal</button>
@@ -85,7 +88,7 @@
     <p class="hint" id="deckHint"></p>
 
     <h2>Deck &amp; Labor</h2>
-    <p class="hint" style="text-align:left;margin:-4px 0 8px">Tippe eine Karte an, um sie ins Deck zu nehmen (genau 5). Mit Staub wertest du Einheiten dauerhaft auf. Auf Stufe 5 und 10 wählst du je eins von zwei Talenten – du kannst jederzeit umentscheiden.</p>
+    <p class="hint" style="text-align:left;margin:-4px 0 8px">Tippe eine Karte an, um sie ins Deck zu nehmen (genau 5). Mit Staub wertest du Einheiten dauerhaft auf. Ab Stufe 9, 11, 13 und 15 wählst du unter „Talente“ je eins von zwei Talenten.</p>
     <div class="cards" id="cards"></div>
 
     <h2>Truhe</h2>
@@ -99,7 +102,9 @@
       Gegner laufen auf deinem Feld (unten) und dem des Bots (oben) im Bogen um das Spielfeld.
       <b>Beschwören</b> setzt eine zufällige Einheit aus deinem Deck. Ziehe zwei <b>gleiche</b> Einheiten
       mit <b>gleich vielen Punkten</b> aufeinander, dann entsteht eine stärkere. Mit den Knöpfen unter dem Feld
-      verstärkst du eine Einheitenart für diese Runde. Wer zuerst alle Leben verliert, verliert die Runde.
+      verstärkst du eine Einheitenart für diese Runde. Etwa alle 2 Minuten kommt ein Boss. Dein Gegner wird aus sechs
+      Bots mit eigenen Decks zufällig ausgelost. Besiegst du ihn, kommt sofort ein anderer, und jeder ist etwas stärker. Die Runde läuft, bis du alle Leben verlierst. Alle Bots spielen
+      mit Stufe 15 und allen Talenten.
     </div>
   </section>
 
@@ -151,6 +156,16 @@
   </div>
 </div>
 
+<!-- TALENTE -->
+<div class="overlay hidden" id="talModal">
+  <div class="modal">
+    <h3 id="talTitle">Talente</h3>
+    <p class="hint" style="text-align:left;margin:0 0 6px">Wähle auf jeder Stufe eins von zwei Talenten. Du kannst jederzeit umentscheiden.</p>
+    <div id="talBody"></div>
+    <button class="big" id="talClose" style="margin-top:14px">Fertig</button>
+  </div>
+</div>
+
 <!-- ERGEBNIS -->
 <div class="overlay hidden" id="resultModal">
   <div class="modal result">
@@ -183,38 +198,62 @@ const UNITS = {
   wuerfel: {name:'Würfel',  color:'#ffb3c1', shape:'dice',      dmg:16, rate:0.8, desc:'Würfelt seinen Schaden aus'},
   geist  : {name:'Geist',   color:'#c9d6ff', shape:'ghost',     dmg:15, rate:0.9, desc:'Sammelt Seelen und wird stärker'},
 };
-const MAX_LVL = 15, MAX_RANK = 7;
-// Talente: zwei Talentstufen (Stufe 5 und 10), auf jeder wählt man eins von zwei Talenten
-const TIER_LVL = [5, 10];
+const MAX_LVL = 15, MAX_RANK = 7, BOSS_EVERY = 120;
+// Talente: vier Talentstufen (Stufe 9, 11, 13, 15), auf jeder wählt man eins von zwei Talenten
+const TIER_LVL = [9, 11, 13, 15];
 const tl = (name,desc) => ({name,desc});
 const TALENTS = {
   funke  : [[tl('Kettenblitz','Jeder Treffer springt auf einen zweiten Gegner über (50 % Schaden).'), tl('Schnellfeuer','Schießt 25 % schneller.')],
-            [tl('Überladung','Jeder 4. Schuss macht dreifachen Schaden.'),                            tl('Bossjäger','+50 % Schaden gegen Bosse.')]],
+            [tl('Überladung','Jeder 4. Schuss macht dreifachen Schaden.'),                            tl('Bossjäger','+50 % Schaden gegen Bosse.')],
+            [tl('Hochspannung','+30 % Schaden.'), tl('Dauerfeuer','Schießt 20 % schneller.')],
+            [tl('Blitzsturm','Jeder 10. Schuss trifft alle Gegner auf dem Feld.'), tl('Rudelstrom','+10 % Schaden für jeden Funken auf dem Feld (bis +60 %).')]],
   frost  : [[tl('Sprödes Eis','Verlangsamte Gegner nehmen 20 % mehr Schaden von allen.'),             tl('Eiszeit','Verlangsamung hält 4 statt 2 Sekunden und ist stärker.')],
-            [tl('Schockfrost','15 % Chance, den Gegner 1 Sekunde einzufrieren.'),                     tl('Frostnova','Jeder Treffer verlangsamt auch Gegner in der Nähe.')]],
+            [tl('Schockfrost','15 % Chance, den Gegner 1 Sekunde einzufrieren.'),                     tl('Frostnova','Jeder Treffer verlangsamt auch Gegner in der Nähe.')],
+            [tl('Klirrend','+30 % Schaden.'), tl('Eiswind','Schießt 20 % schneller.')],
+            [tl('Gletscher','Solange ein Frost auf dem Feld steht, laufen alle Gegner 15 % langsamer.'), tl('Kältetod','Verlangsamte Gegner unter 10 % Leben zerbrechen sofort (keine Bosse).')]],
   gift   : [[tl('Ätzend','Vergiftete Gegner nehmen 15 % mehr Schaden von allen.'),                   tl('Starkes Gift','Gift macht 60 % mehr Schaden.')],
-            [tl('Seuche','Das Gift springt auf Gegner in der Nähe über.'),                           tl('Zersetzung','Gift wirkt gegen Bosse doppelt.')]],
+            [tl('Seuche','Das Gift springt auf Gegner in der Nähe über.'),                           tl('Zersetzung','Gift wirkt gegen Bosse doppelt.')],
+            [tl('Konzentrat','+30 % Schaden.'), tl('Giftschleuder','Schießt 20 % schneller.')],
+            [tl('Pestwolke','Gift wirkt 6 statt 3 Sekunden.'), tl('Giftblase','Vergiftete Gegner platzen beim Sterben und treffen Gegner in der Nähe.')]],
   kanone : [[tl('Großkaliber','Explosionsradius +40 %.'),                                             tl('Schwere Ladung','+35 % Schaden.')],
-            [tl('Brandsatz','Getroffene Gegner brennen 2 Sekunden lang.'),                            tl('Druckwelle','Explosionen werfen Gegner ein Stück zurück.')]],
+            [tl('Brandsatz','Getroffene Gegner brennen 2 Sekunden lang.'),                            tl('Druckwelle','Explosionen werfen Gegner ein Stück zurück.')],
+            [tl('Sprengkopf','+30 % Schaden.'), tl('Schnelllader','Schießt 20 % schneller.')],
+            [tl('Doppelschuss','25 % Chance auf einen zweiten Schuss.'), tl('Megabombe','Jeder 5. Schuss hat doppelten Radius und doppelten Schaden.')]],
   prisma : [[tl('Fokuslinse','Kann sich bis zu 25-mal aufladen statt 15-mal.'),                       tl('Schnellladung','Jede Ladung gibt 30 % statt 20 % Schaden.')],
-            [tl('Durchschlag','Ab 10 Ladungen trifft der Strahl auch den Gegner dahinter.'),          tl('Nachglühen','Beim Zielwechsel bleibt die Hälfte der Ladungen erhalten.')]],
+            [tl('Durchschlag','Ab 10 Ladungen trifft der Strahl auch den Gegner dahinter.'),          tl('Nachglühen','Beim Zielwechsel bleibt die Hälfte der Ladungen erhalten.')],
+            [tl('Bündelung','+30 % Schaden.'), tl('Pulslaser','Feuert 20 % schneller.')],
+            [tl('Überfokus','Bei voller Ladung +50 % Schaden.'), tl('Regenbogen','Der Strahl verlangsamt Gegner leicht.')]],
   akku   : [[tl('Hochvolt','Erzeugt 50 % mehr Energie.'),                                             tl('Schnelllader','Liefert alle 3 statt alle 4 Sekunden Energie.')],
-            [tl('Sparschaltung','Beschwören wird jedes Mal nur um 7 statt 10 ⚡ teurer.'),           tl('Startkapital','Du startest jede Runde mit 100 ⚡ mehr.')]],
+            [tl('Sparschaltung','Beschwören wird jedes Mal nur um 7 statt 10 ⚡ teurer.'),           tl('Startkapital','Du startest jede Runde mit 100 ⚡ mehr.')],
+            [tl('Turbine','+30 % Energie.'), tl('Kurzschluss','Liefert 20 % öfter Energie.')],
+            [tl('Überschuss','Bei vollem Feld doppelte Energie.'), tl('Notstrom','Verlierst du ein Leben, bekommst du 150 ⚡.')]],
   magnet : [[tl('Starkfeld','Zieht Gegner 60 % weiter zurück.'),                                      tl('Magnetschock','+60 % Schaden.')],
-            [tl('Polsprung','Zieht auch Gegner in der Nähe mit zurück.'),                             tl('Haftfeld','Zurückgezogene Gegner sind 2 Sekunden verlangsamt.')]],
+            [tl('Polsprung','Zieht auch Gegner in der Nähe mit zurück.'),                             tl('Haftfeld','Zurückgezogene Gegner sind 2 Sekunden verlangsamt.')],
+            [tl('Neodym','+30 % Schaden.'), tl('Wechselfeld','Feuert 20 % schneller.')],
+            [tl('Schwarzes Loch','Zieht auch Bosse voll zurück.'), tl('Entmagnetisiert','Zurückgezogene Gegner nehmen 2 Sekunden lang 25 % mehr Schaden.')]],
   spiegel: [[tl('Klarglas','Kopien machen vollen statt 70 % Schaden.'),                               tl('Schnellspiegel','Feuert 25 % schneller.')],
-            [tl('Doppelbild','Feuert zwei Kopien auf einmal.'),                                       tl('Rundumblick','Kopiert auch schräg benachbarte Einheiten.')]],
+            [tl('Doppelbild','Feuert zwei Kopien auf einmal.'),                                       tl('Rundumblick','Kopiert auch schräg benachbarte Einheiten.')],
+            [tl('Kristall','+30 % Schaden.'), tl('Blitzspiegel','Feuert 20 % schneller.')],
+            [tl('Perfekte Kopie','Kopien machen 30 % mehr Schaden.'), tl('Echo','Kopien verlangsamen den Gegner kurz.')]],
   sanduhr: [[tl('Eile','Die Tempo-Aura ist doppelt so stark.'),                                       tl('Weite Aura','Die Aura wirkt auch auf schräge Nachbarn.')],
-            [tl('Zeitriss','Der Zeitstopp wirft Gegner ein Stück zurück.'),                           tl('Lange Pause','Der Zeitstopp hält doppelt so lange.')]],
+            [tl('Zeitriss','Der Zeitstopp wirft Gegner ein Stück zurück.'),                           tl('Lange Pause','Der Zeitstopp hält doppelt so lange.')],
+            [tl('Goldsand','Die Tempo-Aura ist 30 % stärker.'), tl('Feinsand','Hält die Zeit 20 % öfter an.')],
+            [tl('Zeitlupe','Solange eine Sanduhr auf dem Feld steht, laufen alle Gegner 10 % langsamer.'), tl('Zeitschleife','Jeder Zeitstopp bringt 10 ⚡ pro Punkt.')]],
   pilz   : [[tl('Riesensporen','Sporen explodieren in einem 50 % größeren Umkreis.'),                 tl('Sporenregen','Legt 30 % schneller Minen, bis zu 14 gleichzeitig.')],
-            [tl('Myzel','Explosionen vergiften die Gegner.'),                                         tl('Kettenreaktion','Minen machen 60 % mehr Schaden.')]],
+            [tl('Myzel','Explosionen vergiften die Gegner.'),                                         tl('Kettenreaktion','Minen machen 60 % mehr Schaden.')],
+            [tl('Giftpilz','+30 % Schaden.'), tl('Wildwuchs','Legt 20 % schneller Minen.')],
+            [tl('Sporenwolke','Explosionen verlangsamen Gegner.'), tl('Doppelmine','Legt jedes Mal zwei Minen.')]],
   wuerfel: [[tl('Gezinkt','Würfelt nie weniger als eine 3.'),                                         tl('Jackpot','Eine 6 macht achtfachen statt fünffachen Schaden.')],
-            [tl('Glückssträhne','Eine 6 bringt zusätzlich 15 ⚡.'),                                  tl('Pasch','20 % Chance, zweimal hintereinander zu würfeln.')]],
+            [tl('Glückssträhne','Eine 6 bringt zusätzlich 15 ⚡.'),                                  tl('Pasch','20 % Chance, zweimal hintereinander zu würfeln.')],
+            [tl('Glücksstein','+30 % Schaden.'), tl('Schnellwurf','Würfelt 20 % schneller.')],
+            [tl('Glückspilz','Würfelt doppelt so oft eine 6.'), tl('Alles oder nichts','1 bis 3 machen fast nichts, eine 6 macht zwölffachen Schaden.')]],
   geist  : [[tl('Seelenhunger','Jede Seele gibt 6 % statt 4 % Schaden (bis 75 Seelen).'),             tl('Seelenpfand','Startet mit 10 Seelen.')],
-            [tl('Spuk','Jeder Schuss trifft zusätzlich einen zufälligen Gegner.'),                    tl('Geisterstunde','Bekommt alle 5 Sekunden von selbst eine Seele.')]],
+            [tl('Spuk','Jeder Schuss trifft zusätzlich einen zufälligen Gegner.'),                    tl('Geisterstunde','Bekommt alle 5 Sekunden von selbst eine Seele.')],
+            [tl('Spukhand','+30 % Schaden.'), tl('Poltern','Schießt 20 % schneller.')],
+            [tl('Seelenlicht','Seelen haben keine Obergrenze mehr.'), tl('Ewige Seelen','Beim Zusammenführen bleiben die Seelen erhalten, wenn wieder ein Geist entsteht.')]],
 };
 // Ist das Talent aktiv? (Einheit im Deck, Stufe erreicht, diese Wahl getroffen)
-const T = (side,type,tier,choice) => side.deck.includes(type) && side.lvl[type] >= TIER_LVL[tier] && (side.tal[type]||[0,0])[tier] === choice;
+const T = (side,type,tier,choice) => side.deck.includes(type) && side.lvl[type] >= TIER_LVL[tier] && (((side.tal[type]||[])[tier])||0) === choice;
 const hasTalent = (side,type,tier) => T(side,type,tier,0);
 const ENEMY = {
   normal:{hp:1,   spd:40, r:10, col:'#e8505b'},
@@ -224,9 +263,11 @@ const ENEMY = {
 };
 // Schwierigkeit: Bot-Stärke, Denkpause, Leben, Gegner-Leben
 const DIFF = {
-  leicht:{botDmg:0.4, think:2.2, merge:0.6, boost:false, lives:5, botLives:2, hp:0.75, reward:1, botEnergy:0.55},
-  normal:{botDmg:0.9, think:0.8, merge:0.8, boost:true,  lives:3, botLives:3, hp:1,    reward:1.5, botEnergy:0.9},
-  schwer:{botDmg:1.25,think:0.35,merge:1,   boost:true,  lives:3, botLives:3, hp:1.15, reward:2.5, botEnergy:1},
+  // Bots haben immer Stufe 15 und alle Talente; die Schwierigkeit regelt Reaktion, Schaden und Energie
+  // botGrow: pro Welle so viel mehr Leben für die Gegner auf dem Feld des Bots
+  leicht:{botDmg:0.3, botGrow:1.6, think:1.4, merge:0.8, boost:true, lives:5, botLives:2, hp:0.75, reward:1,   botEnergy:0.6},
+  normal:{botDmg:0.3, botGrow:0.5, think:0.7, merge:0.9, boost:true, lives:3, botLives:3, hp:1,    reward:1.5, botEnergy:0.85},
+  schwer:{botDmg:0.5, botGrow:0.15,think:0.3, merge:1,   boost:true, lives:3, botLives:3, hp:1.15, reward:2.5, botEnergy:1},
 };
 
 /* =========================================================
@@ -324,17 +365,11 @@ function renderMenu(){
     el.appendChild(iconCanvas(id,44));
     el.insertAdjacentHTML('beforeend',
       `${inDeck?'<span class="badge">im Deck</span>':''}<div class="nm">${u.name}</div><div class="lv">Stufe ${lvl}${lvl>=MAX_LVL?' (max)':''}</div><div class="ds">${u.desc}</div>`+
-      TALENTS[id].map((pair,tier)=>{
-        const open=lvl>=TIER_LVL[tier], pick=(save.tal[id]||[0,0])[tier];
-        return `<div class="tier"><div class="tierh">${open?'★':'🔒'} Talent ${tier+1} <small>(ab St. ${TIER_LVL[tier]})</small></div>`+
-          pair.map((t,c)=>`<div class="tal${c===pick?' pick':''}${open&&c===pick?' on':''}" data-u="${id}" data-tier="${tier}" data-c="${c}"><b>${t.name}</b><br><i>${t.desc}</i></div>`).join('')+'</div>';
-      }).join(''));
-    el.querySelectorAll('.tal').forEach(tEl=>tEl.onclick=ev=>{
-      ev.stopPropagation();
-      const u=tEl.dataset.u, tier=+tEl.dataset.tier, c=+tEl.dataset.c;
-      const cur=(save.tal[u]||[0,0]).slice(); cur[tier]=c; save.tal[u]=cur; persist(); renderMenu();
-      toast(`${UNITS[u].name}: ${TALENTS[u][tier][c].name} gewählt`);
-    });
+      '');
+    const tb=document.createElement('button'); tb.className='talbtn';
+    tb.textContent=`🎯 Talente ${TIER_LVL.filter(l=>lvl>=l).length}/4`;
+    tb.onclick=e=>{ e.stopPropagation(); openTalents(id); };
+    el.appendChild(tb);
     const b=document.createElement('button');
     if(lvl>=MAX_LVL){ b.textContent='Max'; b.disabled=true; }
     else { b.textContent=`⬆ ${fmt(upCost(lvl))} ✨`; b.disabled = save.staub < upCost(lvl); }
@@ -354,6 +389,23 @@ function renderMenu(){
   $('chestBtn').disabled = save.dia<100;
 }
 document.querySelectorAll('#diffSeg button').forEach(b=>b.onclick=()=>{ save.diff=b.dataset.d; persist(); renderMenu(); });
+function openTalents(id){
+  const u=UNITS[id], lvl=save.lvl[id], box=$('talBody');
+  $('talTitle').textContent=`${u.name} – Talente (Stufe ${lvl})`;
+  box.innerHTML=TALENTS[id].map((pair,tier)=>{
+    const open=lvl>=TIER_LVL[tier], pick=((save.tal[id]||[])[tier])||0;
+    return `<div class="tier"><div class="tierh">${open?'★ freigeschaltet':'🔒 ab Stufe '+TIER_LVL[tier]} · Talent ${tier+1}</div><div class="tpair">`+
+      pair.map((t,c)=>`<div class="tal${c===pick?' pick':''}${open&&c===pick?' on':''}" data-tier="${tier}" data-c="${c}"><b>${t.name}</b><br><i>${t.desc}</i></div>`).join('')+'</div></div>';
+  }).join('');
+  box.querySelectorAll('.tal').forEach(tEl=>tEl.onclick=()=>{
+    const tier=+tEl.dataset.tier, c=+tEl.dataset.c;
+    const cur=[0,0,0,0].map((v,k)=>((save.tal[id]||[])[k])||0); cur[tier]=c; save.tal[id]=cur; persist();
+    openTalents(id); renderMenu();
+  });
+  $('talModal').classList.remove('hidden');
+}
+$('talClose').onclick=()=>$('talModal').classList.add('hidden');
+$('talModal').onclick=e=>{ if(e.target.id==='talModal') $('talModal').classList.add('hidden'); };
 $('chestBtn').onclick=()=>{
   if(save.dia<100) return;
   save.dia-=100;
@@ -424,23 +476,49 @@ function makeSide(isBot, oy, deck, lvl, dmgMul, lives, tal){
   return {isBot, oy, deck, lvl, dmgMul, lives, tal, maxLives:lives, energy:100, cost:10,
     grid:Array(COLS*ROWS).fill(null), enemies:[], shots:[], fx:[], mines:[], queue:[], spawnT:0, boost, think:1, kills:0};
 }
+// Die Bot-Gegner: jeder hat ein eigenes Deck. Alle spielen mit Stufe 15 und allen Talenten.
+const BOTS = [
+  {name:'Professor Volt',   icon:'⚡', deck:['akku','funke','prisma','spiegel','sanduhr']},
+  {name:'Frostbeule',       icon:'❄️', deck:['akku','frost','kanone','magnet','pilz']},
+  {name:'Giftmischerin',    icon:'🧪', deck:['akku','gift','pilz','geist','sanduhr']},
+  {name:'Glücksritter',     icon:'🎲', deck:['akku','wuerfel','funke','kanone','spiegel']},
+  {name:'Spukgraf',         icon:'👻', deck:['akku','geist','magnet','frost','prisma']},
+  {name:'Feuerwerker',      icon:'💥', deck:['akku','kanone','funke','gift','sanduhr']},
+];
+// Zufälliger Gegner, nie derselbe wie zuletzt
+function makeBot(D, no, last){
+  const prof=rnd(BOTS.filter(b=>b!==last));
+  const all=Object.keys(UNITS), lvl={}, tal={};
+  // Talentstufe 3 immer "+30 % Schaden", die anderen zufällig
+  all.forEach(k=>{ lvl[k]=MAX_LVL; tal[k]=[0,1,2,3].map(t=>t===2?0:Math.round(Math.random())); });
+  // jeder weitere Bot ist 12 % stärker
+  const side=makeSide(true, 0, prof.deck.slice(), lvl, D.botDmg*Math.pow(1.12,no-1), D.botLives, tal);
+  side.prof=prof;
+  return side;
+}
+// Nächster Bot in den unendlichen Runden: baut sein Feld sofort mit der Energie auf, die du bisher ausgegeben hast
+function nextBot(){
+  const old=G.bot, me=G.me;
+  G.beaten++; G.botNo++;
+  const bd=Math.round(15*G.D.reward), bs=Math.round(60*G.D.reward+G.wave*5);
+  G.earnedDia+=bd; G.earnedStaub+=bs;
+  const bot=makeBot(G.D, G.botNo, old.prof);
+  const n=(me.cost-10)/10; bot.energy+=Math.round(n*(n+1)*5+100);
+  for(let k=0;k<300;k++){ bot.think=0; botThink(bot,0); }
+  bot.enemies=[]; bot.queue=old.queue.slice(); bot.spawnT=0.8;
+  G.bot=bot; G.sides=[bot,me];
+  G.banner={text:`Besiegt! Nächster: ${bot.prof.icon} ${bot.prof.name}`, t:2.4};
+  toast(`+${bd} 💎 · +${bs} ✨`);
+}
 function newGame(){
   const D=DIFF[save.diff];
   // Bot bekommt ein zufälliges Deck
   const all=Object.keys(UNITS);
-  // Bot-Deck: Akku + 3 Einheiten, die selbst Schaden machen, + 1 beliebige
-  const shuffle=a=>a.slice().sort(()=>Math.random()-.5);
-  const dmgUnits=shuffle(all.filter(k=>UNITS[k].dmg>0&&k!=='spiegel'));
-  const botDeck=['akku',...dmgUnits.slice(0,3)];
-  botDeck.push(rnd(all.filter(k=>!botDeck.includes(k))));
-  const avg=Math.round(Object.values(save.lvl).reduce((a,b)=>a+b,0)/all.length);
-  const botLvlVal = save.diff==='leicht' ? 1 : save.diff==='normal' ? avg : Math.min(MAX_LVL, avg+2);
-  const botLvl={}; all.forEach(k=>botLvl[k]=botLvlVal);
-  const botTal={}; all.forEach(k=>botTal[k]=[Math.round(Math.random()),Math.round(Math.random())]);
-  const bot=makeSide(true, 0, botDeck, botLvl, D.botDmg, D.botLives, botTal);
+  const bot=makeBot(D, 1, null);
   const me =makeSide(false, SIDE_H, save.deck.slice(), save.lvl, 1, D.lives, save.tal);
   for(const sd of [bot,me]) if(T(sd,'akku',1,1)) sd.energy+=100;
-  G={D, bot, me, sides:[bot,me], wave:0, nextT:3, waveT:0, speed:1, paused:false, over:false, drag:null, banner:null, time:0};
+  G={D, bot, me, sides:[bot,me], botNo:1, beaten:0, earnedDia:0, earnedStaub:0, bossT:0, wave:0, nextT:3, waveT:0, speed:1, paused:false, over:false, drag:null, banner:null, time:0};
+  G.banner={text:`Gegner: ${bot.prof.icon} ${bot.prof.name}`, t:2.4};
   buildBoostButtons(); updatePauseBtn(); $('speedBtn').textContent='▶ 1x';
 }
 
@@ -461,6 +539,7 @@ function rateOf(side,u){
   if(u.type==='spiegel'&&T(side,'spiegel',0,1)) r*=0.8;
   if(u.type==='akku'&&T(side,'akku',0,1)) r*=0.75;
   if(u.type==='pilz'&&T(side,'pilz',0,1)) r*=0.7;
+  if(T(side,u.type,2,1)) r*=0.8;
   return r;
 }
 function summon(side){
@@ -473,8 +552,9 @@ function summon(side){
 }
 function canMerge(a,b){ return a&&b&&a!==b&&a.type===b.type&&a.rank===b.rank&&a.rank<MAX_RANK; }
 function merge(side, from, to){
-  const r=side.grid[to].rank+1;
+  const r=side.grid[to].rank+1, souls=side.grid[from].souls+side.grid[to].souls;
   side.grid[from]=null; side.grid[to]=newUnit(side,rnd(side.deck), r);
+  if(side.grid[to].type==='geist' && T(side,'geist',3,1)) side.grid[to].souls+=souls;
   const [x,y]=cellCenter(side,to); side.fx.push({k:'ring',x,y,t:0.4,col:'#fff'});
 }
 const boostCost = b => 100*(b+1);
@@ -486,23 +566,24 @@ function buyBoost(side,type){
 function startWave(){
   G.wave++; G.waveT=0; const w=G.wave;
   let q=[];
-  if(w%10===0){ q=['boss','fast','fast','fast']; }
-  else{
+  {
     const n=6+Math.floor(w*0.7);
     for(let i=0;i<n;i++){ const r=Math.random(); q.push(w>=4&&r<0.18?'tank':(w>=2&&r<0.45?'fast':'normal')); }
   }
   for(const s of G.sides){ s.queue=q.slice(); s.spawnT=0; }
-  G.banner={text: w%10===0?`⚠ Boss-Welle ${w}`:`Welle ${w}`, t:1.6};
+  G.banner={text:`Welle ${w}`, t:1.6};
 }
 function spawn(side, kind){
   const e=ENEMY[kind], w=G.wave;
-  const hp=50*Math.pow(1.17,w-1)*e.hp*G.D.hp;
+  const hp=50*Math.pow(1.17,w-1)*e.hp*G.D.hp*(side.isBot?1+G.D.botGrow*(w-1):1); // Handicap: Bot-Gegner bekommen pro Welle mehr Leben
   side.enemies.push({kind, hp, max:hp, spd:e.spd, r:e.r, col:e.col, d:0, x:0, y:0, slow:0, slowT:0, poison:0, poisonT:0, burn:0, burnT:0, freezeT:0, flash:0, dead:false,
     reward: kind==='boss' ? 80+5*w : 8+w});
 }
 function unitDmg(side,u){
   return UNITS[u.type].dmg*Math.pow(2.2,u.rank-1)*(1+0.12*(side.lvl[u.type]-1))*(1+0.3*(side.boost[u.type]||0))*side.dmgMul
-    *(u.type==='kanone'&&T(side,'kanone',0,1)?1.35:1)*(u.type==='magnet'&&T(side,'magnet',0,1)?1.6:1);
+    *(u.type==='kanone'&&T(side,'kanone',0,1)?1.35:1)*(u.type==='magnet'&&T(side,'magnet',0,1)?1.6:1)
+    *(T(side,u.type,2,0)?1.3:1)
+    *(u.type==='funke'&&T(side,'funke',3,1)?1+0.1*Math.min(6,side.grid.filter(o=>o&&o.type==='funke').length):1);
 }
 function pickTarget(side, pref){
   let best=null, bestPref=null;
@@ -513,12 +594,25 @@ function pickTarget(side, pref){
   }
   return bestPref||best;
 }
+// Zurückschieben ist pro Gegner begrenzt, damit niemand Gegner endlos festhalten kann
+const PUSH_MAX = {boss:70, other:160};
+function pushBack(e, amt){
+  const left=Math.max(0,(e.kind==='boss'?PUSH_MAX.boss:PUSH_MAX.other)-(e.pushed||0));
+  const a=Math.min(amt,left,e.d);
+  e.d-=a; e.pushed=(e.pushed||0)+a;
+}
 function hit(side,e,d){
   if(e.dead) return;
   if(e.slowT>0 && hasTalent(side,'frost',0)) d*=1.2;
   if(e.poisonT>0 && hasTalent(side,'gift',0)) d*=1.15;
+  if(e.vulnT>0) d*=1.25;
   e.hp-=d; e.flash=0.08;
-  if(e.hp<=0){ e.dead=true; side.energy+=Math.round(e.reward*(side.isBot?G.D.botEnergy:1)); side.kills++; side.fx.push({k:'burst',x:e.x,y:e.y,t:0.35,col:e.col}); return true; }
+  if(e.hp<=0){ e.dead=true; side.energy+=Math.round(e.reward*(side.isBot?G.D.botEnergy:1)); side.kills++; side.fx.push({k:'burst',x:e.x,y:e.y,t:0.35,col:e.col});
+    if(e.poisonT>0 && T(side,'gift',3,1)){
+      side.fx.push({k:'ring',x:e.x,y:e.y,t:0.3,col:'#6fdc5a',r:45});
+      for(const o of side.enemies) if(o!==e&&!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<45) hit(side,o,e.max*0.2);
+    }
+    return true; }
   return false;
 }
 // Ein Angriff vom Feld i: type/rank bestimmen das Verhalten (der Spiegel feuert mit fremdem type)
@@ -534,21 +628,33 @@ function fire(side, src, i, type, rank, dmg){
     const md=Math.min(PATH_LEN-5, t.d+25+Math.random()*45);
     side.mines.push({d:md, dmg:dmg*2.5*(T(side,'pilz',1,1)?1.6:1), t:12, big:hasTalent(side,'pilz',0), myc:hasTalent(side,'pilz',1)});
     const [mx,my]=posAt(md); side.fx.push({k:'line',x,y,x2:mx,y2:side.oy+my,t:0.2,col:UNITS.pilz.color});
+    if(T(side,'pilz',3,1)){ const m2={...side.mines[side.mines.length-1], d:Math.min(PATH_LEN-5,md+35)}; side.mines.push(m2); }
     return true;
   }
   let crit=false, label=null;
   if(type==='prisma' && src.type==='prisma'){ const mx=hasTalent(side,'prisma',0)?25:15; if(src.last===t) src.stack=Math.min(src.stack+1,mx); else { src.stack=T(side,'prisma',1,1)?Math.floor(src.stack/2):0; src.last=t; } dmg*=1+(T(side,'prisma',0,1)?0.3:0.2)*src.stack; }
   if(type==='funke' && src.type==='funke' && hasTalent(side,'funke',1)){ src.shots++; if(src.shots%4===0){ dmg*=3; crit=true; label='⚡x3'; } }
+  if(type==='funke' && src.type==='funke' && T(side,'funke',3,0)){
+    src.storm=(src.storm||0)+1;
+    if(src.storm%10===0){ for(const o of side.enemies) if(!o.dead){ hit(side,o,dmg); side.fx.push({k:'line',x,y,x2:o.x,y2:o.y,t:0.2,col:'#ffd23f'}); } }
+  }
+  let mega=false;
+  if(type==='kanone' && src.type==='kanone' && T(side,'kanone',3,1)){ src.mega=(src.mega||0)+1; if(src.mega%5===0){ mega=true; dmg*=2; } }
+  if(src.type==='spiegel' && type!=='spiegel' && T(side,'spiegel',3,0)) dmg*=1.3;
+  if(type==='prisma' && src.type==='prisma' && T(side,'prisma',3,0) && src.stack>=(T(side,'prisma',0,0)?25:15)) dmg*=1.5;
   if(type==='wuerfel'){
-    let roll=1+Math.floor(Math.random()*6); if(hasTalent(side,'wuerfel',0)) roll=Math.max(3,roll);
-    dmg*= roll===6 ? (T(side,'wuerfel',0,1)?8:5) : roll*0.5;
+    let roll = (T(side,'wuerfel',3,0)&&Math.random()<1/6) ? 6 : 1+Math.floor(Math.random()*6);
+    if(hasTalent(side,'wuerfel',0)) roll=Math.max(3,roll);
+    const risky=T(side,'wuerfel',3,1);
+    dmg*= roll===6 ? (risky?12:T(side,'wuerfel',0,1)?8:5) : (risky&&roll<=3 ? 0.25 : roll*0.5);
     if(roll===6){ crit=true; label='🎲 6!'; if(hasTalent(side,'wuerfel',1)){ side.energy+=15; side.fx.push({k:'text',x,y:y-18,t:0.8,text:'+15⚡',col:'#ffe066'}); } }
   }
   if(type==='geist' && src.type==='geist'){
-    const per=hasTalent(side,'geist',0)?0.06:0.04, mx=hasTalent(side,'geist',0)?75:50;
+    const per=hasTalent(side,'geist',0)?0.06:0.04, mx=T(side,'geist',3,0)?Infinity:hasTalent(side,'geist',0)?75:50;
     dmg*=1+per*Math.min(src.souls,mx);
   }
-  side.shots.push({x,y,t,tx:t.x,ty:t.y,type,rank,dmg,col:crit?'#ffffff':UNITS[type].color,crit,label,stack:src.stack,src});
+  side.shots.push({x,y,t,tx:t.x,ty:t.y,type,rank,dmg,col:crit?'#ffffff':UNITS[type].color,crit,label,stack:src.stack,src,mega,
+    echo: src.type==='spiegel' && T(side,'spiegel',3,1)});
   return true;
 }
 
@@ -558,11 +664,14 @@ function updateSide(side, dt){
     side.spawnT-=dt;
     if(side.spawnT<=0){ spawn(side, side.queue.shift()); side.spawnT=0.8; }
   }
+  // Dauer-Verlangsamung durch Gletscher / Zeitlupe
+  const has=t=>side.grid.some(o=>o&&o.type===t);
+  side.globalSlow=(T(side,'frost',3,0)&&has('frost')?0.85:1)*(T(side,'sanduhr',3,0)&&has('sanduhr')?0.9:1);
   // Sanduhr-Aura: Nachbarn laden schneller nach
   const haste=new Array(side.grid.length).fill(1);
   side.grid.forEach((u,i)=>{
     if(u&&u.type==='sanduhr'){
-      const a=(0.2+0.05*u.rank)*(hasTalent(side,'sanduhr',0)?2:1)*(1+0.3*(side.boost.sanduhr||0));
+      const a=(0.2+0.05*u.rank)*(hasTalent(side,'sanduhr',0)?2:1)*(1+0.3*(side.boost.sanduhr||0))*(T(side,'sanduhr',2,0)?1.3:1);
       for(const j of neighbors(i, T(side,'sanduhr',0,1))) haste[j]+=a;
     }
   });
@@ -574,7 +683,7 @@ function updateSide(side, dt){
     u.cd-=dt*haste[i]; if(u.cd>0) return;
     const def=UNITS[u.type];
     if(u.type==='akku'){
-      const gain=Math.round(3*u.rank*(1+0.1*(side.lvl.akku-1))*(1+0.3*(side.boost.akku||0))*(hasTalent(side,'akku',0)?1.5:1));
+      const gain=Math.round(3*u.rank*(1+0.1*(side.lvl.akku-1))*(1+0.3*(side.boost.akku||0))*(hasTalent(side,'akku',0)?1.5:1)*(T(side,'akku',2,0)?1.3:1)*(T(side,'akku',3,0)&&side.grid.every(Boolean)?2:1));
       side.energy+=gain; u.cd=rateOf(side,u);
       const [x,y]=cellCenter(side,i); side.fx.push({k:'text',x,y:y-18,t:0.8,text:`+${gain}⚡`,col:'#ffe066'});
       return;
@@ -583,9 +692,10 @@ function updateSide(side, dt){
       const live=side.enemies.filter(e=>!e.dead);
       if(!live.length){ u.cd=0.5; return; }
       const dur=(0.3+0.1*u.rank)*(T(side,'sanduhr',1,1)?2:1), back=hasTalent(side,'sanduhr',1)?25:0;
-      for(const e of live){ if(e.kind==='boss'){ e.slow=Math.max(e.slow,0.5); e.slowT=Math.max(e.slowT,dur); } else e.freezeT=Math.max(e.freezeT,dur); if(back) e.d=Math.max(0,e.d-back*(e.kind==='boss'?0.4:1)); }
+      for(const e of live){ if(e.kind==='boss'){ e.slow=Math.max(e.slow,0.5); e.slowT=Math.max(e.slowT,dur); } else e.freezeT=Math.max(e.freezeT,dur); if(back) pushBack(e,back*(e.kind==='boss'?0.4:1)); }
       const [x,y]=cellCenter(side,i);
       side.fx.push({k:'ring',x,y,t:0.4,col:def.color,r:160}); side.fx.push({k:'tint',t:0.3,col:'#f3c26b'});
+      if(T(side,'sanduhr',3,1)){ side.energy+=10*u.rank; side.fx.push({k:'text',x,y:y-18,t:0.8,text:`+${10*u.rank}⚡`,col:'#ffe066'}); }
       u.cd=def.rate; u.pop=0.2; return;
     }
     if(u.type==='spiegel'){
@@ -602,6 +712,7 @@ function updateSide(side, dt){
     }
     if(!fire(side,u,i,u.type,u.rank,unitDmg(side,u))){ u.cd=0; return; }
     if(u.type==='wuerfel'&&T(side,'wuerfel',1,1)&&Math.random()<0.2) fire(side,u,i,'wuerfel',u.rank,unitDmg(side,u));
+    if(u.type==='kanone'&&T(side,'kanone',3,0)&&Math.random()<0.25) fire(side,u,i,'kanone',u.rank,unitDmg(side,u));
     u.cd=rateOf(side,u); u.pop=0.08;
   });
   // Geschosse
@@ -611,12 +722,12 @@ function updateSide(side, dt){
     if(dist>step){ s.x+=dx/dist*step; s.y+=dy/dist*step; return true; }
     // Treffer
     if(s.type==='kanone'){
-      const rad = hasTalent(side,'kanone',0) ? 63 : 45;
+      const rad = (hasTalent(side,'kanone',0) ? 63 : 45)*(s.mega?2:1);
       side.fx.push({k:'ring',x:s.tx,y:s.ty,t:0.3,col:s.col,r:rad});
       for(const e of side.enemies) if(!e.dead&&Math.hypot(e.x-s.tx,e.y-s.ty)<rad){
         hit(side,e,s.dmg);
         if(hasTalent(side,'kanone',1)&&!e.dead){ e.burn=Math.max(e.burn||0,s.dmg*0.3); e.burnT=2; }
-        if(T(side,'kanone',1,1)&&!e.dead) e.d=Math.max(0,e.d-(e.kind==='boss'?5:15));
+        if(T(side,'kanone',1,1)&&!e.dead) pushBack(e,e.kind==='boss'?5:15);
       }
     } else if(!s.t.dead){
       const e=s.t;
@@ -628,7 +739,7 @@ function updateSide(side, dt){
         if(hasTalent(side,'frost',1)&&Math.random()<0.15){ e.freezeT=1; side.fx.push({k:'text',x:e.x,y:e.y-14,t:0.6,text:'❄',col:'#bfe9ff'}); }
       }
       if(s.type==='gift'){
-        e.poison=Math.max(e.poison,s.dmg*1.6*(T(side,'gift',0,1)?1.6:1)); e.poisonT=3;
+        e.poison=Math.max(e.poison,s.dmg*1.6*(T(side,'gift',0,1)?1.6:1)); e.poisonT=Math.max(e.poisonT, T(side,'gift',3,0)?6:3);
         if(T(side,'gift',1,1)) e.poisonBoss=true;
         if(hasTalent(side,'gift',1)) for(const o of side.enemies)
           if(o!==e&&!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<40){ o.poison=Math.max(o.poison,s.dmg*0.8); o.poisonT=Math.max(o.poisonT,3); }
@@ -636,11 +747,14 @@ function updateSide(side, dt){
       if(s.type==='magnet'){
         const amt=(12+4*s.rank)*(hasTalent(side,'magnet',0)?1.6:1);
         const sticky=T(side,'magnet',1,1);
-        const pull=o=>{ o.d=Math.max(0,o.d-amt*(o.kind==='boss'?0.35:1)); if(sticky){ o.slow=Math.max(o.slow,0.3); o.slowT=Math.max(o.slowT,2); } };
+        const bossF=T(side,'magnet',3,0)?1:0.35, vuln=T(side,'magnet',3,1);
+        const pull=o=>{ pushBack(o,amt*(o.kind==='boss'?bossF:1)); if(sticky){ o.slow=Math.max(o.slow,0.3); o.slowT=Math.max(o.slowT,2); } if(vuln) o.vulnT=2; };
         pull(e);
         if(hasTalent(side,'magnet',1)) for(const o of side.enemies) if(o!==e&&!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<45){ pull(o); hit(side,o,s.dmg*0.5); }
       }
+      if(s.echo || (s.type==='prisma'&&T(side,'prisma',3,1))){ e.slow=Math.max(e.slow,0.2); e.slowT=Math.max(e.slowT,1); }
       const killed=hit(side,e,s.dmg*(s.type==='funke'&&e.kind==='boss'&&T(side,'funke',1,1)?1.5:1));
+      if(!killed && s.type==='frost' && T(side,'frost',3,1) && e.kind!=='boss' && e.slowT>0 && e.hp<e.max*0.1){ hit(side,e,e.hp+1); side.fx.push({k:'text',x:e.x,y:e.y-14,t:0.6,text:'💥❄',col:'#bfe9ff'}); }
       if(s.label) side.fx.push({k:'text',x:e.x,y:e.y-14,t:0.6,text:s.label,col:'#fff'});
       if(s.type==='geist' && s.src && s.src.type==='geist'){
         if(killed){ s.src.souls++; side.fx.push({k:'text',x:e.x,y:e.y-14,t:0.6,text:'👻+1',col:'#c9d6ff'}); }
@@ -667,9 +781,11 @@ function updateSide(side, dt){
     if(e.burnT>0){ e.burnT-=dt; hit(side,e,e.burn*dt); if(e.dead) continue; }
     let v=e.spd; if(e.slowT>0){ e.slowT-=dt; v*=1-e.slow; } else e.slow=0;
     if(e.freezeT>0){ e.freezeT-=dt; v=e.kind==='boss'?v*0.5:0; }
+    if(e.vulnT>0) e.vulnT-=dt;
+    v*=side.globalSlow;
     e.d+=v*dt;
     const [x,y]=posAt(e.d); e.x=x; e.y=side.oy+y;
-    if(e.d>=PATH_LEN){ e.dead=true; side.lives-= e.kind==='boss'?2:1; side.fx.push({k:'hurt',t:0.4}); }
+    if(e.d>=PATH_LEN){ e.dead=true; side.lives-= e.kind==='boss'?2:1; side.fx.push({k:'hurt',t:0.4}); if(T(side,'akku',3,1)) side.energy+=150; }
   }
   // Sporenminen
   side.mines=side.mines.filter(m=>{
@@ -679,6 +795,7 @@ function updateSide(side, dt){
     side.fx.push({k:'ring',x:mx,y:my,t:0.3,col:UNITS.pilz.color,r:rad});
     for(const e of side.enemies) if(!e.dead&&Math.hypot(e.x-mx,e.y-my)<rad){
       if(m.myc){ e.poison=Math.max(e.poison,m.dmg*0.3); e.poisonT=Math.max(e.poisonT,3); }
+      if(T(side,'pilz',3,0)){ e.slow=Math.max(e.slow,0.3); e.slowT=Math.max(e.slowT,2); }
       hit(side,e,m.dmg);
     }
     return false;
@@ -692,9 +809,11 @@ function botThink(side, dt){
   const D=G.D; side.think=D.think*(0.7+Math.random()*0.6);
   const g=side.grid, full=g.every(Boolean);
   // Mögliche Zusammenführungen, schwächste zuerst. Akkus nur bei vollem Feld (sie liefern Energie).
+  // Akkus behalten, solange es höchstens 3 sind; zu viele Akkus werden zuerst zusammengeführt
+  const akkus=g.filter(u=>u&&u.type==='akku').length;
   const pairs=[];
   for(let i=0;i<g.length;i++) for(let j=i+1;j<g.length;j++)
-    if(canMerge(g[i],g[j]) && (g[i].type!=='akku' || full)) pairs.push([i,j,g[i].rank]);
+    if(canMerge(g[i],g[j]) && (g[i].type!=='akku' || full || akkus>3)) pairs.push([i,j,g[i].type==='akku'&&akkus>3?-1:g[i].rank]);
   pairs.sort((a,b)=>a[2]-b[2]);
   // Gefahr: ein Gegner hat schon drei Viertel des Wegs geschafft
   const danger=side.enemies.some(e=>e.d>PATH_LEN*0.75);
@@ -712,27 +831,29 @@ function botThink(side, dt){
 
 function step(dt){
   G.time+=dt;
+  // Boss etwa alle 2 Minuten (auf beiden Feldern gleichzeitig)
+  G.bossT+=dt;
+  if(G.bossT>=BOSS_EVERY){ G.bossT=0; for(const s of G.sides) spawn(s,'boss'); G.banner={text:'⚠ Boss kommt!', t:2}; }
   if(G.banner && (G.banner.t-=dt)<=0) G.banner=null;
   const anyLeft=G.sides.some(s=>s.queue.length||s.enemies.length);
   G.waveT+=dt;
   if(!anyLeft || G.waveT>40){ G.nextT-=dt; if(G.nextT<=0){ startWave(); G.nextT=2.5; } }
   for(const s of G.sides) updateSide(s,dt);
   botThink(G.bot,dt);
-  if(G.me.lives<=0 || G.bot.lives<=0) endGame();
+  if(G.me.lives<=0) endGame();
+  else if(G.bot.lives<=0) nextBot();
 }
 
 function endGame(){
   if(G.over) return; G.over=true;
-  const win = G.bot.lives<=0 && G.me.lives>0;
-  const m=G.D.reward, w=G.wave;
-  const dia=Math.round((win?40:5)*m + w*2);
-  const staub=Math.round((win?150:30)*m + w*12 + G.me.kills);
+  const n=G.beaten, w=G.wave, m=G.D.reward;
+  const dia=G.earnedDia+Math.round(5*m+w*2);
+  const staub=G.earnedStaub+Math.round(30*m+w*12+G.me.kills);
   save.dia=clampNum(save.dia+dia); save.staub=clampNum(save.staub+staub);
-  if(win) save.wins++;
-  save.best=Math.max(save.best,w); persist();
-  $('rEmoji').textContent = win?'🏆':'💥';
-  $('rTitle').textContent = win?'Sieg!':'Niederlage';
-  $('rText').textContent = win ? `Du hast den Bot in Welle ${w} besiegt.` : `Der Bot hat in Welle ${w} gewonnen. Werte deine Einheiten auf und versuch es nochmal!`;
+  save.wins+=n; save.best=Math.max(save.best,w); save.bestBots=Math.max(save.bestBots||0,n); persist();
+  $('rEmoji').textContent = n>0?'🏆':'💥';
+  $('rTitle').textContent = n>0 ? `${n} ${n===1?'Bot':'Bots'} besiegt!` : 'Verloren';
+  $('rText').textContent = `Du hast bis Welle ${w} durchgehalten.` + (n>0 ? ` Rekord: ${save.bestBots} ${save.bestBots===1?"Bot":"Bots"} in einer Runde.` : ' Werte deine Einheiten auf und versuch es nochmal!');
   $('rDia').textContent=fmt(dia); $('rStaub').textContent=fmt(staub);
   $('resultModal').classList.remove('hidden');
 }
@@ -797,7 +918,7 @@ function drawSide(side){
   }
   // Kopfzeile der Seite
   ctx.textAlign='left'; ctx.font='bold 13px system-ui'; ctx.fillStyle='#fff';
-  const label = side.isBot ? `🤖 Bot (${save.diff})` : '🧑 Du';
+  const label = side.isBot ? `${side.prof.icon} ${side.prof.name} · St. 15` : `🧑 Du · ${G.beaten} besiegt`;
   ctx.fillText(label, 52, oy+GOY+ROWS*CELL+22);
   ctx.textAlign='right';
   ctx.fillText('❤'.repeat(Math.max(0,side.lives)) + '♡'.repeat(Math.max(0,side.maxLives-Math.max(0,side.lives))), 348, oy+GOY+ROWS*CELL+22);
@@ -870,7 +991,7 @@ cv.addEventListener('pointercancel',()=>{ if(G) G.drag=null; });
 $('summon').onclick=()=>{ if(G&&!G.over&&!G.paused) summon(G.me); };
 $('speedBtn').onclick=()=>{ G.speed = G.speed===1?2:G.speed===2?3:1; $('speedBtn').textContent=`▶ ${G.speed}x`; };
 $('pauseBtn').onclick=()=>{ G.paused=!G.paused; updatePauseBtn(); };
-$('quitBtn').onclick=()=>{ if(confirm('Runde aufgeben?')){ G.me.lives=0; endGame(); } };
+$('quitBtn').onclick=()=>{ if(confirm('Runde beenden? Deine Belohnungen bekommst du trotzdem.')){ G.me.lives=0; endGame(); } };
 $('rBack').onclick=()=>{ $('resultModal').classList.add('hidden'); G=null; showMenu(); };
 document.addEventListener('keydown',e=>{
   if(!G||G.over) return;

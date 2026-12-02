@@ -6,40 +6,53 @@ Ein eigenes Merge-Tower-Defense-Spiel mit 12 Einheiten und wählbaren Talenten f
 
 ## Spielen
 
-- Oben liegt das Feld des Bots, unten deins. Beide bekommen dieselben Gegnerwellen, alle 10 Wellen kommt ein Boss.
+- Oben liegt das Feld des Bots, unten deins. Beide bekommen dieselben Gegnerwellen.
+- **Etwa alle 2 Minuten kommt ein Boss**, auf beiden Feldern gleichzeitig.
 - **Beschwören** (oder die Leertaste) setzt eine zufällige Einheit aus deinem Deck. Jede Beschwörung wird teurer.
 - **Zusammenführen:** Ziehe zwei gleiche Einheiten mit gleich vielen Punkten aufeinander. Daraus entsteht eine zufällige Einheit mit einem Punkt mehr (höchstens 7).
 - **Verstärken:** Die Knöpfe unter dem Feld machen eine Einheitenart für die laufende Runde stärker (bis zu 5-mal).
-- Wer zuerst alle Leben verliert, verliert die Runde. Ein Sieg bringt Diamanten und Staub.
+- **Unendliche Runden:** Besiegst du einen Bot, kommt sofort der nächste, und jeder ist etwas stärker. Die Runde endet erst, wenn du alle Leben verlierst. Für jeden besiegten Bot gibt es Diamanten und Staub.
+- Gegner lassen sich nur ein Stück zurückschieben (Magnet, Zeitriss, Druckwelle), nicht endlos.
 
-## Schwierigkeit
+## Die Bots
 
-| Stufe | Deine Leben | Bot |
+Dein Gegner wird zufällig ausgelost. Derselbe Bot kommt nie zweimal hintereinander. Alle Bots spielen mit **Stufe 15 und allen 4 Talenten**.
+
+| Bot | Deck |
+|---|---|
+| ⚡ Professor Volt | Akku, Funke, Prisma, Spiegel, Sanduhr |
+| ❄️ Frostbeule | Akku, Frost, Kanone, Magnet, Pilz |
+| 🧪 Giftmischerin | Akku, Gift, Pilz, Geist, Sanduhr |
+| 🎲 Glücksritter | Akku, Würfel, Funke, Kanone, Spiegel |
+| 👻 Spukgraf | Akku, Geist, Magnet, Frost, Prisma |
+| 💥 Feuerwerker | Akku, Kanone, Funke, Gift, Sanduhr |
+
+Die Bots spielen auf jeder Stufe mit derselben Taktik: Sie führen sofort zusammen, behalten nur ein paar Akkus, reagieren auf Gegner kurz vor dem Ziel und verstärken ihre stärkste Einheit.
+
+| Stufe | Deine Leben | Was den Bot bremst |
 |---|---|---|
-| 😊 Leicht | 5 | 2 Leben, Stufe 1, reagiert langsam, macht wenig Schaden |
-| 😐 Normal | 3 | so stark wie deine Einheiten |
-| 😈 Schwer | 3 | 2 Stufen über dir, reagiert schnell |
-
-Auf jeder Stufe spielt der Bot mit derselben Taktik: Er führt zuerst die schwächsten Einheiten zusammen, behält seine Akkus, reagiert auf Gegner kurz vor dem Ziel und verstärkt seine stärkste Einheit. Die Stufen unterscheiden sich darin, wie schnell er reagiert, wie viel Schaden er macht und wie viel Energie er bekommt.
+| 😊 Leicht | 5 | reagiert langsam, weniger Schaden, seine Gegner bekommen pro Welle deutlich mehr Leben |
+| 😐 Normal | 3 | etwas langsamer, seine Gegner bekommen pro Welle etwas mehr Leben |
+| 😈 Schwer | 3 | reagiert sehr schnell, kaum Nachteile |
 
 ## Einheiten und Talente
 
-Es gibt 12 Einheiten. Ab Stufe 5 und ab Stufe 10 wählst du auf der Karte jeweils **eins von zwei Talenten**. Du kannst jederzeit kostenlos umentscheiden. Der Bot wählt seine Talente zufällig.
+Es gibt 12 Einheiten mit je **4 Talentstufen: ab Stufe 9, 11, 13 und 15**. Auf jeder Stufe wählst du über den Knopf „🎯 Talente“ eins von zwei Talenten. Du kannst jederzeit kostenlos umentscheiden. Talent 3 ist immer die Wahl zwischen „+30 % Schaden“ und „20 % schneller“, Talent 4 ist eine große Spezialfähigkeit.
 
-| Einheit | Fähigkeit | Talent 1 (St. 5): A oder B | Talent 2 (St. 10): A oder B |
-|---|---|---|---|
-| ⭐ Funke | schnelle Einzelschüsse | Kettenblitz · Schnellfeuer | Überladung · Bossjäger |
-| 🔷 Frost | verlangsamt | Sprödes Eis · Eiszeit | Schockfrost · Frostnova |
-| 💧 Gift | Schaden über Zeit | Ätzend · Starkes Gift | Seuche · Zersetzung |
-| 🟧 Kanone | Flächenschaden | Großkaliber · Schwere Ladung | Brandsatz · Druckwelle |
-| ⬢ Prisma | wird am selben Ziel stärker | Fokuslinse · Schnellladung | Durchschlag · Nachglühen |
-| ⚪ Akku | erzeugt Energie | Hochvolt · Schnelllader | Sparschaltung · Startkapital |
-| 🧲 Magnet | zieht Gegner auf dem Weg zurück | Starkfeld · Magnetschock | Polsprung · Haftfeld |
-| 🪞 Spiegel | kopiert den Angriff eines Nachbarn | Klarglas · Schnellspiegel | Doppelbild · Rundumblick |
-| ⏳ Sanduhr | Nachbarn feuern schneller, hält regelmäßig die Zeit an | Eile · Weite Aura | Zeitriss · Lange Pause |
-| 🍄 Pilz | legt Sporenminen auf den Weg | Riesensporen · Sporenregen | Myzel · Kettenreaktion |
-| 🎲 Würfel | würfelt seinen Schaden (eine 6 macht ×5) | Gezinkt · Jackpot | Glückssträhne · Pasch |
-| 👻 Geist | sammelt Seelen und wird mit jeder stärker | Seelenhunger · Seelenpfand | Spuk · Geisterstunde |
+| Einheit | Fähigkeit | Talent 1 (St. 9) | Talent 2 (St. 11) | Talent 4 (St. 15) |
+|---|---|---|---|---|
+| ⭐ Funke | schnelle Einzelschüsse | Kettenblitz · Schnellfeuer | Überladung · Bossjäger | Blitzsturm · Rudelstrom |
+| 🔷 Frost | verlangsamt | Sprödes Eis · Eiszeit | Schockfrost · Frostnova | Gletscher · Kältetod |
+| 💧 Gift | Schaden über Zeit | Ätzend · Starkes Gift | Seuche · Zersetzung | Pestwolke · Giftblase |
+| 🟧 Kanone | Flächenschaden | Großkaliber · Schwere Ladung | Brandsatz · Druckwelle | Doppelschuss · Megabombe |
+| ⬢ Prisma | wird am selben Ziel stärker | Fokuslinse · Schnellladung | Durchschlag · Nachglühen | Überfokus · Regenbogen |
+| ⚪ Akku | erzeugt Energie | Hochvolt · Schnelllader | Sparschaltung · Startkapital | Überschuss · Notstrom |
+| 🧲 Magnet | zieht Gegner auf dem Weg zurück | Starkfeld · Magnetschock | Polsprung · Haftfeld | Schwarzes Loch · Entmagnetisiert |
+| 🪞 Spiegel | kopiert den Angriff eines Nachbarn | Klarglas · Schnellspiegel | Doppelbild · Rundumblick | Perfekte Kopie · Echo |
+| ⏳ Sanduhr | Nachbarn feuern schneller, hält regelmäßig die Zeit an | Eile · Weite Aura | Zeitriss · Lange Pause | Zeitlupe · Zeitschleife |
+| 🍄 Pilz | legt Sporenminen auf den Weg | Riesensporen · Sporenregen | Myzel · Kettenreaktion | Sporenwolke · Doppelmine |
+| 🎲 Würfel | würfelt seinen Schaden (eine 6 macht ×5) | Gezinkt · Jackpot | Glückssträhne · Pasch | Glückspilz · Alles oder nichts |
+| 👻 Geist | sammelt Seelen und wird mit jeder stärker | Seelenhunger · Seelenpfand | Spuk · Geisterstunde | Seelenlicht · Ewige Seelen |
 
 Die genaue Wirkung jedes Talents steht im Spiel auf der Karte der Einheit.
 
