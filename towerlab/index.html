@@ -8,15 +8,20 @@
   :root{--bg:#12142a;--panel:#1d2142;--panel2:#272c58;--txt:#eef0ff;--mut:#9aa0d0;--acc:#ffcf3f;--good:#5ee08a;--bad:#ff5d6c}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;min-height:100%;color:var(--txt);
-    background:radial-gradient(900px 520px at 50% -8%, var(--arena,#4a3f9a) 0%, transparent 62%),
-      radial-gradient(700px 480px at 110% 105%, #6a2a7a55, transparent 60%),
-      radial-gradient(600px 420px at -10% 70%, #1f5a8a44, transparent 60%),
-      linear-gradient(180deg,#171a40,#0a0c20);background-attachment:fixed;
+    background:transparent;
     font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;user-select:none}
-  body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;
-    background-image:radial-gradient(#ffffff18 1px, transparent 1.6px),radial-gradient(#ffffff0c 1px, transparent 1.6px);
-    background-size:26px 26px,13px 13px;background-position:0 0,6px 9px;
-    -webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 85%);mask-image:linear-gradient(180deg,#000 0%,transparent 85%)}
+  html{background:#0a0c20}
+  #scene{position:fixed;inset:0;z-index:-2;pointer-events:none;overflow:hidden}
+  #scene svg{position:absolute;inset:0;width:100%;height:100%}
+  #scene .fly{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff6b0;box-shadow:0 0 8px 3px #ffe06688;
+    opacity:0;animation:fly 9s linear infinite}
+  @keyframes fly{0%{transform:translate(0,0);opacity:0}15%{opacity:.9}50%{transform:translate(18px,-60px)}85%{opacity:.7}100%{transform:translate(-10px,-130px);opacity:0}}
+  #scene .tw{animation:tw 3s ease-in-out infinite alternate}
+  @keyframes tw{from{opacity:.25}to{opacity:1}}
+  @media (prefers-reduced-motion: reduce){ #scene .fly,#scene .tw{animation:none} #scene .fly{opacity:.6} }
+  /* Inhalte leicht abdunkeln, damit Texte auf der Landschaft lesbar bleiben */
+  #menu h2{text-shadow:0 1px 3px #000c}
+  #menu .hint{text-shadow:0 1px 2px #000a}
   #app{max-width:440px;margin:0 auto;padding:10px 10px 96px;min-height:100%}
   body.ingame #app{padding-bottom:24px}
   body.ingame #nav{display:none}
@@ -83,6 +88,18 @@
   .art.big .lvb{min-width:34px;height:34px;font-size:16px}
   .art.big .rib{font-size:13px;padding:3px 0}
   #cardHead h3{margin:0 0 4px;text-align:center}
+  .deckrow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:8px;border-radius:16px;
+    background:linear-gradient(180deg,#ffffff14,#0004);box-shadow:inset 0 0 0 1px #ffffff1a}
+  .deckrow .slot{--rc:#ffffff33;--rg:#ffffff22;position:relative;aspect-ratio:3/4;border-radius:10px;border:2px solid var(--rc);
+    background:radial-gradient(circle at 50% 45%,var(--rg),transparent 70%),linear-gradient(180deg,#2d3370,#151838);
+    display:grid;place-items:center;cursor:pointer;overflow:hidden}
+  .deckrow .slot.empty{border-style:dashed;color:#ffffff55;font-size:26px;font-weight:300}
+  .deckrow .slot .uimg{width:90%!important;height:auto!important;filter:drop-shadow(0 2px 2px #0008)}
+  .deckrow .slot .lvb{position:absolute;top:2px;left:2px;min-width:18px;height:18px;font-size:10px;border-width:1px}
+  .deckrow .slot .x{position:absolute;top:1px;right:3px;font-size:11px;color:#fff;text-shadow:0 1px 2px #000}
+  .deckrow.small{margin-top:10px}
+  .deckrow.small .slot{aspect-ratio:1}
+  .deckrow.small .slot .x{display:none}
   .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 10px}
   .stats div{background:#0004;border-radius:10px;padding:6px;text-align:center}
   .stats b{display:block;font-size:17px}
@@ -151,6 +168,47 @@
 </style>
 </head>
 <body>
+<div id="scene" aria-hidden="true">
+  <svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMax slice">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#070918"/>
+        <stop offset=".55" style="stop-color:var(--arena,#4a3f9a)" stop-opacity=".55"/>
+        <stop offset="1" stop-color="#1a1236"/>
+      </linearGradient>
+      <radialGradient id="moonGlow"><stop offset="0" stop-color="#fff6d8" stop-opacity=".55"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></radialGradient>
+      <linearGradient id="fog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0c20" stop-opacity="0"/><stop offset="1" stop-color="#0a0c20" stop-opacity=".9"/></linearGradient>
+    </defs>
+    <rect width="400" height="800" fill="url(#sky)"/>
+    <g id="stars"></g>
+    <circle cx="312" cy="120" r="90" fill="url(#moonGlow)"/>
+    <circle cx="312" cy="120" r="34" fill="#fff3cf"/>
+    <circle cx="300" cy="110" r="7" fill="#e8dcb4"/><circle cx="324" cy="132" r="5" fill="#e8dcb4"/><circle cx="318" cy="104" r="3.5" fill="#e8dcb4"/>
+    <!-- ferne Berge -->
+    <path d="M0 520 L50 450 L90 490 L150 400 L210 470 L260 420 L320 480 L370 430 L400 460 V800 H0Z" style="fill:var(--arena,#4a3f9a)" opacity=".35"/>
+    <path d="M0 560 L60 500 L120 545 L180 480 L240 540 L300 495 L360 545 L400 515 V800 H0Z" fill="#151a3a" opacity=".9"/>
+    <!-- Burg -->
+    <g fill="#0f1230">
+      <rect x="150" y="470" width="100" height="120"/>
+      <rect x="138" y="430" width="26" height="160"/><rect x="236" y="430" width="26" height="160"/>
+      <rect x="186" y="400" width="28" height="190"/>
+      <path d="M134 432 L151 400 L168 432Z M232 432 L249 400 L266 432Z M182 402 L200 362 L218 402Z"/>
+      <path d="M150 470 h8 v-8 h8 v8 h8 v-8 h8 v8 h8 v-8 h8 v8 h8 v-8 h8 v8 h8 v-8 h8 v8 h8 v-8 h8 v8 h4 v4 h-100Z"/>
+    </g>
+    <path d="M200 362 V344" stroke="#0f1230" stroke-width="2"/><path d="M200 344 l14 5 l-14 5Z" style="fill:var(--arena,#ff5d6c)"/>
+    <g fill="#ffcf6a"><rect class="tw" x="146" y="450" width="6" height="10" rx="3"/><rect class="tw" x="244" y="455" width="6" height="10" rx="3" style="animation-delay:1s"/>
+      <rect class="tw" x="197" y="420" width="6" height="12" rx="3" style="animation-delay:.5s"/><rect x="190" y="540" width="20" height="50" rx="10" fill="#2a1d10"/>
+      <rect class="tw" x="170" y="500" width="6" height="10" rx="3" style="animation-delay:1.6s"/><rect class="tw" x="224" y="500" width="6" height="10" rx="3" style="animation-delay:2.2s"/></g>
+    <!-- Hügel und Bäume im Vordergrund -->
+    <path d="M0 610 Q100 560 200 600 Q300 640 400 590 V800 H0Z" fill="#0d1028"/>
+    <g fill="#090b1f">
+      <path d="M20 640 L40 580 L60 640Z M30 610 L40 570 L50 610Z"/><path d="M60 650 L78 600 L96 650Z"/>
+      <path d="M330 630 L352 568 L374 630Z M340 600 L352 560 L364 600Z"/><path d="M300 650 L316 610 L332 650Z"/>
+    </g>
+    <path d="M0 680 Q120 650 220 690 Q320 720 400 680 V800 H0Z" fill="#070918"/>
+    <rect y="560" width="400" height="240" fill="url(#fog)"/>
+  </svg>
+</div>
 <div id="app">
   <header class="top">
     <div class="pill" id="passPill" title="Battle Pass"><span>🏅 Lv <b id="passLv">1</b></span><span class="pbar"><i id="passBar" style="width:0"></i></span></div>
@@ -170,6 +228,7 @@
       </div>
       <button class="big" id="playBtn">⚔️ Kampf starten</button>
       <p class="hint" id="deckHint"></p>
+      <div class="deckrow small" id="deckMini"></div>
       <p class="hint">Bots besiegt: <b id="wins">0</b> · Rekord: Welle <b id="best">0</b></p>
       <h2>Aufgaben</h2>
       <div id="taskMini"></div>
@@ -185,6 +244,13 @@
 
     <!-- Karten -->
     <div class="tab hidden" id="tab-karten">
+      <h2>Deck bauen</h2>
+      <div class="seg" id="deckTabs">
+        <button data-dk="0">Deck 1</button><button data-dk="1">Deck 2</button><button data-dk="2">Deck 3</button>
+      </div>
+      <div class="deckrow" id="deckRow"></div>
+      <div class="row" style="margin-top:8px"><button id="deckAuto">⚡ Automatisch füllen</button><button id="deckClear">🗑 Leeren</button></div>
+      <p class="hint" id="deckInfo"></p>
       <h2>Deine Karten</h2>
       <p class="hint" style="text-align:left;margin:-4px 0 8px">Tippe eine Karte an: Dort siehst du ihre Werte und Talente, nimmst sie ins Deck (genau 5) und wertest sie mit Karten 🃏 und Staub ✨ auf. Epische und legendäre Karten (★) haben Talente.</p>
       <div class="cards" id="cards"></div>
@@ -628,13 +694,22 @@ const DIFF = {
    ========================================================= */
 const SAVE_KEY = 'towerlab-save-v3'; // v3: neuer Start mit den einfachen Karten
 function defaultSave(){
-  return {dia:0, staub:0, wins:0, best:0, diff:'leicht',
+  return linkDeck({dia:0, staub:0, wins:0, best:0, diff:'leicht',
     lvl:Object.fromEntries(Object.keys(UNITS).map(k=>[k,1])),
-    deck:['kiesel','dornling','pfeilmaus','feuerkaefer','hamster'], tal:{},
+    decks:[['kiesel','dornling','pfeilmaus','feuerkaefer','hamster'],[],[]], deckIdx:0, tal:{},
     owned:['kiesel','dornling','pfeilmaus','feuerkaefer','schnecke','hamster'],
     cards:{},
-    trophies:0, pass:{tokens:0, claimed:[]}, tasks:[], shop:{day:'', offers:[]}, tab:'kampf'};
+    trophies:0, pass:{tokens:0, claimed:[]}, tasks:[], shop:{day:'', offers:[]}, tab:'kampf'});
 }
+// save.deck zeigt immer auf das aktive Deck
+function linkDeck(sv){
+  if(!Array.isArray(sv.decks)) sv.decks=[(sv.deck||[]).slice(),[],[]];
+  while(sv.decks.length<3) sv.decks.push([]);
+  sv.deckIdx=Math.min(2,Math.max(0,sv.deckIdx|0));
+  sv.deck=sv.decks[sv.deckIdx];
+  return sv;
+}
+function setDeck(arr){ save.decks[save.deckIdx]=arr; save.deck=arr; }
 function loadSave(){
   try{
     const s = JSON.parse(localStorage.getItem(SAVE_KEY));
@@ -645,7 +720,7 @@ function loadSave(){
       // ältere Spielstände: alles, was schon im Deck war oder aufgewertet wurde, gehört dir
       if(!s.owned) out.owned=[...new Set([...d.owned, ...(s.deck||[]), ...Object.keys(out.lvl).filter(k=>out.lvl[k]>1)])];
       if(!Array.isArray(out.tasks)) out.tasks=[];
-      return out;
+      return linkDeck(out);
     }
   }catch(e){}
   return defaultSave();
@@ -856,10 +931,10 @@ function renderMenu(){
   renderTop();
   $('wins').textContent=fmt(save.wins); $('best').textContent=save.best;
   document.querySelectorAll('#diffSeg button').forEach(b=>b.classList.toggle('on', b.dataset.d===save.diff));
-  renderArena(); renderCards(); renderShop(); renderTasks(); renderPass();
+  renderArena(); renderDecks(); renderCards(); renderShop(); renderTasks(); renderPass();
   const ok = save.deck.length===5;
   $('playBtn').disabled=!ok;
-  $('deckHint').textContent = ok ? '' : `Dein Deck hat ${save.deck.length} von 5 Karten. Stell es unter „Karten“ zusammen.`;
+  $('deckHint').textContent = ok ? `Dein Deck ${save.deckIdx+1}:` : `Deck ${save.deckIdx+1} hat ${save.deck.length} von 5 Karten. Bau es unter „Karten“ fertig.`;
   $('chestBtn').disabled = save.dia<100;
   $('rerollBtn').disabled = save.dia<30;
 }
@@ -888,6 +963,40 @@ function upgradeUnit(id){
   }
   return false;
 }
+function deckSlots(box, removable){
+  box.innerHTML='';
+  for(let i=0;i<5;i++){
+    const id=save.deck[i], el=document.createElement('div');
+    if(!id){ el.className='slot empty'; el.textContent='+'; el.onclick=()=>{ setTab('karten'); toast('Tippe unten eine Karte an und dann „Ins Deck“.'); }; }
+    else{
+      const R=rar(id); el.className='slot'; el.style.setProperty('--rc',R.col); el.style.setProperty('--rg',R.glow+'88');
+      el.appendChild(iconCanvas(id,60));
+      el.insertAdjacentHTML('beforeend',`<div class="lvb">${save.lvl[id]}</div>${removable?'<span class="x">✕</span>':''}`);
+      el.title=UNITS[id].name;
+      el.onclick = removable ? ()=>{ setDeck(save.deck.filter(d=>d!==id)); persist(); renderMenu(); toast(`${UNITS[id].name} aus Deck ${save.deckIdx+1} entfernt`); }
+                             : ()=>openCard(id);
+    }
+    box.appendChild(el);
+  }
+}
+function renderDecks(){
+  document.querySelectorAll('#deckTabs button').forEach(b=>b.classList.toggle('on', +b.dataset.dk===save.deckIdx));
+  deckSlots($('deckRow'), true);
+  deckSlots($('deckMini'), false);
+  const n=save.deck.length;
+  $('deckInfo').textContent = n===5 ? `Deck ${save.deckIdx+1} ist fertig und wird im Kampf benutzt. Tippe eine Karte im Deck an, um sie zu entfernen.`
+                                    : `Deck ${save.deckIdx+1}: ${n} von 5 Karten. Tippe unten eine Karte an und dann „Ins Deck“.`;
+}
+document.querySelectorAll('#deckTabs button').forEach(b=>b.onclick=()=>{
+  save.deckIdx=+b.dataset.dk; save.deck=save.decks[save.deckIdx]; persist(); renderMenu();
+});
+$('deckAuto').onclick=()=>{
+  // die 5 stärksten freigeschalteten Karten: höchste Stufe, dann höchste Seltenheit
+  const order='gsel';
+  const best=save.owned.slice().sort((a,b)=>(save.lvl[b]-save.lvl[a]) || (order.indexOf(RARITY[b])-order.indexOf(RARITY[a]))).slice(0,5);
+  setDeck(best); persist(); renderMenu(); toast(`Deck ${save.deckIdx+1} automatisch gefüllt`);
+};
+$('deckClear').onclick=()=>{ setDeck([]); persist(); renderMenu(); };
 function renderCards(){
   const cards=$('cards'); cards.innerHTML='';
   const order='gsel';
@@ -925,7 +1034,7 @@ function openCard(id){
   if(!own){ deckBtn.textContent='🔒 '+whereToGet(id); deckBtn.disabled=true; }
   else { deckBtn.textContent = inDeck ? 'Aus dem Deck' : 'Ins Deck'; if(!inDeck) deckBtn.className='go'; }
   deckBtn.onclick=()=>{
-    if(inDeck) save.deck=save.deck.filter(d=>d!==id);
+    if(inDeck) setDeck(save.deck.filter(d=>d!==id));
     else if(save.deck.length<5) save.deck.push(id);
     else { toast('Das Deck ist voll. Nimm erst eine Karte heraus.'); return; }
     persist(); renderMenu(); openCard(id);
@@ -1057,7 +1166,7 @@ $('cBotHit').onclick=()=>{ if(G){ G.bot.lives--; toast('Bot verliert ein Leben')
 $('cReset').onclick=()=>{
   // zweimal tippen statt confirm() (in eingebetteten Ansichten blockiert)
   if(!armed('cReset','Nochmal tippen zum Löschen')) return;
-  save=defaultSave(); persist(); cheatDone('Spielstand gelöscht');
+  save=defaultSave(); persist(); renderMenu(); cheatDone('Spielstand gelöscht');
 };
 
 /* =========================================================
@@ -1740,6 +1849,23 @@ function loop(now){
   }
   requestAnimationFrame(loop);
 }
+// Hintergrund: Sterne und Glühwürmchen
+(function(){
+  const g=document.getElementById('stars'), r=mulberry32(7), ns='http://www.w3.org/2000/svg';
+  for(let i=0;i<90;i++){
+    const c=document.createElementNS(ns,'circle');
+    c.setAttribute('cx',(r()*400).toFixed(1)); c.setAttribute('cy',(r()*420).toFixed(1)); c.setAttribute('r',(0.4+r()*1.3).toFixed(2));
+    c.setAttribute('fill','#fff'); if(r()<0.4){ c.setAttribute('class','tw'); c.style.animationDelay=(r()*3).toFixed(1)+'s'; }
+    else c.setAttribute('opacity',(0.3+r()*0.6).toFixed(2));
+    g.appendChild(c);
+  }
+  const sc=document.getElementById('scene');
+  for(let i=0;i<14;i++){
+    const f=document.createElement('div'); f.className='fly';
+    f.style.left=(r()*100)+'%'; f.style.top=(60+r()*38)+'%'; f.style.animationDelay=(r()*9).toFixed(1)+'s'; f.style.animationDuration=(7+r()*6).toFixed(1)+'s';
+    sc.appendChild(f);
+  }
+})();
 renderMenu();
 setTab(save.tab||'kampf');
 requestAnimationFrame(loop);

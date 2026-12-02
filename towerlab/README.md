@@ -9,11 +9,11 @@ Ein eigenes Merge-Tower-Defense-Spiel mit 12 Einheiten und wählbaren Talenten f
 Unten gibt es eine Leiste mit vier Bereichen:
 
 - **🛒 Shop:** Jeden Tag sechs neue Karten-Angebote, die du mit Staub kaufst. Die erste Karte einer neuen Einheit schaltet sie frei. Für 30 💎 gibt es sofort neue Angebote. Dazu kommt die Labor-Truhe (100 💎) mit Staub und 5 zufälligen Karten.
-- **🃏 Karten:** Hier stellst du dein Deck zusammen (5 Karten), wertest Einheiten auf und wählst ihre Talente. Zum Aufwerten brauchst du Karten 🃏 und Staub ✨.
+- **🃏 Karten:** Oben baust du bis zu **3 Decks** mit je 5 Karten. Das ausgewählte Deck wird im Kampf benutzt. Tippst du im Deck auf eine Karte, wird sie entfernt. „Automatisch füllen“ nimmt deine 5 stärksten Karten. Darunter stehen alle Karten: Antippen öffnet die Details mit Werten, „Ins Deck“, Aufwerten und Talenten. Zum Aufwerten brauchst du Karten 🃏 und Staub ✨.
 - **⚔️ Kampf:** Deine Arena, die Trophäen, die Schwierigkeit und der Start-Knopf.
 - **🏅 Pass:** der Battle Pass mit Aufgaben und Belohnungen. Ein roter Punkt zeigt, dass etwas abzuholen ist.
 
-Oben links siehst du immer dein Pass-Level.
+Oben links siehst du immer dein Pass-Level. Im Hintergrund liegt eine Fantasy-Landschaft bei Nacht, getönt in der Farbe deiner Arena.
 
 ## Battle Pass und Aufgaben
 
