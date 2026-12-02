@@ -37,26 +37,26 @@ Die Bots spielen auf jeder Stufe mit derselben Taktik: Sie führen sofort zusamm
 
 ## Einheiten und Talente
 
-Es gibt 12 Einheiten mit je **4 Talentstufen: ab Stufe 9, 11, 13 und 15**. Auf jeder Stufe wählst du über den Knopf „🎯 Talente“ eins von zwei Talenten. Du kannst jederzeit kostenlos umentscheiden. Talent 3 ist immer die Wahl zwischen „+30 % Schaden“ und „20 % schneller“, Talent 4 ist eine große Spezialfähigkeit.
+Es gibt 12 Einheiten, jede mit eigener gezeichneter Figur und je **4 Talentstufen: ab Stufe 9, 11, 13 und 15**. Auf jeder Stufe wählst du über den Knopf „🎯 Talente“ eins von zwei Talenten. Du kannst jederzeit kostenlos umentscheiden. Talent 3 ist immer die Wahl zwischen „+30 % Schaden“ und „20 % schneller“, Talent 4 ist eine große Spezialfähigkeit.
 
 | Einheit | Fähigkeit | Talent 1 (St. 9) | Talent 2 (St. 11) | Talent 4 (St. 15) |
 |---|---|---|---|---|
-| ⭐ Funke | schnelle Einzelschüsse | Kettenblitz · Schnellfeuer | Überladung · Bossjäger | Blitzsturm · Rudelstrom |
-| 🔷 Frost | verlangsamt | Sprödes Eis · Eiszeit | Schockfrost · Frostnova | Gletscher · Kältetod |
-| 💧 Gift | Schaden über Zeit | Ätzend · Starkes Gift | Seuche · Zersetzung | Pestwolke · Giftblase |
-| 🟧 Kanone | Flächenschaden | Großkaliber · Schwere Ladung | Brandsatz · Druckwelle | Doppelschuss · Megabombe |
-| ⬢ Prisma | wird am selben Ziel stärker | Fokuslinse · Schnellladung | Durchschlag · Nachglühen | Überfokus · Regenbogen |
-| ⚪ Akku | erzeugt Energie | Hochvolt · Schnelllader | Sparschaltung · Startkapital | Überschuss · Notstrom |
-| 🧲 Magnet | zieht Gegner auf dem Weg zurück | Starkfeld · Magnetschock | Polsprung · Haftfeld | Schwarzes Loch · Entmagnetisiert |
-| 🪞 Spiegel | kopiert den Angriff eines Nachbarn | Klarglas · Schnellspiegel | Doppelbild · Rundumblick | Perfekte Kopie · Echo |
-| ⏳ Sanduhr | Nachbarn feuern schneller, hält regelmäßig die Zeit an | Eile · Weite Aura | Zeitriss · Lange Pause | Zeitlupe · Zeitschleife |
-| 🍄 Pilz | legt Sporenminen auf den Weg | Riesensporen · Sporenregen | Myzel · Kettenreaktion | Sporenwolke · Doppelmine |
-| 🎲 Würfel | würfelt seinen Schaden (eine 6 macht ×5) | Gezinkt · Jackpot | Glückssträhne · Pasch | Glückspilz · Alles oder nichts |
-| 👻 Geist | sammelt Seelen und wird mit jeder stärker | Seelenhunger · Seelenpfand | Spuk · Geisterstunde | Seelenlicht · Ewige Seelen |
+| ⭐ Blitzling | schnelle Einzelschüsse | Kettenblitz · Schnellfeuer | Überladung · Bossjäger | Blitzsturm · Rudelstrom |
+| ❄️ Eiswicht | verlangsamt | Sprödes Eis · Eiszeit | Schockfrost · Frostnova | Gletscher · Kältetod |
+| 🐸 Giftkröte | Schaden über Zeit | Ätzend · Starkes Gift | Seuche · Zersetzung | Pestwolke · Giftblase |
+| 💣 Bombenzwerg | Flächenschaden | Großkaliber · Schwere Ladung | Brandsatz · Druckwelle | Doppelschuss · Megabombe |
+| 🔮 Kristallmagier | wird am selben Ziel stärker | Fokuslinse · Schnellladung | Durchschlag · Nachglühen | Überfokus · Regenbogen |
+| 🤖 Dynamo | erzeugt Energie | Hochvolt · Schnelllader | Sparschaltung · Startkapital | Überschuss · Notstrom |
+| 🧲 Magnetritter | zieht Gegner auf dem Weg zurück | Starkfeld · Magnetschock | Polsprung · Haftfeld | Schwarzes Loch · Entmagnetisiert |
+| 🪞 Spiegelmaske | kopiert den Angriff eines Nachbarn | Klarglas · Schnellspiegel | Doppelbild · Rundumblick | Perfekte Kopie · Echo |
+| 🦉 Chronoeule | Nachbarn feuern schneller, hält regelmäßig die Zeit an | Eile · Weite Aura | Zeitriss · Lange Pause | Zeitlupe · Zeitschleife |
+| 🍄 Sporenschamane | legt Sporenminen auf den Weg | Riesensporen · Sporenregen | Myzel · Kettenreaktion | Sporenwolke · Doppelmine |
+| 🎲 Würfelgauner | würfelt seinen Schaden (eine 6 macht ×5) | Gezinkt · Jackpot | Glückssträhne · Pasch | Glückspilz · Alles oder nichts |
+| 🕯️ Irrlicht | sammelt Seelen und wird mit jeder stärker | Seelenhunger · Seelenpfand | Spuk · Geisterstunde | Seelenlicht · Ewige Seelen |
 
 Die genaue Wirkung jedes Talents steht im Spiel auf der Karte der Einheit.
 
-**Tipps zum Kombinieren:** Spiegel und Sanduhr wirken über ihre Nachbarfelder, deshalb lohnt es sich, sie neben starke Einheiten zu ziehen. Ziehst du eine Einheit auf ein leeres Feld, wird sie dorthin verschoben. Magnet und Pilz arbeiten gut zusammen, weil zurückgezogene Gegner noch einmal über die Minen laufen.
+**Tipps zum Kombinieren:** Spiegelmaske und Chronoeule wirken über ihre Nachbarfelder, deshalb lohnt es sich, sie neben starke Einheiten zu ziehen. Ziehst du eine Einheit auf ein leeres Feld, wird sie dorthin verschoben. Magnetritter und Sporenschamane arbeiten gut zusammen, weil zurückgezogene Gegner noch einmal über die Minen laufen.
 
 ## Cheat-Menü (🛠 oben rechts)
 

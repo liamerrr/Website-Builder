@@ -55,7 +55,8 @@
   #summon{flex:1;font-size:18px;background:linear-gradient(180deg,#7ee7a2,#2fbf68);color:#06301a;box-shadow:0 4px 0 #1f8748}
   #boosts{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
   #boosts button{padding:4px 2px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px}
-  #boosts canvas{width:28px;height:28px;background:none;border-radius:0}
+  #boosts .uimg{width:30px;height:30px}
+  .card .uimg{width:64px;height:64px;display:block;margin:0 auto}
   .overlay{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
   .modal{background:var(--panel);border-radius:18px;padding:18px;max-width:400px;width:100%;max-height:90vh;overflow:auto}
   .modal h3{margin:0 0 12px;font-size:22px}
@@ -185,19 +186,138 @@
    Daten
    ========================================================= */
 const UNITS = {
-  funke : {name:'Funke',  color:'#ffd23f', shape:'star',    dmg:22, rate:0.55, desc:'Schnelle Einzelschüsse'},
-  frost : {name:'Frost',  color:'#5bc8ff', shape:'diamond', dmg:12, rate:1.0,  desc:'Verlangsamt Gegner'},
-  gift  : {name:'Gift',   color:'#6fdc5a', shape:'drop',    dmg:7,  rate:0.9,  desc:'Vergiftet über Zeit'},
-  kanone: {name:'Kanone', color:'#ff8a3d', shape:'square',  dmg:32, rate:1.5,  desc:'Flächenschaden'},
-  prisma: {name:'Prisma', color:'#b37bff', shape:'hex',     dmg:9,  rate:0.45, desc:'Wird am selben Ziel stärker'},
-  akku  : {name:'Akku',   color:'#e9ecff', shape:'circle',  dmg:0,  rate:4,    desc:'Erzeugt Energie'},
-  magnet : {name:'Magnet',  color:'#ff4f81', shape:'magnet',    dmg:14, rate:1.3, desc:'Zieht Gegner auf dem Weg zurück'},
-  spiegel: {name:'Spiegel', color:'#8ff0ea', shape:'mirror',    dmg:10, rate:0.8, desc:'Kopiert den Angriff eines Nachbarn'},
-  sanduhr: {name:'Sanduhr', color:'#f3c26b', shape:'hourglass', dmg:0,  rate:8,   desc:'Nachbarn feuern schneller, hält die Zeit an'},
-  pilz   : {name:'Pilz',    color:'#e06bd8', shape:'mushroom',  dmg:16, rate:1.6, desc:'Legt Sporenminen auf den Weg'},
-  wuerfel: {name:'Würfel',  color:'#ffb3c1', shape:'dice',      dmg:16, rate:0.8, desc:'Würfelt seinen Schaden aus'},
-  geist  : {name:'Geist',   color:'#c9d6ff', shape:'ghost',     dmg:15, rate:0.9, desc:'Sammelt Seelen und wird stärker'},
+  funke : {name:'Blitzling',  color:'#ffd23f', shape:'star',    dmg:22, rate:0.55, desc:'Schnelle Einzelschüsse'},
+  frost : {name:'Eiswicht',  color:'#5bc8ff', shape:'diamond', dmg:12, rate:1.0,  desc:'Verlangsamt Gegner'},
+  gift  : {name:'Giftkröte',   color:'#6fdc5a', shape:'drop',    dmg:7,  rate:0.9,  desc:'Vergiftet über Zeit'},
+  kanone: {name:'Bombenzwerg', color:'#ff8a3d', shape:'square',  dmg:32, rate:1.5,  desc:'Flächenschaden'},
+  prisma: {name:'Kristallmagier', color:'#b37bff', shape:'hex',     dmg:9,  rate:0.45, desc:'Wird am selben Ziel stärker'},
+  akku  : {name:'Dynamo',   color:'#e9ecff', shape:'circle',  dmg:0,  rate:4,    desc:'Erzeugt Energie'},
+  magnet : {name:'Magnetritter',  color:'#ff4f81', shape:'magnet',    dmg:14, rate:1.3, desc:'Zieht Gegner auf dem Weg zurück'},
+  spiegel: {name:'Spiegelmaske', color:'#8ff0ea', shape:'mirror',    dmg:10, rate:0.8, desc:'Kopiert den Angriff eines Nachbarn'},
+  sanduhr: {name:'Chronoeule', color:'#f3c26b', shape:'hourglass', dmg:0,  rate:8,   desc:'Nachbarn feuern schneller, hält die Zeit an'},
+  pilz   : {name:'Sporenschamane',    color:'#e06bd8', shape:'mushroom',  dmg:16, rate:1.6, desc:'Legt Sporenminen auf den Weg'},
+  wuerfel: {name:'Würfelgauner',  color:'#ffb3c1', shape:'dice',      dmg:16, rate:0.8, desc:'Würfelt seinen Schaden aus'},
+  geist  : {name:'Irrlicht',   color:'#c9d6ff', shape:'ghost',     dmg:15, rate:0.9, desc:'Sammelt Seelen und wird stärker'},
 };
+
+/* =========================================================
+   Figuren (eigene SVG-Zeichnungen, 100×100)
+   ========================================================= */
+const EYE=(x,y,r=6.5)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#1b1d3a" stroke-width="2"/><circle cx="${x+1.2}" cy="${y+1}" r="${r*0.5}" fill="#1b1d3a"/><circle cx="${x+2.4}" cy="${y-1.4}" r="${r*0.18}" fill="#fff"/>`;
+const SHADOW=`<ellipse cx="50" cy="93" rx="26" ry="5" fill="#000" opacity=".28"/>`;
+const OL='stroke="#1b1d3a" stroke-width="3" stroke-linejoin="round"';
+const SPRITES = {
+  // Blitzling: kleiner Funkengeist mit Blitzen
+  funke:`${SHADOW}
+    <path d="M50 6 L61 34 L91 36 L67 56 L76 87 L50 70 L24 87 L33 56 L9 36 L39 34Z" fill="#ffd23f" ${OL}/>
+    <path d="M50 18 L57 38 L74 40 L60 52" fill="none" stroke="#fff6b0" stroke-width="4" stroke-linecap="round"/>
+    ${EYE(42,50)}${EYE(58,50)}
+    <path d="M43 61 Q50 68 57 61" fill="none" stroke="#1b1d3a" stroke-width="3" stroke-linecap="round"/>
+    <path d="M88 8 l-9 13 h7 l-7 13" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
+  // Eiswicht: Wicht mit Eiskrone und Schal
+  frost:`${SHADOW}
+    <path d="M22 90 Q18 44 50 38 Q82 44 78 90Z" fill="#5bc8ff" ${OL}/>
+    <path d="M28 44 L34 14 L42 36 L50 4 L58 36 L66 14 L72 44Z" fill="#d6f4ff" ${OL}/>
+    ${EYE(41,58)}${EYE(59,58)}
+    <circle cx="50" cy="69" r="3" fill="#1b1d3a"/>
+    <path d="M26 74 Q50 84 74 74 L74 80 Q50 90 26 80Z" fill="#ffffff" ${OL}/>
+    <path d="M66 78 l6 12 l6 -2 l-4 -11" fill="#ffffff" ${OL}/>`,
+  // Giftkröte: dicke Kröte mit Flecken und Gifttropfen
+  gift:`${SHADOW}
+    <ellipse cx="50" cy="66" rx="38" ry="25" fill="#6fdc5a" ${OL}/>
+    <circle cx="31" cy="42" r="13" fill="#6fdc5a" ${OL}/><circle cx="69" cy="42" r="13" fill="#6fdc5a" ${OL}/>
+    ${EYE(31,42,7.5)}${EYE(69,42,7.5)}
+    <path d="M28 68 Q50 82 72 68" fill="none" stroke="#1b1d3a" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="22" cy="70" r="4" fill="#9b5de5"/><circle cx="78" cy="66" r="5" fill="#9b5de5"/><circle cx="60" cy="84" r="3" fill="#9b5de5"/>
+    <path d="M70 74 Q73 82 70 86 Q67 82 70 74Z" fill="#b6ff6b" stroke="#1b1d3a" stroke-width="2"/>`,
+  // Bombenzwerg: Bombe mit Helm, Bart und Lunte
+  kanone:`${SHADOW}
+    <circle cx="50" cy="58" r="32" fill="#3b3f5c" ${OL}/>
+    <path d="M18 50 Q50 14 82 50 L82 54 L18 54Z" fill="#ff8a3d" ${OL}/>
+    <rect x="44" y="18" width="12" height="9" rx="2" fill="#8a8fb0" ${OL}/>
+    <path d="M50 18 Q54 8 62 8" fill="none" stroke="#c9a46b" stroke-width="3"/>
+    <circle cx="64" cy="7" r="5" fill="#ffe066"/><circle cx="64" cy="7" r="2.5" fill="#fff"/>
+    ${EYE(40,62,6)}${EYE(60,62,6)}
+    <path d="M33 56 L45 59 M67 56 L55 59" stroke="#1b1d3a" stroke-width="3" stroke-linecap="round"/>
+    <path d="M32 72 Q50 96 68 72 Q50 80 32 72Z" fill="#e8e1d0" ${OL}/>`,
+  // Kristallmagier: Magier mit spitzem Hut und schwebendem Kristall
+  prisma:`${SHADOW}
+    <path d="M22 92 L50 46 L78 92Z" fill="#6b3fc4" ${OL}/>
+    <circle cx="50" cy="54" r="15" fill="#ffd9b8" ${OL}/>
+    <path d="M24 46 Q50 38 76 46 L50 4Z" fill="#b37bff" ${OL}/>
+    <ellipse cx="50" cy="45" rx="27" ry="6" fill="#8e57e8" ${OL}/>
+    <circle cx="44" cy="56" r="2.6" fill="#1b1d3a"/><circle cx="56" cy="56" r="2.6" fill="#1b1d3a"/>
+    <path d="M38 64 Q50 84 62 64 Q50 70 38 64Z" fill="#f3f0ff" ${OL}/>
+    <path d="M84 20 l8 6 v10 l-8 6 l-8 -6 v-10Z" fill="#e6d4ff" stroke="#1b1d3a" stroke-width="2.5"/>
+    <path d="M84 20 v22" stroke="#b37bff" stroke-width="2"/>`,
+  // Dynamo: kleiner Roboter mit Batterie-Bauch
+  akku:`${SHADOW}
+    <line x1="50" y1="8" x2="50" y2="20" stroke="#1b1d3a" stroke-width="3"/><circle cx="50" cy="8" r="5" fill="#ffe066" stroke="#1b1d3a" stroke-width="2.5"/>
+    <rect x="26" y="20" width="48" height="32" rx="10" fill="#e9ecff" ${OL}/>
+    <rect x="33" y="28" width="34" height="16" rx="6" fill="#1b1d3a"/>
+    <circle cx="42" cy="36" r="4" fill="#5ee0ff"/><circle cx="58" cy="36" r="4" fill="#5ee0ff"/>
+    <rect x="30" y="54" width="40" height="34" rx="8" fill="#c7cdf5" ${OL}/>
+    <path d="M53 58 L43 72 H51 L47 84 L59 68 H51Z" fill="#ffd23f" stroke="#1b1d3a" stroke-width="2"/>
+    <rect x="18" y="58" width="10" height="18" rx="5" fill="#e9ecff" ${OL}/><rect x="72" y="58" width="10" height="18" rx="5" fill="#e9ecff" ${OL}/>`,
+  // Magnetritter: Ritterhelm mit Hufeisen-Kamm
+  magnet:`${SHADOW}
+    <path d="M30 30 Q30 14 38 8 M70 30 Q70 14 62 8" fill="none" stroke="#ff4f81" stroke-width="10" stroke-linecap="butt"/>
+    <rect x="31" y="4" width="13" height="7" fill="#dfe3f5" stroke="#1b1d3a" stroke-width="2"/><rect x="56" y="4" width="13" height="7" fill="#dfe3f5" stroke="#1b1d3a" stroke-width="2"/>
+    <path d="M20 90 L20 52 Q20 26 50 26 Q80 26 80 52 L80 90Z" fill="#a9b1d6" ${OL}/>
+    <rect x="28" y="48" width="44" height="12" rx="4" fill="#1b1d3a"/>
+    <circle cx="40" cy="54" r="3.5" fill="#ff7aa2"/><circle cx="60" cy="54" r="3.5" fill="#ff7aa2"/>
+    <path d="M50 62 V88 M38 70 H62" stroke="#7d86b8" stroke-width="3"/>
+    <path d="M20 88 H80" stroke="#ff4f81" stroke-width="5"/>`,
+  // Spiegelmaske: Handspiegel mit Gesicht im Glas
+  spiegel:`${SHADOW}
+    <rect x="44" y="70" width="12" height="22" rx="4" fill="#d9a53c" ${OL}/>
+    <ellipse cx="50" cy="42" rx="30" ry="36" fill="#d9a53c" ${OL}/>
+    <ellipse cx="50" cy="42" rx="22" ry="28" fill="#8ff0ea" stroke="#1b1d3a" stroke-width="2.5"/>
+    <path d="M36 28 Q40 20 48 18" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+    ${EYE(42,42,5.5)}${EYE(58,42,5.5)}
+    <path d="M44 54 Q50 58 56 54" fill="none" stroke="#1b1d3a" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="50" cy="8" r="4" fill="#ff6b6b" stroke="#1b1d3a" stroke-width="2"/>`,
+  // Chronoeule: Eule mit Sanduhr auf dem Bauch
+  sanduhr:`${SHADOW}
+    <path d="M22 88 Q16 40 32 24 L28 10 L42 20 Q50 17 58 20 L72 10 L68 24 Q84 40 78 88Z" fill="#c98f3d" ${OL}/>
+    <circle cx="38" cy="40" r="12" fill="#f3c26b" stroke="#1b1d3a" stroke-width="2.5"/><circle cx="62" cy="40" r="12" fill="#f3c26b" stroke="#1b1d3a" stroke-width="2.5"/>
+    ${EYE(38,40,7)}${EYE(62,40,7)}
+    <path d="M46 50 L54 50 L50 57Z" fill="#ff9f1c" stroke="#1b1d3a" stroke-width="2"/>
+    <path d="M38 62 H62 L52 74 L62 86 H38 L48 74Z" fill="#fff4d6" ${OL}/>
+    <path d="M44 66 H56 L50 72Z M43 85 L50 79 L57 85Z" fill="#f3c26b"/>`,
+  // Sporenschamane: Pilzhut, Gesicht am Stiel, Stab
+  pilz:`${SHADOW}
+    <line x1="80" y1="30" x2="74" y2="92" stroke="#7a5230" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="81" cy="26" r="6" fill="#b6ff6b" stroke="#1b1d3a" stroke-width="2.5"/>
+    <path d="M32 50 Q30 90 38 90 H62 Q70 90 68 50Z" fill="#f4ead8" ${OL}/>
+    <path d="M10 52 Q12 10 50 10 Q88 10 90 52 Q50 60 10 52Z" fill="#e06bd8" ${OL}/>
+    <circle cx="30" cy="34" r="6" fill="#fff"/><circle cx="52" cy="22" r="5" fill="#fff"/><circle cx="72" cy="36" r="6" fill="#fff"/>
+    ${EYE(43,66,5.5)}${EYE(57,66,5.5)}
+    <path d="M45 78 Q50 82 55 78" fill="none" stroke="#1b1d3a" stroke-width="2.5" stroke-linecap="round"/>`,
+  // Würfelgauner: Würfel mit Zylinder und Monokel
+  wuerfel:`${SHADOW}
+    <rect x="18" y="34" width="64" height="56" rx="12" fill="#ffb3c1" ${OL}/>
+    <rect x="30" y="8" width="40" height="24" rx="3" fill="#2b2d4a" ${OL}/>
+    <rect x="22" y="30" width="56" height="7" rx="3" fill="#2b2d4a" ${OL}/>
+    <rect x="30" y="22" width="40" height="5" fill="#ff4f6d"/>
+    ${EYE(38,56,6)}${EYE(62,56,6)}
+    <circle cx="62" cy="56" r="9" fill="none" stroke="#d9a53c" stroke-width="2.5"/><path d="M70 60 Q76 70 72 80" fill="none" stroke="#d9a53c" stroke-width="1.5"/>
+    <path d="M38 72 Q50 78 62 70" fill="none" stroke="#1b1d3a" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="26" cy="82" r="3" fill="#1b1d3a"/><circle cx="74" cy="82" r="3" fill="#1b1d3a"/>`,
+  // Irrlicht: flackerndes Licht mit Laterne
+  geist:`${SHADOW}
+    <path d="M50 4 Q66 24 76 38 Q90 60 76 78 Q66 90 50 90 Q34 90 24 78 Q10 60 24 38 Q34 24 50 4Z" fill="#c9d6ff" ${OL}/>
+    <path d="M50 22 Q60 36 64 48 Q70 64 58 74 Q50 78 42 74 Q30 64 36 48 Q40 36 50 22Z" fill="#eef2ff"/>
+    ${EYE(42,52,6)}${EYE(58,52,6)}
+    <ellipse cx="50" cy="66" rx="4" ry="5" fill="#1b1d3a"/>
+    <path d="M80 54 v8" stroke="#1b1d3a" stroke-width="2.5"/><rect x="74" y="62" width="12" height="16" rx="3" fill="#ffe066" stroke="#1b1d3a" stroke-width="2.5"/>`,
+};
+const IMG={};
+for(const k in SPRITES){
+  const img=new Image();
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${SPRITES[k]}</svg>`);
+  IMG[k]=img;
+}
 const MAX_LVL = 15, MAX_RANK = 7, BOSS_EVERY = 120;
 // Talente: vier Talentstufen (Stufe 9, 11, 13, 15), auf jeder wählt man eins von zwei Talenten
 const TIER_LVL = [9, 11, 13, 15];
@@ -206,11 +326,11 @@ const TALENTS = {
   funke  : [[tl('Kettenblitz','Jeder Treffer springt auf einen zweiten Gegner über (50 % Schaden).'), tl('Schnellfeuer','Schießt 25 % schneller.')],
             [tl('Überladung','Jeder 4. Schuss macht dreifachen Schaden.'),                            tl('Bossjäger','+50 % Schaden gegen Bosse.')],
             [tl('Hochspannung','+30 % Schaden.'), tl('Dauerfeuer','Schießt 20 % schneller.')],
-            [tl('Blitzsturm','Jeder 10. Schuss trifft alle Gegner auf dem Feld.'), tl('Rudelstrom','+10 % Schaden für jeden Funken auf dem Feld (bis +60 %).')]],
+            [tl('Blitzsturm','Jeder 10. Schuss trifft alle Gegner auf dem Feld.'), tl('Rudelstrom','+10 % Schaden für jeden Blitzling auf dem Feld (bis +60 %).')]],
   frost  : [[tl('Sprödes Eis','Verlangsamte Gegner nehmen 20 % mehr Schaden von allen.'),             tl('Eiszeit','Verlangsamung hält 4 statt 2 Sekunden und ist stärker.')],
             [tl('Schockfrost','15 % Chance, den Gegner 1 Sekunde einzufrieren.'),                     tl('Frostnova','Jeder Treffer verlangsamt auch Gegner in der Nähe.')],
             [tl('Klirrend','+30 % Schaden.'), tl('Eiswind','Schießt 20 % schneller.')],
-            [tl('Gletscher','Solange ein Frost auf dem Feld steht, laufen alle Gegner 15 % langsamer.'), tl('Kältetod','Verlangsamte Gegner unter 10 % Leben zerbrechen sofort (keine Bosse).')]],
+            [tl('Gletscher','Solange ein Eiswicht auf dem Feld steht, laufen alle Gegner 15 % langsamer.'), tl('Kältetod','Verlangsamte Gegner unter 10 % Leben zerbrechen sofort (keine Bosse).')]],
   gift   : [[tl('Ätzend','Vergiftete Gegner nehmen 15 % mehr Schaden von allen.'),                   tl('Starkes Gift','Gift macht 60 % mehr Schaden.')],
             [tl('Seuche','Das Gift springt auf Gegner in der Nähe über.'),                           tl('Zersetzung','Gift wirkt gegen Bosse doppelt.')],
             [tl('Konzentrat','+30 % Schaden.'), tl('Giftschleuder','Schießt 20 % schneller.')],
@@ -238,7 +358,7 @@ const TALENTS = {
   sanduhr: [[tl('Eile','Die Tempo-Aura ist doppelt so stark.'),                                       tl('Weite Aura','Die Aura wirkt auch auf schräge Nachbarn.')],
             [tl('Zeitriss','Der Zeitstopp wirft Gegner ein Stück zurück.'),                           tl('Lange Pause','Der Zeitstopp hält doppelt so lange.')],
             [tl('Goldsand','Die Tempo-Aura ist 30 % stärker.'), tl('Feinsand','Hält die Zeit 20 % öfter an.')],
-            [tl('Zeitlupe','Solange eine Sanduhr auf dem Feld steht, laufen alle Gegner 10 % langsamer.'), tl('Zeitschleife','Jeder Zeitstopp bringt 10 ⚡ pro Punkt.')]],
+            [tl('Zeitlupe','Solange eine Chronoeule auf dem Feld steht, laufen alle Gegner 10 % langsamer.'), tl('Zeitschleife','Jeder Zeitstopp bringt 10 ⚡ pro Punkt.')]],
   pilz   : [[tl('Riesensporen','Sporen explodieren in einem 50 % größeren Umkreis.'),                 tl('Sporenregen','Legt 30 % schneller Minen, bis zu 14 gleichzeitig.')],
             [tl('Myzel','Explosionen vergiften die Gegner.'),                                         tl('Kettenreaktion','Minen machen 60 % mehr Schaden.')],
             [tl('Giftpilz','+30 % Schaden.'), tl('Wildwuchs','Legt 20 % schneller Minen.')],
@@ -350,10 +470,8 @@ function drawShape(ctx, s, x, y, r, col){
   ctx.fill();
 }
 function iconCanvas(type, size){
-  const c=document.createElement('canvas'); c.width=c.height=size*2;
-  const x=c.getContext('2d'); x.scale(2,2);
-  drawShape(x, UNITS[type].shape, size/2, size/2, size*0.38, UNITS[type].color);
-  c.style.width=c.style.height=size+'px'; return c;
+  const img=new Image(); img.src=IMG[type].src; img.alt=UNITS[type].name;
+  img.width=img.height=size; img.className='uimg'; return img;
 }
 
 /* =========================================================
@@ -369,7 +487,7 @@ function renderMenu(){
   for(const id in UNITS){
     const u=UNITS[id], lvl=save.lvl[id], inDeck=save.deck.includes(id);
     const el=document.createElement('div'); el.className='card'+(inDeck?' indeck':'');
-    el.appendChild(iconCanvas(id,44));
+    el.appendChild(iconCanvas(id,64));
     el.insertAdjacentHTML('beforeend',
       `${inDeck?'<span class="badge">im Deck</span>':''}<div class="nm">${u.name}</div><div class="lv">Stufe ${lvl}${lvl>=MAX_LVL?' (max)':''}</div><div class="ds">${u.desc}</div>`+
       '');
@@ -935,7 +1053,9 @@ function drawSide(side){
 }
 function drawUnit(u,x,y,scale){
   const def=UNITS[u.type];
-  drawShape(ctx, def.shape, x, y-4, 15*scale, def.color);
+  const img=IMG[u.type], sz=44*scale;
+  if(img&&img.complete&&img.naturalWidth) ctx.drawImage(img, x-sz/2, y-4-sz/2, sz, sz);
+  else drawShape(ctx, def.shape, x, y-4, 15*scale, def.color);
   ctx.fillStyle='#fff';
   for(let k=0;k<u.rank;k++){ ctx.beginPath(); ctx.arc(x-(u.rank-1)*3.5+k*7, y+19, 2.6, 0, Math.PI*2); ctx.fill(); }
   if(u.type==='geist' && u.souls>0){ ctx.fillStyle='#c9d6ff'; ctx.font='bold 10px system-ui'; ctx.textAlign='center'; ctx.fillText('👻'+u.souls,x+17,y-18); }
