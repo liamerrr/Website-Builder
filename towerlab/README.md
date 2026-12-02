@@ -39,7 +39,7 @@ Jede Arena hat ein eigenes Farbschema. Die Bots sind dort pro Arena 8 % stärker
 
 ## Spielen
 
-- Oben liegt das Feld des Bots, unten deins. Beide bekommen dieselben Gegnerwellen.
+- Oben liegt das Feld des Bots, unten deins. Beide bekommen dieselben Monsterwellen: 👹 Schleimlinge, 🦇 Flatterbiester (schnell), 🪨 Felsklötze (zäh) und als Boss den 👑 Schattenfürsten. Deine Figuren schießen sie mit eigenen Geschossen ab.
 - **Etwa alle 2 Minuten kommt ein Boss**, auf beiden Feldern gleichzeitig.
 - **Beschwören** (oder die Leertaste) setzt eine zufällige Einheit aus deinem Deck. Jede Beschwörung wird teurer.
 - **Zusammenführen:** Ziehe zwei gleiche Einheiten mit gleich vielen Punkten aufeinander. Daraus entsteht eine zufällige Einheit mit einem Punkt mehr (höchstens 7).
@@ -68,9 +68,20 @@ Die Bots spielen auf jeder Stufe mit derselben Taktik: Sie führen sofort zusamm
 | 😐 Normal | 3 | etwas langsamer, seine Gegner bekommen pro Welle etwas mehr Leben |
 | 😈 Schwer | 3 | reagiert sehr schnell, kaum Nachteile |
 
-## Einheiten und Talente
+## Einheiten, Seltenheit und Talente
 
-Es gibt 12 Einheiten, jede mit eigener gezeichneter Figur und je **4 Talentstufen: ab Stufe 9, 11, 13 und 15**. Auf jeder Stufe wählst du über den Knopf „🎯 Talente“ eins von zwei Talenten. Du kannst jederzeit kostenlos umentscheiden. Talent 3 ist immer die Wahl zwischen „+30 % Schaden“ und „20 % schneller“, Talent 4 ist eine große Spezialfähigkeit.
+Es gibt 18 Einheiten, jede mit eigener gezeichneter Figur. Tippst du eine Karte an, öffnet sich ihre Detailansicht mit Bild, Schaden, Angriffen pro Sekunde, Karten, Deck-Knopf, Aufwerten und Talenten.
+
+| Seltenheit | Talente | Einheiten |
+|---|---|---|
+| ⚪ Gewöhnlich | keine | Kieselkobold, Dornling, Pfeilmaus |
+| 🔵 Selten | keine | Feuerkäfer, Blubberschnecke, Münzhamster |
+| 🟣 Episch | 4 Talentstufen | Blitzling, Eiswicht, Giftkröte, Bombenzwerg, Dynamo, Magnetritter, Sporenschamane |
+| 🟠 Legendär | 4 Talentstufen | Kristallmagier, Spiegelmaske, Chronoeule, Würfelgauner, Irrlicht |
+
+Gewöhnliche und seltene Karten sind deine Startkarten. Seltenere Karten kosten im Shop mehr und kommen in kleineren Mengen, brauchen zum Aufwerten aber weniger Karten.
+
+Die epischen und legendären Karten haben **4 Talentstufen: ab Stufe 9, 11, 13 und 15**. Auf jeder Stufe wählst du in der Detailansicht eins von zwei Talenten. Du kannst jederzeit kostenlos umentscheiden. Talent 3 ist immer die Wahl zwischen „+30 % Schaden“ und „20 % schneller“, Talent 4 ist eine große Spezialfähigkeit.
 
 | Einheit | Fähigkeit | Talent 1 (St. 9) | Talent 2 (St. 11) | Talent 4 (St. 15) |
 |---|---|---|---|---|
@@ -93,7 +104,7 @@ Die genaue Wirkung jedes Talents steht im Spiel auf der Karte der Einheit.
 
 ## Cheat-Menü (🛠 oben rechts)
 
-Jeder fängt bei 0 an: 0 💎, 0 ✨, die 6 Start-Einheiten auf Stufe 1, Arena 1 und Pass-Level 1.
+Jeder fängt bei 0 an: 0 💎, 0 ✨, die 6 gewöhnlichen und seltenen Start-Einheiten auf Stufe 1, Arena 1 und Pass-Level 1.
 
 - **🔓 Alles freischalten** (ganz oben): alle 12 Einheiten auf Stufe 15 mit allen Talenten, unbegrenzt Diamanten und Staub, höchste Arena, Pass-Level 30
 
