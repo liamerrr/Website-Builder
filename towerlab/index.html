@@ -296,6 +296,13 @@ const $ = id => document.getElementById(id);
 const fmt = n => Math.floor(n).toLocaleString('de-DE');
 const rnd = arr => arr[Math.floor(Math.random()*arr.length)];
 const clampNum = v => Math.max(0, Math.min(999999999, Math.floor(Number(v)||0)));
+// Sicherheitsabfrage ohne confirm(): erster Tipp warnt, zweiter Tipp innerhalb von 3 Sekunden bestätigt
+const armedAt={};
+function armed(id,msg){
+  const now=Date.now();
+  if(armedAt[id] && now-armedAt[id]<3000){ armedAt[id]=0; return true; }
+  armedAt[id]=now; toast(msg); return false;
+}
 let toastT;
 function toast(msg){ const t=$('toast'); t.textContent=msg; t.style.opacity=1; clearTimeout(toastT); toastT=setTimeout(()=>t.style.opacity=0,1800); }
 
@@ -446,7 +453,8 @@ $('cLives').onclick=()=>{ if(G){ G.me.lives=G.me.maxLives; toast('Leben aufgefü
 $('cWave').onclick=()=>{ if(G){ for(const s of G.sides){ s.enemies=[]; s.queue=[]; } G.nextT=0.1; toast('Welle übersprungen'); } };
 $('cBotHit').onclick=()=>{ if(G){ G.bot.lives--; toast('Bot verliert ein Leben'); } };
 $('cReset').onclick=()=>{
-  if(!confirm('Wirklich den ganzen Spielstand löschen?')) return;
+  // zweimal tippen statt confirm() (in eingebetteten Ansichten blockiert)
+  if(!armed('cReset','Nochmal tippen zum Löschen')) return;
   save=defaultSave(); persist(); cheatDone('Spielstand gelöscht');
 };
 
@@ -991,7 +999,7 @@ cv.addEventListener('pointercancel',()=>{ if(G) G.drag=null; });
 $('summon').onclick=()=>{ if(G&&!G.over&&!G.paused) summon(G.me); };
 $('speedBtn').onclick=()=>{ G.speed = G.speed===1?2:G.speed===2?3:1; $('speedBtn').textContent=`▶ ${G.speed}x`; };
 $('pauseBtn').onclick=()=>{ G.paused=!G.paused; updatePauseBtn(); };
-$('quitBtn').onclick=()=>{ if(confirm('Runde beenden? Deine Belohnungen bekommst du trotzdem.')){ G.me.lives=0; endGame(); } };
+$('quitBtn').onclick=()=>{ if(!G||G.over) return; if(armed('quitBtn','Nochmal tippen zum Beenden (Belohnungen bleiben)')){ G.me.lives=0; endGame(); } };
 $('rBack').onclick=()=>{ $('resultModal').classList.add('hidden'); G=null; showMenu(); };
 document.addEventListener('keydown',e=>{
   if(!G||G.over) return;
