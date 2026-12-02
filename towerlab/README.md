@@ -39,7 +39,7 @@ Jede Arena hat ein eigenes Farbschema. Die Bots sind dort pro Arena 8 % stärker
 
 ## Spielen
 
-- Oben siehst du das Feld des Bots als kleine Vorschau mit seinen Leben und seiner Energie, darunter groß dein eigenes Feld. Beide bekommen dieselben Monsterwellen: 👹 Schleimlinge, 🦇 Flatterbiester (schnell), 🪨 Felsklötze (zäh) und als Boss den 👑 Schattenfürsten. Deine Figuren drehen sich zum Ziel und schießen die Monster mit eigenen Geschossen ab. Jedes Monster zeigt seine Lebenspunkte als Zahl, bei jedem Treffer fliegt die Schadenszahl hoch.
+- Oben siehst du das Feld des Bots als kleine Vorschau mit seinen Leben und seiner Energie, darunter groß dein eigenes Feld. Beide bekommen dieselben Monsterwellen: 👹 Schleimlinge, 🦇 Flatterbiester (schnell), 🪨 Felsklötze (zäh) und als Boss den 👑 Schattenfürsten. Deine Figuren drehen sich zum Ziel und schießen die Monster mit eigenen Geschossen ab. Jedes Monster hat eine Lebensanzeige mit Zahl darin (grün, gelb, rot je nach Leben). Läuft ein Boss, zeigt ein großer Balken oben auf deinem Feld seine Leben. Bei jedem Treffer fliegt die Schadenszahl hoch.
 - **Du hast 3 Leben.** Ein normales Monster im Ziel kostet 1 Leben, ein Boss 2.
 - **Riesige Zahlen:** Mit jeder Welle werden Monster und deine Einheiten 3,6-mal stärker. Nach etwa 5 Minuten haben Bosse rund eine Billion Leben, später Billiarden und mehr. Die Anzeige kürzt das ab (k, M, Mrd, Bio, Brd, Trio).
 - **Upgrades:** Jede Kartenstufe gibt +25 % Schaden und 2 % mehr Tempo (Stufe 15: etwa 23-mal so viel Schaden und ein Viertel schneller). Jeder Rang beim Zusammenführen gibt das 2,5-Fache an Schaden und 6 % mehr Tempo. Jede Verstärkung im Kampf gibt das 1,5-Fache.

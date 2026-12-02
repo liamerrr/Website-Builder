@@ -1876,10 +1876,7 @@ function drawSide(side){
     if(e.freezeT>0){ ctx.fillStyle='#bfe9ff88'; ctx.beginPath(); ctx.arc(e.x,e.y,e.r+2,0,Math.PI*2); ctx.fill(); }
     if(e.burnT>0){ ctx.fillStyle='#ff8a3d'; ctx.beginPath(); ctx.arc(e.x-e.r*.7,e.y-e.r*.7,3,0,Math.PI*2); ctx.fill(); }
     if(e.poisonT>0){ ctx.fillStyle='#6fdc5a'; ctx.beginPath(); ctx.arc(e.x+e.r*.7,e.y-e.r*.7,3,0,Math.PI*2); ctx.fill(); }
-    const bw=e.r*2.4, by=e.y-e.r*1.8-6; ctx.fillStyle='#000a'; ctx.fillRect(e.x-bw/2-1,by-1,bw+2,5);
-    ctx.fillStyle=e.kind==='boss'?'#ff5d6c':'#5ee08a'; ctx.fillRect(e.x-bw/2,by,bw*Math.max(0,e.hp/e.max),3);
-    // Lebenspunkte als Zahl (nur auf deinem Feld, das Bot-Feld ist zu klein dafür)
-    if(!side.isBot) outlined(short(e.hp), e.x, e.y+e.r*1.25+4, e.kind==='boss'?'900 15px system-ui':'800 12px system-ui', '#fff');
+    hpBar(e, side.isBot);
 
   }
   // Sporenminen
@@ -1987,6 +1984,30 @@ function drawUnit(u,x,y,scale){
   if(u.type==='geist' && u.souls>0){ ctx.fillStyle='#c9d6ff'; ctx.font='bold 10px system-ui'; ctx.textAlign='center'; ctx.fillText('👻'+u.souls,x+17,y-18); }
   if(u.type==='prisma' && u.stack>0){ ctx.strokeStyle='#b37bff'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(x,y-4,18,-Math.PI/2,-Math.PI/2+Math.PI*2*u.stack/25); ctx.stroke(); }
 }
+// Lebensanzeige über dem Monster: Balken (grün → gelb → rot) mit der Zahl darin
+function hpBar(e, small){
+  const boss=e.kind==='boss', pct=Math.max(0,Math.min(1,e.hp/e.max));
+  const bw=boss?64:Math.max(36,e.r*3.4), bh=small?5:(boss?13:11), by=e.y-e.r*1.9-bh-2;
+  const bx=Math.max(boss?14:2, Math.min(W-bw-2, e.x-bw/2)), cx=bx+bw/2;   // bleibt im Spielfeld
+  ctx.fillStyle='#000c'; roundRect(bx-1.5,by-1.5,bw+3,bh+3,(bh+3)/2); ctx.fill();
+  const col = pct>0.5 ? '#4cd964' : pct>0.25 ? '#ffcc00' : '#ff3b30';
+  if(pct>0){
+    const g=ctx.createLinearGradient(0,by,0,by+bh); g.addColorStop(0,'#ffffffaa'); g.addColorStop(0.45,col); g.addColorStop(1,col);
+    ctx.fillStyle=g; roundRect(bx,by,Math.max(bh,bw*pct),bh,bh/2); ctx.fill();
+  }
+  if(small) return;
+  outlined(short(e.hp), cx, by+bh-(boss?2.5:2), boss?'900 11px system-ui':'800 9.5px system-ui', '#fff');
+  if(boss) outlined('👑', bx-7, by+bh-1, '12px system-ui', '#fff');
+}
+// Großer Boss-Balken oben auf deinem Feld, solange ein Boss läuft
+function bossBar(side){
+  const b=side.enemies.find(e=>e.kind==='boss'&&!e.dead); if(!b) return;
+  const x=60, w=W-120, y=side.oy+6, h=16, pct=Math.max(0,b.hp/b.max);
+  ctx.fillStyle='#000c'; roundRect(x-2,y-2,w+4,h+4,10); ctx.fill();
+  const g=ctx.createLinearGradient(x,0,x+w,0); g.addColorStop(0,'#ff3b30'); g.addColorStop(1,'#ff9d3d');
+  ctx.fillStyle=g; roundRect(x,y,Math.max(h,w*pct),h,8); ctx.fill();
+  outlined(`👑 Schattenfürst  ${short(b.hp)} / ${short(b.max)}`, W/2, y+12, '900 11px system-ui', '#fff');
+}
 function outlined(text,x,y,font,fill){
   ctx.font=font; ctx.textAlign='center'; ctx.lineJoin='round';
   ctx.strokeStyle='#000c'; ctx.lineWidth=3.5; ctx.strokeText(text,x,y);
@@ -2013,6 +2034,7 @@ function draw(){
   // dein Feld groß darunter
   ctx.save(); ctx.translate(0, MY_Y-SIDE_H);
   drawSide(G.me);
+  bossBar(G.me);
   if(G.drag){ const u=G.me.grid[G.drag.from]; if(u){ ctx.globalAlpha=0.85; drawUnit(u,G.drag.x,G.drag.y,1.2); ctx.globalAlpha=1; } }
   ctx.restore();
   const lg=ctx.createLinearGradient(0,0,W,0); lg.addColorStop(0,'transparent'); lg.addColorStop(.5,'#ffcf3f'); lg.addColorStop(1,'transparent');
