@@ -1,6 +1,6 @@
 # Towerlab – Merge-Duell gegen Bots
 
-Ein eigenes Merge-Tower-Defense-Spiel für den Browser. Du spielst gegen einen Bot und wertest deine Einheiten mit Diamanten und Staub auf. Ein eingebautes Cheat-Menü ist dabei.
+Ein eigenes Merge-Tower-Defense-Spiel mit 12 Einheiten und wählbaren Talenten für den Browser. Du spielst gegen einen Bot und wertest deine Einheiten mit Diamanten und Staub auf. Ein eingebautes Cheat-Menü ist dabei.
 
 **Starten:** `towerlab/index.html` im Browser öffnen. Keine Installation nötig, der Spielstand wird im Browser gespeichert.
 
@@ -24,16 +24,26 @@ Auf jeder Stufe spielt der Bot mit derselben Taktik: Er führt zuerst die schwä
 
 ## Einheiten und Talente
 
-Auf Stufe 5 und Stufe 10 schaltet jede Einheit ein Talent frei.
+Es gibt 12 Einheiten. Ab Stufe 5 und ab Stufe 10 wählst du auf der Karte jeweils **eins von zwei Talenten**. Du kannst jederzeit kostenlos umentscheiden. Der Bot wählt seine Talente zufällig.
 
-| Einheit | Fähigkeit | Talent (St. 5) | Talent (St. 10) |
+| Einheit | Fähigkeit | Talent 1 (St. 5): A oder B | Talent 2 (St. 10): A oder B |
 |---|---|---|---|
-| ⭐ Funke | schnelle Einzelschüsse | Kettenblitz | Überladung (jeder 4. Schuss ×3) |
-| 🔷 Frost | verlangsamt | Sprödes Eis (+20 % Schaden) | Schockfrost (einfrieren) |
-| 💧 Gift | Schaden über Zeit | Ätzend (+15 % Schaden) | Seuche (Gift springt über) |
-| 🟧 Kanone | Flächenschaden | Großkaliber (+40 % Radius) | Brandsatz (brennen) |
-| ⬢ Prisma | wird am selben Ziel stärker | Fokuslinse (25 Ladungen) | Durchschlag |
-| ⚪ Akku | erzeugt Energie | Hochvolt (+50 %) | Sparschaltung (billiger beschwören) |
+| ⭐ Funke | schnelle Einzelschüsse | Kettenblitz · Schnellfeuer | Überladung · Bossjäger |
+| 🔷 Frost | verlangsamt | Sprödes Eis · Eiszeit | Schockfrost · Frostnova |
+| 💧 Gift | Schaden über Zeit | Ätzend · Starkes Gift | Seuche · Zersetzung |
+| 🟧 Kanone | Flächenschaden | Großkaliber · Schwere Ladung | Brandsatz · Druckwelle |
+| ⬢ Prisma | wird am selben Ziel stärker | Fokuslinse · Schnellladung | Durchschlag · Nachglühen |
+| ⚪ Akku | erzeugt Energie | Hochvolt · Schnelllader | Sparschaltung · Startkapital |
+| 🧲 Magnet | zieht Gegner auf dem Weg zurück | Starkfeld · Magnetschock | Polsprung · Haftfeld |
+| 🪞 Spiegel | kopiert den Angriff eines Nachbarn | Klarglas · Schnellspiegel | Doppelbild · Rundumblick |
+| ⏳ Sanduhr | Nachbarn feuern schneller, hält regelmäßig die Zeit an | Eile · Weite Aura | Zeitriss · Lange Pause |
+| 🍄 Pilz | legt Sporenminen auf den Weg | Riesensporen · Sporenregen | Myzel · Kettenreaktion |
+| 🎲 Würfel | würfelt seinen Schaden (eine 6 macht ×5) | Gezinkt · Jackpot | Glückssträhne · Pasch |
+| 👻 Geist | sammelt Seelen und wird mit jeder stärker | Seelenhunger · Seelenpfand | Spuk · Geisterstunde |
+
+Die genaue Wirkung jedes Talents steht im Spiel auf der Karte der Einheit.
+
+**Tipps zum Kombinieren:** Spiegel und Sanduhr wirken über ihre Nachbarfelder, deshalb lohnt es sich, sie neben starke Einheiten zu ziehen. Ziehst du eine Einheit auf ein leeres Feld, wird sie dorthin verschoben. Magnet und Pilz arbeiten gut zusammen, weil zurückgezogene Gegner noch einmal über die Minen laufen.
 
 ## Cheat-Menü (🛠 oben rechts)
 
