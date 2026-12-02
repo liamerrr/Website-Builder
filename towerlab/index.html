@@ -197,6 +197,8 @@
 <div class="overlay hidden" id="cheatModal">
   <div class="modal">
     <h3>🛠 Cheat-Menü</h3>
+    <button class="big" id="cAll">🔓 Alles freischalten</button>
+    <p class="hint" style="text-align:left;margin:6px 0 0">Alle Einheiten auf Stufe 15 mit allen Talenten, unbegrenzt 💎 und ✨, höchste Arena, Pass-Level 30.</p>
     <label for="cDia">💎 Diamanten</label>
     <input id="cDia" type="number" min="0" inputmode="numeric">
     <label for="cStaub">✨ Staub</label>
@@ -463,13 +465,13 @@ const DIFF = {
 /* =========================================================
    Spielstand
    ========================================================= */
-const SAVE_KEY = 'towerlab-save-v1';
+const SAVE_KEY = 'towerlab-save-v2'; // v2: alle fangen neu bei 0 an
 function defaultSave(){
-  return {dia:300, staub:500, wins:0, best:0, diff:'leicht',
+  return {dia:0, staub:0, wins:0, best:0, diff:'leicht',
     lvl:{funke:1,frost:1,gift:1,kanone:1,prisma:1,akku:1,magnet:1,spiegel:1,sanduhr:1,pilz:1,wuerfel:1,geist:1},
     deck:['funke','frost','gift','kanone','akku'], tal:{},
     owned:['funke','frost','gift','kanone','prisma','akku'],
-    cards:{funke:4,frost:4,gift:4,kanone:4,prisma:4,akku:4},
+    cards:{},
     trophies:0, pass:{tokens:0, claimed:[]}, tasks:[], shop:{day:'', offers:[]}, tab:'kampf'};
 }
 function loadSave(){
@@ -851,6 +853,13 @@ $('cInf').onclick=()=>{ save.dia=999999999; save.staub=999999999; cheatDone('Unb
 $('cAddDia').onclick=()=>{ save.dia=clampNum(save.dia+10000); cheatDone('+10.000 💎'); };
 $('cAddStaub').onclick=()=>{ save.staub=clampNum(save.staub+10000); cheatDone('+10.000 ✨'); };
 $('cMax').onclick=()=>{ for(const k in save.lvl){ save.lvl[k]=MAX_LVL; if(!save.owned.includes(k)) save.owned.push(k); } cheatDone('Alle Einheiten auf Stufe '+MAX_LVL); };
+$('cAll').onclick=()=>{
+  for(const k in UNITS){ save.lvl[k]=MAX_LVL; if(!save.owned.includes(k)) save.owned.push(k); save.cards[k]=Math.max(save.cards[k]||0,999); }
+  save.dia=999999999; save.staub=999999999;
+  save.trophies=Math.max(save.trophies, ARENAS[ARENAS.length-1].min);
+  save.pass.tokens=Math.max(save.pass.tokens, (PASS_MAX-1)*PASS_STEP);
+  cheatDone('🔓 Alles freigeschaltet und maximiert');
+};
 $('cCards').onclick=()=>{ for(const k in UNITS) addCards(k,999); cheatDone('Alle Einheiten freigeschaltet, +999 Karten'); };
 $('cTokens').onclick=()=>{ save.pass.tokens+=500; cheatDone('+500 Pass-Tokens'); };
 $('cTroph').onclick=()=>{ save.trophies+=500; cheatDone('+500 Trophäen'); };

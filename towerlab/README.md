@@ -93,6 +93,10 @@ Die genaue Wirkung jedes Talents steht im Spiel auf der Karte der Einheit.
 
 ## Cheat-Menü (🛠 oben rechts)
 
+Jeder fängt bei 0 an: 0 💎, 0 ✨, die 6 Start-Einheiten auf Stufe 1, Arena 1 und Pass-Level 1.
+
+- **🔓 Alles freischalten** (ganz oben): alle 12 Einheiten auf Stufe 15 mit allen Talenten, unbegrenzt Diamanten und Staub, höchste Arena, Pass-Level 30
+
 - Diamanten und Staub auf jeden Wert setzen, jeweils +10.000 oder **unbegrenzt**
 - Alle Einheiten auf die Höchststufe (15) setzen
 - Im laufenden Spiel: +1.000 Energie, Leben auffüllen, Welle überspringen, dem Bot ein Leben abziehen
