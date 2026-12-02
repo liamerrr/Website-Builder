@@ -9,7 +9,42 @@
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;background:radial-gradient(circle at 50% 0,#2a2f66,var(--bg) 70%);color:var(--txt);
     font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;user-select:none}
-  #app{max-width:440px;margin:0 auto;padding:10px 10px 24px;min-height:100%}
+  #app{max-width:440px;margin:0 auto;padding:10px 10px 96px;min-height:100%}
+  body.ingame #app{padding-bottom:24px}
+  body.ingame #nav{display:none}
+  #nav{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:100%;max-width:440px;display:grid;grid-template-columns:repeat(4,1fr);
+    gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:#0e1028f2;border-top:1px solid #ffffff1a;z-index:5}
+  #nav button{background:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;font-size:12px;color:var(--mut);position:relative}
+  #nav button b{font-size:22px;line-height:1}
+  #nav button.on{background:var(--panel2);color:var(--acc)}
+  #nav .dot{position:absolute;top:4px;right:18%;width:10px;height:10px;border-radius:50%;background:var(--bad);display:none}
+  #nav .dot.show{display:block}
+  #passPill{display:flex;flex-direction:column;gap:3px;cursor:pointer;padding:5px 10px}
+  .pbar{height:5px;border-radius:3px;background:#ffffff22;overflow:hidden}
+  .pbar i{display:block;height:100%;background:var(--acc)}
+  .arena{border-radius:16px;padding:14px;margin-bottom:12px;position:relative;overflow:hidden}
+  .arena .an{font-size:22px;font-weight:900}
+  .arena .at{color:#ffffffcc;font-size:13px}
+  .task{display:flex;gap:10px;align-items:center;background:var(--panel);border-radius:12px;padding:10px;margin-bottom:6px}
+  .task .tt{flex:1}
+  .task .tt small{color:var(--mut)}
+  .task button{flex:0 0 auto;padding:8px 10px;font-size:13px}
+  .task.done{outline:2px solid var(--good)}
+  .shop{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .offer{background:var(--panel);border-radius:14px;padding:8px;text-align:center}
+  .offer .uimg{width:56px;height:56px;display:block;margin:0 auto}
+  .offer .on{font-weight:800;font-size:13px}
+  .offer .new{color:var(--acc);font-size:11px;font-weight:800}
+  .offer button{width:100%;margin-top:6px;padding:7px 4px;font-size:13px}
+  .plvl{display:flex;gap:10px;align-items:center;background:var(--panel);border-radius:12px;padding:8px 10px;margin-bottom:6px}
+  .plvl .pn{width:44px;text-align:center;font-weight:900;font-size:18px}
+  .plvl .pr{flex:1;display:flex;align-items:center;gap:8px}
+  .plvl .pr .uimg{width:34px;height:34px}
+  .plvl button{flex:0 0 auto;padding:8px 10px;font-size:13px}
+  .plvl.lock{opacity:.5}
+  .plvl.got{opacity:.6}
+  .card.locked .uimg{filter:grayscale(1) brightness(.5)}
+  .card .cnt{font-size:11px;color:var(--mut)}
   .hidden{display:none!important}
   header.top{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
   .cur{display:flex;gap:8px}
@@ -72,40 +107,64 @@
 <body>
 <div id="app">
   <header class="top">
+    <div class="pill" id="passPill" title="Battle Pass"><span>🏅 Lv <b id="passLv">1</b></span><span class="pbar"><i id="passBar" style="width:0"></i></span></div>
     <div class="cur"><span class="pill">💎 <span id="dia">0</span></span><span class="pill">✨ <span id="staub">0</span></span></div>
-    <button class="icon-btn" id="cheatBtn" title="Cheat-Menü">🛠 Cheats</button>
+    <button class="icon-btn" id="cheatBtn" title="Cheat-Menü">🛠</button>
   </header>
 
   <!-- MENÜ -->
   <section id="menu">
-    <h1>Tower<span>lab</span></h1>
-    <p class="sub">Unendliche Runden gegen Bots · Bots besiegt: <b id="wins">0</b> · Rekord: Welle <b id="best">0</b></p>
-    <div class="seg" id="diffSeg">
-      <button data-d="leicht">😊 Leicht</button>
-      <button data-d="normal">😐 Normal</button>
-      <button data-d="schwer">😈 Schwer</button>
+    <!-- Kampf -->
+    <div class="tab" id="tab-kampf">
+      <div class="arena" id="arenaBox"></div>
+      <div class="seg" id="diffSeg">
+        <button data-d="leicht">😊 Leicht</button>
+        <button data-d="normal">😐 Normal</button>
+        <button data-d="schwer">😈 Schwer</button>
+      </div>
+      <button class="big" id="playBtn">⚔️ Kampf starten</button>
+      <p class="hint" id="deckHint"></p>
+      <p class="hint">Bots besiegt: <b id="wins">0</b> · Rekord: Welle <b id="best">0</b></p>
+      <h2>Aufgaben</h2>
+      <div id="taskMini"></div>
+      <h2>So geht's</h2>
+      <div class="box hint" style="text-align:left;margin:0">
+        Gegner laufen auf deinem Feld (unten) und dem des Bots (oben) im Bogen um das Spielfeld.
+        <b>Beschwören</b> setzt eine zufällige Einheit aus deinem Deck. Ziehe zwei <b>gleiche</b> Einheiten
+        mit <b>gleich vielen Punkten</b> aufeinander, dann entsteht eine stärkere. Etwa alle 2 Minuten kommt ein Boss.
+        Dein Gegner wird aus sechs Bots zufällig ausgelost. Besiegst du ihn, kommt sofort der nächste. Die Runde läuft,
+        bis du alle Leben verlierst. Für jeden besiegten Bot gibt es <b>Trophäen 🏆</b>, mit denen du neue Arenen erreichst.
+      </div>
     </div>
-    <button class="big" id="playBtn">⚔️ Gegen Bot spielen</button>
-    <p class="hint" id="deckHint"></p>
 
-    <h2>Deck &amp; Labor</h2>
-    <p class="hint" style="text-align:left;margin:-4px 0 8px">Tippe eine Karte an, um sie ins Deck zu nehmen (genau 5). Mit Staub wertest du Einheiten dauerhaft auf. Ab Stufe 9, 11, 13 und 15 wählst du unter „Talente“ je eins von zwei Talenten.</p>
-    <div class="cards" id="cards"></div>
-
-    <h2>Truhe</h2>
-    <div class="box row" style="align-items:center">
-      <div>🎁 <b>Labor-Truhe</b><br><span class="hint" style="margin:0">150–500 ✨ und Chance auf ein Gratis-Level</span></div>
-      <button id="chestBtn" style="flex:0 0 auto">100 💎</button>
+    <!-- Karten -->
+    <div class="tab hidden" id="tab-karten">
+      <h2>Deine Karten</h2>
+      <p class="hint" style="text-align:left;margin:-4px 0 8px">Tippe eine Karte an, um sie ins Deck zu nehmen (genau 5). Zum Aufwerten brauchst du Karten 🃏 und Staub ✨. Ab Stufe 9, 11, 13 und 15 wählst du unter „Talente“ je eins von zwei Talenten.</p>
+      <div class="cards" id="cards"></div>
     </div>
 
-    <h2>So geht's</h2>
-    <div class="box hint" style="text-align:left;margin:0">
-      Gegner laufen auf deinem Feld (unten) und dem des Bots (oben) im Bogen um das Spielfeld.
-      <b>Beschwören</b> setzt eine zufällige Einheit aus deinem Deck. Ziehe zwei <b>gleiche</b> Einheiten
-      mit <b>gleich vielen Punkten</b> aufeinander, dann entsteht eine stärkere. Mit den Knöpfen unter dem Feld
-      verstärkst du eine Einheitenart für diese Runde. Etwa alle 2 Minuten kommt ein Boss. Dein Gegner wird aus sechs
-      Bots mit eigenen Decks zufällig ausgelost. Besiegst du ihn, kommt sofort ein anderer, und jeder ist etwas stärker. Die Runde läuft, bis du alle Leben verlierst. Alle Bots spielen
-      mit Stufe 15 und allen Talenten.
+    <!-- Shop -->
+    <div class="tab hidden" id="tab-shop">
+      <h2>Karten-Angebote</h2>
+      <p class="hint" style="text-align:left;margin:-4px 0 8px">Jeden Tag neue Angebote. Die erste Karte einer neuen Einheit schaltet sie frei. Neue Arenen bringen neue Einheiten in den Shop.</p>
+      <div class="shop" id="shopOffers"></div>
+      <button id="rerollBtn" style="width:100%;margin-top:8px">🔄 Neue Angebote · 30 💎</button>
+      <h2>Truhe</h2>
+      <div class="box row" style="align-items:center">
+        <div>🎁 <b>Labor-Truhe</b><br><span class="hint" style="margin:0">150–500 ✨ und 5 zufällige Karten</span></div>
+        <button id="chestBtn" style="flex:0 0 auto">100 💎</button>
+      </div>
+    </div>
+
+    <!-- Battle Pass -->
+    <div class="tab hidden" id="tab-pass">
+      <div class="box" id="passHead"></div>
+      <h2>Aufgaben</h2>
+      <p class="hint" style="text-align:left;margin:-4px 0 8px">Erledige Aufgaben im Kampf und hol dir Tokens 🏅. Je 100 Tokens steigt dein Pass-Level. Erledigte Aufgaben werden durch neue ersetzt.</p>
+      <div id="taskList"></div>
+      <h2>Belohnungen</h2>
+      <div id="passList"></div>
     </div>
   </section>
 
@@ -126,6 +185,14 @@
   </section>
 </div>
 
+<!-- UNTERE LEISTE -->
+<nav id="nav">
+  <button data-tab="shop"><b>🛒</b>Shop</button>
+  <button data-tab="karten"><b>🃏</b>Karten</button>
+  <button data-tab="kampf"><b>⚔️</b>Kampf</button>
+  <button data-tab="pass"><b>🏅</b>Pass<span class="dot" id="passDot"></span></button>
+</nav>
+
 <!-- CHEAT-MENÜ -->
 <div class="overlay hidden" id="cheatModal">
   <div class="modal">
@@ -140,6 +207,9 @@
       <button id="cAddDia">+10.000 💎</button>
       <button id="cAddStaub">+10.000 ✨</button>
       <button id="cMax" style="grid-column:1/-1">Alle Einheiten auf Max-Stufe</button>
+      <button id="cCards">Alle Karten (+999 🃏)</button>
+      <button id="cTokens">+500 Pass-Tokens 🏅</button>
+      <button id="cTroph" style="grid-column:1/-1">+500 Trophäen 🏆</button>
     </div>
     <div id="gameCheats">
       <label>Im laufenden Spiel</label>
@@ -397,12 +467,23 @@ const SAVE_KEY = 'towerlab-save-v1';
 function defaultSave(){
   return {dia:300, staub:500, wins:0, best:0, diff:'leicht',
     lvl:{funke:1,frost:1,gift:1,kanone:1,prisma:1,akku:1,magnet:1,spiegel:1,sanduhr:1,pilz:1,wuerfel:1,geist:1},
-    deck:['funke','frost','gift','kanone','akku'], tal:{}};
+    deck:['funke','frost','gift','kanone','akku'], tal:{},
+    owned:['funke','frost','gift','kanone','prisma','akku'],
+    cards:{funke:4,frost:4,gift:4,kanone:4,prisma:4,akku:4},
+    trophies:0, pass:{tokens:0, claimed:[]}, tasks:[], shop:{day:'', offers:[]}, tab:'kampf'};
 }
 function loadSave(){
   try{
     const s = JSON.parse(localStorage.getItem(SAVE_KEY));
-    if(s){ const d = defaultSave(); return {...d, ...s, lvl:{...d.lvl, ...(s.lvl||{})}, tal:{...(s.tal||{})}}; }
+    if(s){
+      const d = defaultSave();
+      const out = {...d, ...s, lvl:{...d.lvl, ...(s.lvl||{})}, tal:{...(s.tal||{})}, cards:{...d.cards, ...(s.cards||{})},
+        pass:{...d.pass, ...(s.pass||{})}, shop:{...d.shop, ...(s.shop||{})}};
+      // ältere Spielstände: alles, was schon im Deck war oder aufgewertet wurde, gehört dir
+      if(!s.owned) out.owned=[...new Set([...d.owned, ...(s.deck||[]), ...Object.keys(out.lvl).filter(k=>out.lvl[k]>1)])];
+      if(!Array.isArray(out.tasks)) out.tasks=[];
+      return out;
+    }
   }catch(e){}
   return defaultSave();
 }
@@ -477,30 +558,195 @@ function iconCanvas(type, size){
 /* =========================================================
    Menü
    ========================================================= */
-const upCost = lvl => Math.round(40*lvl*lvl);
-function renderTop(){ $('dia').textContent=fmt(save.dia); $('staub').textContent=fmt(save.staub); }
+const upCost = lvl => Math.round(25*lvl*lvl);
+const cardNeed = lvl => lvl*2;
+
+/* ---------- Arenen ---------- */
+const ARENAS = [
+  {name:'Kupferkeller',  icon:'🔩', min:0,    col:'#6b4a2e', bg:['#1f1a36','#16203a'], path:['#3a2d55','#2b3c66'], unlock:null},
+  {name:'Pilzgrotte',    icon:'🍄', min:150,  col:'#7a3a7a', bg:['#26183a','#1a2a26'], path:['#4a2d5a','#2d4a3a'], unlock:'pilz'},
+  {name:'Frostgipfel',   icon:'🏔️', min:400,  col:'#2d6a9a', bg:['#18243a','#14283c'], path:['#2d4a6a','#2d5577'], unlock:'magnet'},
+  {name:'Uhrwerkturm',   icon:'⚙️', min:800,  col:'#9a7a2d', bg:['#2a2216','#221c14'], path:['#5a4526','#4d3c22'], unlock:'sanduhr'},
+  {name:'Spiegelsaal',   icon:'🪞', min:1300, col:'#2d8a8a', bg:['#162a2c','#18242e'], path:['#28585c','#2a4a5e'], unlock:'spiegel'},
+  {name:'Glückskasino',  icon:'🎰', min:1900, col:'#9a2d6a', bg:['#2c1626','#2a1420'], path:['#5c2848','#4e2440'], unlock:'wuerfel'},
+  {name:'Geisterwald',   icon:'🌲', min:2600, col:'#3a4a8a', bg:['#141a2c','#101626'], path:['#2c3658','#26304e'], unlock:'geist'},
+];
+function arenaIdx(t){ t=t==null?save.trophies:t; let i=0; ARENAS.forEach((a,k)=>{ if(t>=a.min) i=k; }); return i; }
+const arenaUnlocked = k => ARENAS.some(a=>a.unlock===k && save.trophies>=a.min);
+const available = k => save.owned.includes(k) || arenaUnlocked(k);
+
+/* ---------- Karten ---------- */
+function addCards(id,n){
+  save.cards[id]=(save.cards[id]||0)+n;
+  if(!save.owned.includes(id)){ save.owned.push(id); return ` · ${UNITS[id].name} freigeschaltet!`; }
+  return '';
+}
+
+/* ---------- Shop ---------- */
+function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function strHash(str){ let h=2166136261; for(const c of str){ h^=c.charCodeAt(0); h=Math.imul(h,16777619); } return h>>>0; }
+function todayStr(){ const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
+function rollShop(seed){
+  const r=mulberry32(seed), pool=Object.keys(UNITS).filter(available), offers=[];
+  // neue (noch nicht freigeschaltete) Einheiten zuerst anbieten
+  const fresh=pool.filter(k=>!save.owned.includes(k));
+  // verschiedene Einheiten: erst die neuen, dann die übrigen in zufälliger Reihenfolge
+  const rest=pool.filter(k=>!fresh.includes(k)).map(k=>[r(),k]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+  const order=[...fresh,...rest];
+  for(let i=0;i<6;i++){
+    const u = order[i%order.length];
+    const n=[3,5,8,12][Math.floor(r()*4)], isNew=!save.owned.includes(u);
+    offers.push({u, n, price:n*20*(isNew?2:1), bought:false});
+  }
+  return offers;
+}
+function ensureShop(){
+  const d=todayStr();
+  if(save.shop.day!==d || !save.shop.offers.length){ save.shop={day:d, offers:rollShop(strHash(d))}; persist(); }
+}
+
+/* ---------- Aufgaben ---------- */
+const TASK_TYPES=['bot','boss','wave','merge','kills','deck','summon'];
+function makeTask(exclude){
+  const type=rnd(TASK_TYPES.filter(t=>!exclude.includes(t)));
+  const t={type, prog:0};
+  if(type==='bot'){ t.arg=rnd(BOTS).name; t.target=1; t.tokens=80; }
+  if(type==='boss'){ t.target=2+Math.floor(Math.random()*3); t.tokens=30*t.target; }
+  if(type==='wave'){ t.target=rnd([12,16,20,25]); t.tokens=30+2*t.target; }
+  if(type==='merge'){ t.target=rnd([25,50]); t.tokens=t.target===25?50:90; }
+  if(type==='kills'){ t.target=rnd([200,400]); t.tokens=t.target===200?50:90; }
+  if(type==='deck'){ t.arg=rnd(save.owned); t.target=1; t.tokens=40; }
+  if(type==='summon'){ t.target=rnd([40,80]); t.tokens=t.target===40?40:70; }
+  return t;
+}
+function taskText(t){
+  switch(t.type){
+    case 'bot': { const b=BOTS.find(x=>x.name===t.arg); return `Besiege ${b?b.icon+' ':''}${t.arg}`; }
+    case 'boss': return `Besiege ${t.target} Bosse`;
+    case 'wave': return `Erreiche Welle ${t.target}`;
+    case 'merge': return `Führe ${t.target}-mal Einheiten zusammen`;
+    case 'kills': return `Besiege ${t.target} Gegner`;
+    case 'deck': return `Spiele eine Runde mit ${UNITS[t.arg].name}`;
+    case 'summon': return `Beschwöre ${t.target} Einheiten`;
+  }
+  return '';
+}
+function ensureTasks(){ while(save.tasks.length<3) save.tasks.push(makeTask(save.tasks.map(x=>x.type))); }
+// Fortschritt melden (nur für eigene Aktionen)
+function taskEvent(type, amount, arg){
+  for(const t of save.tasks){
+    if(t.type!==type || t.prog>=t.target) continue;
+    if(t.arg && t.arg!==arg) continue;
+    t.prog = type==='wave' ? Math.max(t.prog,amount) : t.prog+amount;
+    if(t.prog>=t.target){ t.prog=t.target; toast(`✅ Aufgabe erledigt: ${taskText(t)}`); persist(); }
+  }
+}
+function claimTask(i){
+  const t=save.tasks[i]; if(!t || t.prog<t.target) return;
+  const before=passLevel();
+  save.pass.tokens+=t.tokens; save.tasks.splice(i,1); ensureTasks(); persist(); renderMenu();
+  toast(`+${t.tokens} 🏅` + (passLevel()>before ? ` · Pass-Level ${passLevel()}!` : ''));
+}
+
+/* ---------- Battle Pass ---------- */
+const PASS_STEP=100, PASS_MAX=30;
+const passLevel = () => 1+Math.floor(save.pass.tokens/PASS_STEP);
+const NEW_UNITS=['pilz','magnet','sanduhr','spiegel','wuerfel','geist'];
+function passReward(L){
+  if(L>PASS_MAX) return {k:'staub', n:400};
+  if(L%5===0) return {k:'cards', u:NEW_UNITS[(L/5-1)%6], n:10};
+  if(L%5===1) return {k:'staub', n:100+20*L};
+  if(L%5===2) return {k:'dia', n:30};
+  if(L%5===3) return {k:'cards', u:Object.keys(UNITS)[(L*7)%12], n:3+Math.floor(L/5)};
+  return {k:'staub', n:150+30*L};
+}
+function rewardHtml(r){
+  if(r.k==='staub') return `<b>${fmt(r.n)} ✨</b>`;
+  if(r.k==='dia') return `<b>${r.n} 💎</b>`;
+  return `<img class="uimg" src="${IMG[r.u].src}" alt=""><b>${r.n}× ${UNITS[r.u].name}</b>`;
+}
+function claimPass(L){
+  if(L>passLevel() || save.pass.claimed.includes(L)) return;
+  const r=passReward(L); let msg='';
+  if(r.k==='staub'){ save.staub=clampNum(save.staub+r.n); msg=`+${r.n} ✨`; }
+  if(r.k==='dia'){ save.dia=clampNum(save.dia+r.n); msg=`+${r.n} 💎`; }
+  if(r.k==='cards'){ msg=`+${r.n}× ${UNITS[r.u].name}`+addCards(r.u,r.n); }
+  save.pass.claimed.push(L); persist(); renderMenu(); toast(msg);
+}
+const passOpen = () => { const L=passLevel(); for(let k=2;k<=L;k++) if(!save.pass.claimed.includes(k)) return true; return false; };
+
+/* ---------- Reiter ---------- */
+function setTab(t){
+  save.tab=t; persist();
+  for(const id of ['kampf','karten','shop','pass']) $('tab-'+id).classList.toggle('hidden', id!==t);
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on', b.dataset.tab===t));
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+function renderTop(){
+  $('dia').textContent=fmt(save.dia); $('staub').textContent=fmt(save.staub);
+  $('passLv').textContent=passLevel(); $('passBar').style.width=(save.pass.tokens%PASS_STEP)+'%';
+  $('passDot').classList.toggle('show', passOpen() || save.tasks.some(t=>t.prog>=t.target));
+}
 function renderMenu(){
+  ensureTasks(); ensureShop();
   renderTop();
   $('wins').textContent=fmt(save.wins); $('best').textContent=save.best;
   document.querySelectorAll('#diffSeg button').forEach(b=>b.classList.toggle('on', b.dataset.d===save.diff));
+  renderArena(); renderCards(); renderShop(); renderTasks(); renderPass();
+  const ok = save.deck.length===5;
+  $('playBtn').disabled=!ok;
+  $('deckHint').textContent = ok ? '' : `Dein Deck hat ${save.deck.length} von 5 Karten. Stell es unter „Karten“ zusammen.`;
+  $('chestBtn').disabled = save.dia<100;
+  $('rerollBtn').disabled = save.dia<30;
+}
+function renderArena(){
+  const i=arenaIdx(), a=ARENAS[i], n=ARENAS[i+1], box=$('arenaBox');
+  box.style.background=`linear-gradient(135deg, ${a.col}, ${a.bg[0]})`;
+  let next='';
+  if(n){
+    const pct=Math.min(100,(save.trophies-a.min)/(n.min-a.min)*100);
+    next=`<div class="pbar" style="margin:8px 0 4px;height:8px"><i style="width:${pct}%"></i></div>
+      <div class="at">Nächste Arena: ${n.icon} ${n.name} bei ${fmt(n.min)} 🏆 – bringt ${UNITS[n.unlock].name} in den Shop</div>`;
+  } else next='<div class="at">Höchste Arena erreicht!</div>';
+  box.innerHTML=`<div class="at">Arena ${i+1} von ${ARENAS.length}</div><div class="an">${a.icon} ${a.name}</div>
+    <div class="at">🏆 ${fmt(save.trophies)} Trophäen</div>${next}`;
+}
+function renderCards(){
   const cards=$('cards'); cards.innerHTML='';
   for(const id in UNITS){
-    const u=UNITS[id], lvl=save.lvl[id], inDeck=save.deck.includes(id);
-    const el=document.createElement('div'); el.className='card'+(inDeck?' indeck':'');
+    const u=UNITS[id], lvl=save.lvl[id], own=save.owned.includes(id), inDeck=save.deck.includes(id);
+    const el=document.createElement('div'); el.className='card'+(inDeck?' indeck':'')+(own?'':' locked');
     el.appendChild(iconCanvas(id,64));
+    const c=save.cards[id]||0, need=cardNeed(lvl);
+    let where='';
+    if(!own){
+      const ar=ARENAS.find(x=>x.unlock===id);
+      where = available(id) ? '🔒 Im Shop freischalten' : `🔒 ${ar?'Arena '+ar.icon+' '+ar.name:'Battle Pass'}`;
+    }
     el.insertAdjacentHTML('beforeend',
-      `${inDeck?'<span class="badge">im Deck</span>':''}<div class="nm">${u.name}</div><div class="lv">Stufe ${lvl}${lvl>=MAX_LVL?' (max)':''}</div><div class="ds">${u.desc}</div>`+
-      '');
-    const tb=document.createElement('button'); tb.className='talbtn';
-    tb.textContent=`🎯 Talente ${TIER_LVL.filter(l=>lvl>=l).length}/4`;
-    tb.onclick=e=>{ e.stopPropagation(); openTalents(id); };
-    el.appendChild(tb);
-    const b=document.createElement('button');
-    if(lvl>=MAX_LVL){ b.textContent='Max'; b.disabled=true; }
-    else { b.textContent=`⬆ ${fmt(upCost(lvl))} ✨`; b.disabled = save.staub < upCost(lvl); }
-    b.onclick=e=>{ e.stopPropagation(); const c=upCost(save.lvl[id]); if(save.staub>=c && save.lvl[id]<MAX_LVL){ save.staub-=c; save.lvl[id]++; persist(); renderMenu(); toast(`${u.name} ist jetzt Stufe ${save.lvl[id]}`);} };
-    el.appendChild(b);
+      `${inDeck?'<span class="badge">im Deck</span>':''}<div class="nm">${u.name}</div>`+
+      (own?`<div class="lv">Stufe ${lvl}${lvl>=MAX_LVL?' (max)':''}</div><div class="cnt">🃏 ${c}${lvl<MAX_LVL?' / '+need:''}</div>`:`<div class="lv">${where}</div>`)+
+      `<div class="ds">${u.desc}</div>`);
+    if(own){
+      const tb=document.createElement('button'); tb.className='talbtn';
+      tb.textContent=`🎯 Talente ${TIER_LVL.filter(l=>lvl>=l).length}/4`;
+      tb.onclick=e=>{ e.stopPropagation(); openTalents(id); };
+      el.appendChild(tb);
+      const b=document.createElement('button');
+      if(lvl>=MAX_LVL){ b.textContent='Max'; b.disabled=true; }
+      else { b.textContent=`⬆ ${fmt(upCost(lvl))} ✨`; b.disabled = save.staub<upCost(lvl) || c<need; }
+      b.onclick=e=>{
+        e.stopPropagation();
+        const l=save.lvl[id], cost=upCost(l), nd=cardNeed(l);
+        if(l<MAX_LVL && save.staub>=cost && (save.cards[id]||0)>=nd){
+          save.staub-=cost; save.cards[id]-=nd; save.lvl[id]++; persist(); renderMenu(); toast(`${u.name} ist jetzt Stufe ${save.lvl[id]}`);
+        }
+      };
+      el.appendChild(b);
+    }
     el.onclick=()=>{
+      if(!own){ toast(where.replace('🔒 ','')); return; }
       if(inDeck) save.deck=save.deck.filter(d=>d!==id);
       else if(save.deck.length<5) save.deck.push(id);
       else { toast('Das Deck ist voll. Nimm erst eine Karte heraus.'); return; }
@@ -508,11 +754,53 @@ function renderMenu(){
     };
     cards.appendChild(el);
   }
-  const ok = save.deck.length===5;
-  $('playBtn').disabled=!ok;
-  $('deckHint').textContent = ok ? '' : `Dein Deck hat ${save.deck.length} von 5 Karten.`;
-  $('chestBtn').disabled = save.dia<100;
 }
+function renderShop(){
+  const box=$('shopOffers'); box.innerHTML='';
+  save.shop.offers.forEach((o,i)=>{
+    const isNew=!save.owned.includes(o.u);
+    const el=document.createElement('div'); el.className='offer';
+    el.innerHTML=`<img class="uimg" src="${IMG[o.u].src}" alt=""><div class="on">${o.n}× ${UNITS[o.u].name}</div>${isNew?'<div class="new">NEU</div>':''}`;
+    const b=document.createElement('button');
+    if(o.bought){ b.textContent='Gekauft ✔'; b.disabled=true; }
+    else { b.textContent=`${fmt(o.price)} ✨`; b.disabled=save.staub<o.price; }
+    b.onclick=()=>{
+      if(o.bought||save.staub<o.price) return;
+      save.staub-=o.price; o.bought=true; const msg=addCards(o.u,o.n); persist(); renderMenu();
+      toast(`+${o.n}× ${UNITS[o.u].name}${msg}`);
+    };
+    el.appendChild(b); box.appendChild(el);
+  });
+}
+function taskRow(t,i){
+  const done=t.prog>=t.target;
+  return `<div class="task${done?' done':''}"><div class="tt"><b>${taskText(t)}</b><br><small>${fmt(t.prog)} / ${fmt(t.target)} · ${t.tokens} 🏅</small>
+    <div class="pbar" style="margin-top:4px"><i style="width:${Math.min(100,t.prog/t.target*100)}%"></i></div></div>
+    ${done?`<button data-claim="${i}">Abholen</button>`:''}</div>`;
+}
+function renderTasks(){
+  const html=save.tasks.map(taskRow).join('');
+  $('taskMini').innerHTML=html; $('taskList').innerHTML=html;
+  document.querySelectorAll('[data-claim]').forEach(b=>b.onclick=()=>claimTask(+b.dataset.claim));
+}
+function renderPass(){
+  const L=passLevel(), into=save.pass.tokens%PASS_STEP;
+  $('passHead').innerHTML=`<div class="row" style="align-items:center"><div style="font-size:28px;font-weight:900;flex:0 0 auto">🏅 Lv ${L}</div>
+    <div><div class="pbar" style="height:10px"><i style="width:${into}%"></i></div><div class="hint" style="text-align:left;margin:4px 0 0">${into} / ${PASS_STEP} Tokens bis Level ${L+1}</div></div></div>`;
+  const max=Math.max(PASS_MAX, L+1), rows=[];
+  for(let k=2;k<=max;k++){
+    const r=passReward(k), got=save.pass.claimed.includes(k), open=k<=L;
+    rows.push(`<div class="plvl${got?' got':''}${open?'':' lock'}"><div class="pn">${k}</div><div class="pr">${rewardHtml(r)}</div>
+      ${got?'<span>✔</span>':open?`<button data-pl="${k}">Abholen</button>`:'<span>🔒</span>'}</div>`);
+  }
+  $('passList').innerHTML=rows.join('');
+  document.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>claimPass(+b.dataset.pl));
+}
+$('passPill').onclick=()=>{ if(!G||G.over) setTab('pass'); };
+$('rerollBtn').onclick=()=>{
+  if(save.dia<30) return;
+  save.dia-=30; save.shop={day:todayStr(), offers:rollShop(Date.now()&0xffffffff)}; persist(); renderMenu(); toast('Neue Angebote!');
+};
 document.querySelectorAll('#diffSeg button').forEach(b=>b.onclick=()=>{ save.diff=b.dataset.d; persist(); renderMenu(); });
 function openTalents(id){
   const u=UNITS[id], lvl=save.lvl[id], box=$('talBody');
@@ -535,11 +823,8 @@ $('chestBtn').onclick=()=>{
   if(save.dia<100) return;
   save.dia-=100;
   const st=150+Math.floor(Math.random()*351); save.staub+=st;
-  let msg=`🎁 +${st} ✨`;
-  if(Math.random()<0.35){
-    const cand=Object.keys(UNITS).filter(k=>save.lvl[k]<MAX_LVL);
-    if(cand.length){ const k=rnd(cand); save.lvl[k]++; msg+=` · ${UNITS[k].name} +1 Stufe!`; }
-  }
+  const k=rnd(Object.keys(UNITS).filter(available));
+  let msg=`🎁 +${st} ✨ · +5× ${UNITS[k].name}`+addCards(k,5);
   persist(); renderMenu(); toast(msg);
 };
 
@@ -565,7 +850,10 @@ $('cApply').onclick=()=>{ save.dia=clampNum($('cDia').value); save.staub=clampNu
 $('cInf').onclick=()=>{ save.dia=999999999; save.staub=999999999; cheatDone('Unbegrenzt 💎 und ✨'); };
 $('cAddDia').onclick=()=>{ save.dia=clampNum(save.dia+10000); cheatDone('+10.000 💎'); };
 $('cAddStaub').onclick=()=>{ save.staub=clampNum(save.staub+10000); cheatDone('+10.000 ✨'); };
-$('cMax').onclick=()=>{ for(const k in save.lvl) save.lvl[k]=MAX_LVL; cheatDone('Alle Einheiten auf Stufe '+MAX_LVL); };
+$('cMax').onclick=()=>{ for(const k in save.lvl){ save.lvl[k]=MAX_LVL; if(!save.owned.includes(k)) save.owned.push(k); } cheatDone('Alle Einheiten auf Stufe '+MAX_LVL); };
+$('cCards').onclick=()=>{ for(const k in UNITS) addCards(k,999); cheatDone('Alle Einheiten freigeschaltet, +999 Karten'); };
+$('cTokens').onclick=()=>{ save.pass.tokens+=500; cheatDone('+500 Pass-Tokens'); };
+$('cTroph').onclick=()=>{ save.trophies+=500; cheatDone('+500 Trophäen'); };
 $('cEnergy').onclick=()=>{ if(G){ G.me.energy+=1000; toast('+1.000 ⚡'); } };
 $('cLives').onclick=()=>{ if(G){ G.me.lives=G.me.maxLives; toast('Leben aufgefüllt'); } };
 $('cWave').onclick=()=>{ if(G){ for(const s of G.sides){ s.enemies=[]; s.queue=[]; } G.nextT=0.1; toast('Welle übersprungen'); } };
@@ -618,7 +906,8 @@ function makeBot(D, no, last){
   // Talentstufe 3 immer "+30 % Schaden", die anderen zufällig
   all.forEach(k=>{ lvl[k]=MAX_LVL; tal[k]=[0,1,2,3].map(t=>t===2?0:Math.round(Math.random())); });
   // jeder weitere Bot ist 12 % stärker
-  const side=makeSide(true, 0, prof.deck.slice(), lvl, D.botDmg*Math.pow(1.12,no-1), D.botLives, tal);
+  // jede Arena macht die Bots 8 % stärker
+  const side=makeSide(true, 0, prof.deck.slice(), lvl, D.botDmg*Math.pow(1.12,no-1)*(1+0.08*arenaIdx()), D.botLives, tal);
   side.prof=prof;
   return side;
 }
@@ -626,7 +915,9 @@ function makeBot(D, no, last){
 function nextBot(){
   const old=G.bot, me=G.me;
   G.beaten++; G.botNo++;
-  const bd=Math.round(15*G.D.reward), bs=Math.round(60*G.D.reward+G.wave*5);
+  taskEvent('bot',1,old.prof.name);
+  const am=1+0.2*arenaIdx();
+  const bd=Math.round(15*G.D.reward*am), bs=Math.round((60*G.D.reward+G.wave*5)*am);
   G.earnedDia+=bd; G.earnedStaub+=bs;
   const bot=makeBot(G.D, G.botNo, old.prof);
   const n=(me.cost-10)/10; bot.energy+=Math.round(n*(n+1)*5+100);
@@ -643,7 +934,7 @@ function newGame(){
   const bot=makeBot(D, 1, null);
   const me =makeSide(false, SIDE_H, save.deck.slice(), save.lvl, 1, D.lives, save.tal);
   for(const sd of [bot,me]) if(T(sd,'akku',1,1)) sd.energy+=100;
-  G={D, bot, me, sides:[bot,me], botNo:1, beaten:0, earnedDia:0, earnedStaub:0, bossT:0, wave:0, nextT:3, waveT:0, speed:1, paused:false, over:false, drag:null, banner:null, time:0};
+  G={D, arena:ARENAS[arenaIdx()], bot, me, sides:[bot,me], botNo:1, beaten:0, earnedDia:0, earnedStaub:0, bossT:0, wave:0, nextT:3, waveT:0, speed:1, paused:false, over:false, drag:null, banner:null, time:0};
   G.banner={text:`Gegner: ${bot.prof.icon} ${bot.prof.name}`, t:2.4};
   buildBoostButtons(); updatePauseBtn(); $('speedBtn').textContent='▶ 1x';
 }
@@ -673,6 +964,7 @@ function summon(side){
   const empty=side.grid.map((u,i)=>u?-1:i).filter(i=>i>=0);
   if(!empty.length) return false;
   side.energy-=side.cost; side.cost+= hasTalent(side,'akku',1) ? 7 : 10;
+  if(!side.isBot) taskEvent('summon',1);
   side.grid[rnd(empty)]=newUnit(side,rnd(side.deck),1);
   return true;
 }
@@ -681,6 +973,7 @@ function merge(side, from, to){
   const r=side.grid[to].rank+1, souls=side.grid[from].souls+side.grid[to].souls;
   side.grid[from]=null; side.grid[to]=newUnit(side,rnd(side.deck), r);
   if(side.grid[to].type==='geist' && T(side,'geist',3,1)) side.grid[to].souls+=souls;
+  if(!side.isBot) taskEvent('merge',1);
   const [x,y]=cellCenter(side,to); side.fx.push({k:'ring',x,y,t:0.4,col:'#fff'});
 }
 const boostCost = b => 100*(b+1);
@@ -698,6 +991,7 @@ function startWave(){
   }
   for(const s of G.sides){ s.queue=q.slice(); s.spawnT=0; }
   G.banner={text:`Welle ${w}`, t:1.6};
+  taskEvent('wave',w);
 }
 function spawn(side, kind){
   const e=ENEMY[kind], w=G.wave;
@@ -733,7 +1027,8 @@ function hit(side,e,d){
   if(e.poisonT>0 && hasTalent(side,'gift',0)) d*=1.15;
   if(e.vulnT>0) d*=1.25;
   e.hp-=d; e.flash=0.08;
-  if(e.hp<=0){ e.dead=true; side.energy+=Math.round(e.reward*(side.isBot?G.D.botEnergy:1)); side.kills++; side.fx.push({k:'burst',x:e.x,y:e.y,t:0.35,col:e.col});
+  if(e.hp<=0){ e.dead=true; side.energy+=Math.round(e.reward*(side.isBot?G.D.botEnergy:1)); side.kills++;
+    if(!side.isBot){ taskEvent('kills',1); if(e.kind==='boss') taskEvent('boss',1); } side.fx.push({k:'burst',x:e.x,y:e.y,t:0.35,col:e.col});
     if(e.poisonT>0 && T(side,'gift',3,1)){
       side.fx.push({k:'ring',x:e.x,y:e.y,t:0.3,col:'#6fdc5a',r:45});
       for(const o of side.enemies) if(o!==e&&!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<45) hit(side,o,e.max*0.2);
@@ -976,10 +1271,17 @@ function endGame(){
   const dia=G.earnedDia+Math.round(5*m+w*2);
   const staub=G.earnedStaub+Math.round(30*m+w*12+G.me.kills);
   save.dia=clampNum(save.dia+dia); save.staub=clampNum(save.staub+staub);
+  for(const u of G.me.deck) taskEvent('deck',1,u);
+  // Trophäen: +30 pro besiegtem Bot, -15 ohne Sieg (nie unter die Grenze der aktuellen Arena)
+  const oldA=arenaIdx(), dt = n>0 ? 30*n : -15;
+  save.trophies = Math.max(dt<0 ? ARENAS[oldA].min : 0, save.trophies+dt);
+  const newA=arenaIdx();
   save.wins+=n; save.best=Math.max(save.best,w); save.bestBots=Math.max(save.bestBots||0,n); persist();
+  G.trophyMsg = (dt>=0?'+':'')+dt+' 🏆' + (newA>oldA ? ` · Neue Arena: ${ARENAS[newA].icon} ${ARENAS[newA].name}! ${UNITS[ARENAS[newA].unlock].name} jetzt im Shop.` : '');
   $('rEmoji').textContent = n>0?'🏆':'💥';
   $('rTitle').textContent = n>0 ? `${n} ${n===1?'Bot':'Bots'} besiegt!` : 'Verloren';
   $('rText').textContent = `Du hast bis Welle ${w} durchgehalten.` + (n>0 ? ` Rekord: ${save.bestBots} ${save.bestBots===1?"Bot":"Bots"} in einer Runde.` : ' Werte deine Einheiten auf und versuch es nochmal!');
+  $('rText').textContent += ' ' + G.trophyMsg;
   $('rDia').textContent=fmt(dia); $('rStaub').textContent=fmt(staub);
   $('resultModal').classList.remove('hidden');
 }
@@ -991,10 +1293,10 @@ const cv=$('cv'), ctx=cv.getContext('2d');
 function roundRect(x,y,w,h,r){ ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x,y,w,h,r) : ctx.rect(x,y,w,h); }
 function drawSide(side){
   const oy=side.oy;
-  ctx.fillStyle = side.isBot ? '#1f1a36' : '#16203a';
+  ctx.fillStyle = side.isBot ? G.arena.bg[0] : G.arena.bg[1];
   ctx.fillRect(0,oy,W,SIDE_H);
   // Weg
-  ctx.strokeStyle = side.isBot ? '#3a2d55' : '#2b3c66'; ctx.lineWidth=30; ctx.lineJoin='round'; ctx.lineCap='round';
+  ctx.strokeStyle = side.isBot ? G.arena.path[0] : G.arena.path[1]; ctx.lineWidth=30; ctx.lineJoin='round'; ctx.lineCap='round';
   ctx.beginPath(); PATH.forEach((p,i)=>i?ctx.lineTo(p[0],oy+p[1]):ctx.moveTo(p[0],oy+p[1])); ctx.stroke();
   ctx.fillStyle='#ffffff22'; ctx.font='bold 11px system-ui'; ctx.textAlign='center';
   ctx.fillText('START',25,oy+SIDE_H-4); ctx.fillText('ZIEL',375,oy+SIDE_H-4);
@@ -1127,9 +1429,10 @@ document.addEventListener('keydown',e=>{
   if(e.key==='p') { G.paused=!G.paused; updatePauseBtn(); }
 });
 
-function showMenu(){ $('game').classList.add('hidden'); $('menu').classList.remove('hidden'); renderMenu(); }
+function showMenu(){ document.body.classList.remove('ingame'); $('game').classList.add('hidden'); $('menu').classList.remove('hidden'); renderMenu(); setTab(save.tab||'kampf'); }
 $('playBtn').onclick=()=>{
-  if(save.deck.length!==5) return;
+  if(save.deck.length!==5 || !save.deck.every(k=>save.owned.includes(k))) return;
+  document.body.classList.add('ingame');
   newGame();
   $('menu').classList.add('hidden'); $('game').classList.remove('hidden');
   window.scrollTo(0,0);
@@ -1145,6 +1448,7 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 renderMenu();
+setTab(save.tab||'kampf');
 requestAnimationFrame(loop);
 </script>
 </body>

@@ -4,6 +4,39 @@ Ein eigenes Merge-Tower-Defense-Spiel mit 12 Einheiten und wählbaren Talenten f
 
 **Starten:** `towerlab/index.html` im Browser öffnen. Keine Installation nötig, der Spielstand wird im Browser gespeichert.
 
+## Menü
+
+Unten gibt es eine Leiste mit vier Bereichen:
+
+- **🛒 Shop:** Jeden Tag sechs neue Karten-Angebote, die du mit Staub kaufst. Die erste Karte einer neuen Einheit schaltet sie frei. Für 30 💎 gibt es sofort neue Angebote. Dazu kommt die Labor-Truhe (100 💎) mit Staub und 5 zufälligen Karten.
+- **🃏 Karten:** Hier stellst du dein Deck zusammen (5 Karten), wertest Einheiten auf und wählst ihre Talente. Zum Aufwerten brauchst du Karten 🃏 und Staub ✨.
+- **⚔️ Kampf:** Deine Arena, die Trophäen, die Schwierigkeit und der Start-Knopf.
+- **🏅 Pass:** der Battle Pass mit Aufgaben und Belohnungen. Ein roter Punkt zeigt, dass etwas abzuholen ist.
+
+Oben links siehst du immer dein Pass-Level.
+
+## Battle Pass und Aufgaben
+
+- Du hast immer **3 Aufgaben**, zum Beispiel „Besiege 👻 Spukgraf“, „Besiege 3 Bosse“, „Erreiche Welle 20“ oder „Führe 50-mal Einheiten zusammen“.
+- Erledigte Aufgaben holst du ab und bekommst dafür **Tokens 🏅**. Danach kommt eine neue Aufgabe.
+- Je **100 Tokens steigt dein Pass-Level**. Jedes Level hat eine Belohnung: Staub, Diamanten oder Karten. Alle 5 Level gibt es 10 Karten einer der neuen Einheiten. Nach Level 30 gibt es pro Level 400 Staub.
+
+## Arenen
+
+Für jeden besiegten Bot bekommst du **+30 🏆**. Eine Runde ohne Sieg kostet 15 🏆, du fällst aber nie aus deiner Arena heraus.
+
+| Arena | ab 🏆 | bringt in den Shop |
+|---|---|---|
+| 🔩 Kupferkeller | 0 | – |
+| 🍄 Pilzgrotte | 150 | Sporenschamane |
+| 🏔️ Frostgipfel | 400 | Magnetritter |
+| ⚙️ Uhrwerkturm | 800 | Chronoeule |
+| 🪞 Spiegelsaal | 1.300 | Spiegelmaske |
+| 🎰 Glückskasino | 1.900 | Würfelgauner |
+| 🌲 Geisterwald | 2.600 | Irrlicht |
+
+Jede Arena hat ein eigenes Farbschema. Die Bots sind dort pro Arena 8 % stärker, dafür gibt es 20 % mehr Belohnung.
+
 ## Spielen
 
 - Oben liegt das Feld des Bots, unten deins. Beide bekommen dieselben Gegnerwellen.
@@ -63,4 +96,5 @@ Die genaue Wirkung jedes Talents steht im Spiel auf der Karte der Einheit.
 - Diamanten und Staub auf jeden Wert setzen, jeweils +10.000 oder **unbegrenzt**
 - Alle Einheiten auf die Höchststufe (15) setzen
 - Im laufenden Spiel: +1.000 Energie, Leben auffüllen, Welle überspringen, dem Bot ein Leben abziehen
+- +999 Karten für alle Einheiten, +500 Pass-Tokens, +500 Trophäen
 - Spielstand löschen
