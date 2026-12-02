@@ -79,7 +79,8 @@
   .seg button.on{background:var(--panel2);color:var(--acc)}
   .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   .shop{grid-template-columns:repeat(3,minmax(0,1fr))!important}
-  .card .nm{font-size:14px;overflow-wrap:anywhere;line-height:1.15;margin-top:2px}
+  .card .nm{font-size:14px;line-height:1.15;margin-top:2px;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:normal}
+  .card{container-type:inline-size}
   .card .ds{font-size:11px}
   .card{cursor:pointer}
   .card .art .badge{position:absolute;top:5px;right:5px;background:var(--acc);color:#2a1a00;border-radius:6px;padding:0 5px;font-weight:800;font-size:10px;z-index:1}
@@ -410,6 +411,24 @@ const UNITS = {
    ========================================================= */
 const EYE=(x,y,r=6.5)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#1b1d3a" stroke-width="2"/><circle cx="${x+1.2}" cy="${y+1}" r="${r*0.5}" fill="#1b1d3a"/><circle cx="${x+2.4}" cy="${y-1.4}" r="${r*0.18}" fill="#fff"/>`;
 const SHADOW=`<ellipse cx="50" cy="93" rx="26" ry="5" fill="#000" opacity=".28"/>`;
+const TOON=`<filter id="toon" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+  <feOffset in="SourceAlpha" dx="-5" dy="-6" result="o1"/>
+  <feComposite in="SourceAlpha" in2="o1" operator="out" result="r1"/>
+  <feGaussianBlur in="r1" stdDeviation="2.2" result="r1b"/>
+  <feComposite in="r1b" in2="SourceAlpha" operator="in" result="r1c"/>
+  <feFlood flood-color="#10062a" flood-opacity=".42"/><feComposite in2="r1c" operator="in" result="shade"/>
+  <feOffset in="SourceAlpha" dx="3" dy="4" result="o2"/>
+  <feComposite in="SourceAlpha" in2="o2" operator="out" result="r2"/>
+  <feGaussianBlur in="r2" stdDeviation="1.3" result="r2b"/>
+  <feComposite in="r2b" in2="SourceAlpha" operator="in" result="r2c"/>
+  <feFlood flood-color="#ffffff" flood-opacity=".55"/><feComposite in2="r2c" operator="in" result="light"/>
+  <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="shade"/><feMergeNode in="light"/></feMerge>
+</filter>`;
+// Figur als Bild: Bodenschatten außerhalb, alles andere mit Schattierung
+function spriteSrc(body, ground){
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs>${TOON}</defs>${ground||''}<g filter="url(#toon)">${body}</g></svg>`);
+}
 const OL='stroke="#1b1d3a" stroke-width="3" stroke-linejoin="round"';
 const SPRITES = {
   // Blitzling: kleiner Funkengeist mit Blitzen
@@ -670,13 +689,13 @@ const MONSTERS = {
 const EIMG={};
 for(const k in MONSTERS){
   const img=new Image();
-  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${MONSTERS[k]}</svg>`);
+  img.src=spriteSrc(MONSTERS[k].replace(/<ellipse cx="50" cy="9[23]"[^>]*\/>/,''), (MONSTERS[k].match(/<ellipse cx="50" cy="9[23]"[^>]*\/>/)||[''])[0]);
   EIMG[k]=img;
 }
 const IMG={};
 for(const k in SPRITES){
   const img=new Image();
-  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${SPRITES[k]}</svg>`);
+  img.src=spriteSrc(SPRITES[k].replace(SHADOW,''), SHADOW);
   IMG[k]=img;
 }
 // Seltenheit: gewöhnliche und seltene Karten haben keine Talente, epische und legendäre schon
@@ -1096,7 +1115,9 @@ function renderCards(){
     art.insertAdjacentHTML('beforeend',`${own?`<div class="lvb">${lvl}</div>`:''}${inDeck?'<span class="badge">Deck</span>':''}<div class="rib">${R.name}${hasTalents(id)?' ★':''}</div>`);
     el.appendChild(art);
     const c=save.cards[id]||0, need=cardNeed(lvl,id);
-    el.insertAdjacentHTML('beforeend', `<div class="nm">${u.name}</div>`+
+    // Schriftgröße passt sich an Kartenbreite und Namenslänge an
+    const nl=u.name.length;
+    el.insertAdjacentHTML('beforeend', `<div class="nm" style="font-size:max(10.5px, min(14px, calc(150cqi / ${nl})))">${u.name}</div>`+
       (own ? (lvl<MAX_LVL ? `<div class="cbar"><i class="${c>=need?'full':''}" style="width:${Math.min(100,c/need*100)}%"></i><span>🃏 ${c} / ${need}</span></div>`
                           : `<div class="lv">Stufe ${lvl} (max)</div>`) : `<div class="lv">🔒 ${whereToGet(id)}</div>`));
     el.onclick=()=>openCard(id);
@@ -1921,7 +1942,23 @@ function drawUnit(u,x,y,scale){
     const g=ctx.createRadialGradient(x,y+12,2,x,y+12,26); g.addColorStop(0,col); g.addColorStop(1,'transparent');
     ctx.globalAlpha=0.35+0.15*Math.sin(tm*4+x); ctx.fillStyle=g; ctx.beginPath(); ctx.ellipse(x,y+12,26,12,0,0,Math.PI*2); ctx.fill(); ctx.globalAlpha=1;
   }
+  if(scale<1.15){
+    // runder Sockel in der Farbe der Seltenheit
+    const R=rar(u.type), py=y+19;
+    ctx.fillStyle='#0008'; ctx.beginPath(); ctx.ellipse(x,py+3,21,7,0,0,Math.PI*2); ctx.fill();
+    const pg=ctx.createLinearGradient(0,py-6,0,py+6); pg.addColorStop(0,R.glow); pg.addColorStop(1,R.col);
+    ctx.fillStyle=pg; ctx.beginPath(); ctx.ellipse(x,py,20,6.5,0,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#ffffff55'; ctx.beginPath(); ctx.ellipse(x-4,py-2,10,2.2,0,0,Math.PI*2); ctx.fill();
+  }
   if(u.pop>0.02){ ctx.fillStyle=def.color+'55'; ctx.beginPath(); ctx.arc(xx,yy,sz*0.42,0,Math.PI*2); ctx.fill(); }
+  if(RARITY[u.type]==='l'){
+    for(let k=0;k<2;k++){
+      const a=tm*1.6+k*Math.PI+x, sx=x+Math.cos(a)*20, sy=yy-6+Math.sin(a)*9, tw=0.6+0.4*Math.sin(tm*7+k*2);
+      ctx.fillStyle=`rgba(255,240,170,${tw})`; ctx.beginPath();
+      for(let j=0;j<8;j++){ const r=j%2?1.2:3.6, b=j*Math.PI/4; ctx.lineTo(sx+Math.cos(b)*r, sy+Math.sin(b)*r); }
+      ctx.closePath(); ctx.fill();
+    }
+  }
   if(img&&img.complete&&img.naturalWidth){
     // leichtes Atmen (Stauchen) und Blick zum Ziel (Spiegeln)
     const breathe=1+Math.sin(tm*2.4+x*0.1)*0.025;
