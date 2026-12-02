@@ -39,8 +39,9 @@ Jede Arena hat ein eigenes Farbschema. Die Bots sind dort pro Arena 8 % stärker
 
 ## Spielen
 
-- Oben liegt das Feld des Bots, unten deins. Beide bekommen dieselben Monsterwellen: 👹 Schleimlinge, 🦇 Flatterbiester (schnell), 🪨 Felsklötze (zäh) und als Boss den 👑 Schattenfürsten. Deine Figuren schießen sie mit eigenen Geschossen ab.
-- **Etwa alle 2 Minuten kommt ein Boss**, auf beiden Feldern gleichzeitig.
+- Oben siehst du das Feld des Bots als kleine Vorschau mit seinen Leben und seiner Energie, darunter groß dein eigenes Feld. Beide bekommen dieselben Monsterwellen: 👹 Schleimlinge, 🦇 Flatterbiester (schnell), 🪨 Felsklötze (zäh) und als Boss den 👑 Schattenfürsten. Deine Figuren drehen sich zum Ziel und schießen die Monster mit eigenen Geschossen ab. Jedes Monster zeigt seine Lebenspunkte als Zahl, bei jedem Treffer fliegt die Schadenszahl hoch.
+- **Du hast 3 Leben.** Ein normales Monster im Ziel kostet 1 Leben, ein Boss 2.
+- **Etwa alle 2 Minuten kommt ein Boss**, auf beiden Feldern gleichzeitig. Oben zeigt ein Countdown (👑), wann er kommt.
 - **Beschwören** (oder die Leertaste) setzt eine zufällige Einheit aus deinem Deck. Jede Beschwörung wird teurer.
 - **Zusammenführen:** Ziehe zwei gleiche Einheiten mit gleich vielen Punkten aufeinander. Daraus entsteht eine zufällige Einheit mit einem Punkt mehr (höchstens 7).
 - **Verstärken:** Die Knöpfe unter dem Feld machen eine Einheitenart für die laufende Runde stärker (bis zu 5-mal).
@@ -64,20 +65,20 @@ Die Bots spielen auf jeder Stufe mit derselben Taktik: Sie führen sofort zusamm
 
 | Stufe | Deine Leben | Was den Bot bremst |
 |---|---|---|
-| 😊 Leicht | 5 | reagiert langsam, weniger Schaden, seine Gegner bekommen pro Welle deutlich mehr Leben |
+| 😊 Leicht | 3 | reagiert langsam, weniger Schaden, seine Gegner bekommen pro Welle deutlich mehr Leben |
 | 😐 Normal | 3 | etwas langsamer, seine Gegner bekommen pro Welle etwas mehr Leben |
 | 😈 Schwer | 3 | reagiert sehr schnell, kaum Nachteile |
 
 ## Einheiten, Seltenheit und Talente
 
-Es gibt 18 Einheiten, jede mit eigener gezeichneter Figur. Tippst du eine Karte an, öffnet sich ihre Detailansicht mit Bild, Schaden, Angriffen pro Sekunde, Karten, Deck-Knopf, Aufwerten und Talenten.
+Es gibt 24 Einheiten, jede mit eigener gezeichneter Figur. Tippst du eine Karte an, öffnet sich ihre Detailansicht mit Bild, Schaden, Angriffen pro Sekunde, Karten, Deck-Knopf, Aufwerten und Talenten.
 
 | Seltenheit | Talente | Einheiten |
 |---|---|---|
-| ⚪ Gewöhnlich | keine | Kieselkobold, Dornling, Pfeilmaus |
-| 🔵 Selten | keine | Feuerkäfer, Blubberschnecke, Münzhamster |
-| 🟣 Episch | 4 Talentstufen | Blitzling, Eiswicht, Giftkröte, Bombenzwerg, Dynamo, Magnetritter, Sporenschamane |
-| 🟠 Legendär | 4 Talentstufen | Kristallmagier, Spiegelmaske, Chronoeule, Würfelgauner, Irrlicht |
+| ⚪ Gewöhnlich | keine | Kieselkobold, Dornling, Pfeilmaus, Schneeball-Pinguin, Stachelbiene |
+| 🔵 Selten | keine | Feuerkäfer, Blubberschnecke, Münzhamster, Wurzelwächter, Donnerkrabbe |
+| 🟣 Episch | 4 Talentstufen | Blitzling, Eiswicht, Giftkröte, Bombenzwerg, Dynamo, Magnetritter, Sporenschamane, Drachenküken |
+| 🟠 Legendär | 4 Talentstufen | Kristallmagier, Spiegelmaske, Chronoeule, Würfelgauner, Irrlicht, Sternenhexe |
 
 Gewöhnliche und seltene Karten sind deine Startkarten. Seltenere Karten kosten im Shop mehr und kommen in kleineren Mengen, brauchen zum Aufwerten aber weniger Karten.
 

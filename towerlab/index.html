@@ -146,8 +146,14 @@
   .box{background:var(--panel);border-radius:14px;padding:12px}
   .hint{color:var(--mut);font-size:13px;text-align:center;margin:6px 0 0}
   /* Spiel */
-  #hud{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px}
-  #cv{width:min(100%, calc((100dvh - 250px) * 0.58));margin:0 auto}
+  #hud{display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:6px;white-space:nowrap}
+  #hud>*{flex:0 0 auto}
+  #cv{width:min(100%, calc((100dvh - 230px) * 0.77));margin:0 auto}
+  #hud .pill{padding:5px 9px;font-size:14px}
+  #hud .icon-btn{padding:7px 10px}
+  #hBoss{background:linear-gradient(180deg,#5a1a3a,#2b1a2a)}
+  #hBoss.soon{animation:pulse .6s ease-in-out infinite alternate}
+  @keyframes pulse{from{box-shadow:0 0 0 0 #ff5d6c00}to{box-shadow:0 0 12px 2px #ff5d6c}}
   canvas{width:100%;display:block;border-radius:16px;background:#181b38;touch-action:none}
   #controls{display:flex;gap:6px;margin-top:8px}
   #summon{flex:1;font-size:18px;background:linear-gradient(180deg,#7ee7a2,#2fbf68);color:#06301a;box-shadow:0 4px 0 #1f8748}
@@ -285,7 +291,8 @@
     <div id="hud">
       <span class="pill">Welle <b id="hWave">0</b></span>
       <span class="pill">⚡ <b id="hEnergy">0</b></span>
-      <button class="icon-btn" id="speedBtn">▶ 1x</button>
+      <span class="pill" id="hBoss" title="Zeit bis zum nächsten Boss">👑 2:00</span>
+      <button class="icon-btn" id="speedBtn">1x</button>
       <button class="icon-btn" id="pauseBtn">❚❚</button>
       <button class="icon-btn danger" id="quitBtn">✖</button>
     </div>
@@ -390,6 +397,12 @@ const UNITS = {
   feuerkaefer: {name:'Feuerkäfer',    color:'#ff6a3d', shape:'circle',  dmg:10, rate:0.9, desc:'Setzt Gegner in Brand'},
   schnecke   : {name:'Blubberschnecke',color:'#4fb3e8', shape:'circle', dmg:12, rate:1.0, desc:'Blasen treffen mehrere Gegner und bremsen leicht'},
   hamster    : {name:'Münzhamster',   color:'#e8b04f', shape:'circle',  dmg:12, rate:0.9, desc:'Treffer bringen manchmal Energie'},
+  pinguin    : {name:'Schneeball-Pinguin', color:'#7fd4ff', shape:'circle', dmg:14, rate:0.8, desc:'Schneebälle bremsen Gegner kurz'},
+  biene      : {name:'Stachelbiene',  color:'#ffd23f', shape:'circle',  dmg:6,  rate:0.35,desc:'Sehr schnelle Stiche mit etwas Gift'},
+  wurzel     : {name:'Wurzelwächter', color:'#8a6a3a', shape:'square',  dmg:20, rate:1.1, desc:'Jeder 3. Treffer hält den Gegner mit Wurzeln fest'},
+  krabbe     : {name:'Donnerkrabbe',  color:'#ff7a5a', shape:'circle',  dmg:22, rate:1.0, desc:'Schuss trifft auch den Gegner dahinter'},
+  drache     : {name:'Drachenküken',  color:'#ff9d3d', shape:'star',    dmg:18, rate:1.0, desc:'Feueratem trifft die 3 vordersten Gegner und setzt sie in Brand'},
+  hexe       : {name:'Sternenhexe',   color:'#9d7bff', shape:'hex',     dmg:40, rate:6,   desc:'Lässt alle 6 Sekunden Meteore auf alle Gegner regnen'},
 };
 
 /* =========================================================
@@ -545,6 +558,69 @@ const SPRITES = {
     <circle cx="17" cy="49" r="2.5" fill="#1b1d3a"/><circle cx="31" cy="47" r="2.5" fill="#1b1d3a"/>
     <circle cx="84" cy="22" r="7" fill="#d6f4ff" stroke="#4fb3e8" stroke-width="2"/><circle cx="72" cy="12" r="4" fill="#d6f4ff" stroke="#4fb3e8" stroke-width="2"/>`,
   // Münzhamster: Hamster mit Goldmünze
+  // Schneeball-Pinguin
+  pinguin:`${SHADOW}
+    <ellipse cx="50" cy="58" rx="28" ry="34" fill="#2b3a5a" ${OL}/>
+    <ellipse cx="50" cy="64" rx="18" ry="24" fill="#f4f8ff"/>
+    ${EYE(42,42,6)}${EYE(58,42,6)}
+    <path d="M44 52 L50 58 L56 52Z" fill="#ff9f1c" stroke="#1b1d3a" stroke-width="2"/>
+    <path d="M24 56 Q12 64 18 74 Q24 68 26 64Z" fill="#2b3a5a" ${OL}/>
+    <circle cx="82" cy="52" r="10" fill="#ffffff" stroke="#7fd4ff" stroke-width="3"/>
+    <path d="M76 60 Q72 60 70 64" stroke="#2b3a5a" stroke-width="6" stroke-linecap="round"/>
+    <path d="M30 24 Q50 10 70 24 L70 30 Q50 22 30 30Z" fill="#ff5d6c" ${OL}/><circle cx="50" cy="12" r="5" fill="#fff" stroke="#1b1d3a" stroke-width="2"/>
+    <path d="M38 90 h8 M54 90 h8" stroke="#ff9f1c" stroke-width="5" stroke-linecap="round"/>`,
+  // Stachelbiene
+  biene:`${SHADOW}
+    <ellipse cx="30" cy="36" rx="14" ry="10" fill="#dff4ff" opacity=".9" stroke="#1b1d3a" stroke-width="2.5" transform="rotate(-30 30 36)"/>
+    <ellipse cx="70" cy="36" rx="14" ry="10" fill="#dff4ff" opacity=".9" stroke="#1b1d3a" stroke-width="2.5" transform="rotate(30 70 36)"/>
+    <ellipse cx="50" cy="62" rx="26" ry="24" fill="#ffd23f" ${OL}/>
+    <path d="M28 60 Q50 54 72 60 M30 72 Q50 66 70 72" stroke="#1b1d3a" stroke-width="6" fill="none"/>
+    <path d="M50 86 L46 96 L54 96Z" fill="#1b1d3a"/>
+    ${EYE(42,52,6)}${EYE(58,52,6)}
+    <path d="M42 24 Q38 14 32 12 M58 24 Q62 14 68 12" stroke="#1b1d3a" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+  // Wurzelwächter: kleines Baumwesen
+  wurzel:`${SHADOW}
+    <path d="M30 90 L26 98 M50 90 V98 M70 90 L74 98" stroke="#6a4a2a" stroke-width="5" stroke-linecap="round"/>
+    <path d="M28 92 Q24 50 34 40 L66 40 Q76 50 72 92Z" fill="#8a6a3a" ${OL}/>
+    <circle cx="50" cy="28" r="24" fill="#4f9a3a" ${OL}/><circle cx="30" cy="34" r="12" fill="#5fb04a" ${OL}/><circle cx="70" cy="34" r="12" fill="#5fb04a" ${OL}/>
+    ${EYE(42,58,5.5)}${EYE(58,58,5.5)}
+    <path d="M42 72 Q50 76 58 72" fill="none" stroke="#1b1d3a" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M28 66 Q14 62 10 72 M72 66 Q86 62 90 72" stroke="#6a4a2a" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <circle cx="44" cy="20" r="3" fill="#ff6b6b"/>`,
+  // Donnerkrabbe
+  krabbe:`${SHADOW}
+    <path d="M22 56 Q8 48 10 34 Q18 40 22 36 Q16 28 20 22 Q30 30 30 46Z" fill="#ff7a5a" ${OL}/>
+    <path d="M78 56 Q92 48 90 34 Q82 40 78 36 Q84 28 80 22 Q70 30 70 46Z" fill="#ff7a5a" ${OL}/>
+    <ellipse cx="50" cy="66" rx="32" ry="20" fill="#ff7a5a" ${OL}/>
+    <path d="M22 74 L10 84 M26 80 L18 92 M78 74 L90 84 M74 80 L82 92" stroke="#1b1d3a" stroke-width="3" stroke-linecap="round"/>
+    <path d="M40 48 V38 M60 48 V38" stroke="#1b1d3a" stroke-width="3"/>
+    ${EYE(40,36,6)}${EYE(60,36,6)}
+    <path d="M44 72 Q50 76 56 72" fill="none" stroke="#1b1d3a" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M52 56 L46 64 H52 L48 72" fill="none" stroke="#ffe066" stroke-width="3" stroke-linejoin="round"/>`,
+  // Drachenküken
+  drache:`${SHADOW}
+    <path d="M24 50 Q6 34 8 18 Q20 30 30 34Z M76 50 Q94 34 92 18 Q80 30 70 34Z" fill="#ffcf6a" ${OL}/>
+    <path d="M70 80 Q90 82 92 66 Q84 72 74 70Z" fill="#ff9d3d" ${OL}/>
+    <ellipse cx="50" cy="66" rx="24" ry="24" fill="#ff9d3d" ${OL}/>
+    <ellipse cx="50" cy="72" rx="13" ry="14" fill="#ffe0a8"/>
+    <circle cx="50" cy="38" r="20" fill="#ff9d3d" ${OL}/>
+    <path d="M38 22 L36 10 L44 20 M62 22 L64 10 L56 20" fill="#ffcf6a" stroke="#1b1d3a" stroke-width="2.5" stroke-linejoin="round"/>
+    ${EYE(43,36,6)}${EYE(57,36,6)}
+    <path d="M44 48 Q50 52 56 48" fill="none" stroke="#1b1d3a" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="44" cy="46" r="1.6" fill="#1b1d3a"/><circle cx="56" cy="46" r="1.6" fill="#1b1d3a"/>
+    <path d="M58 50 Q70 50 74 44 Q72 54 62 56Z" fill="#ffe066" opacity=".9"/>`,
+  // Sternenhexe
+  hexe:`${SHADOW}
+    <path d="M20 92 L50 50 L80 92Z" fill="#3a2a7a" ${OL}/>
+    <path d="M36 78 l3 6 l6 1 l-5 4 l1 6 l-5 -3 l-5 3 l1 -6 l-5 -4 l6 -1Z" fill="#ffd23f"/>
+    <circle cx="50" cy="52" r="15" fill="#ffe2cc" ${OL}/>
+    <path d="M34 56 Q30 72 38 80 M66 56 Q70 72 62 80" stroke="#c9d6ff" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M22 44 Q50 34 78 44 L58 6 Q52 2 50 10Z" fill="#9d7bff" ${OL}/>
+    <ellipse cx="50" cy="44" rx="30" ry="6" fill="#7a5ae0" ${OL}/>
+    <circle cx="45" cy="54" r="2.6" fill="#1b1d3a"/><circle cx="55" cy="54" r="2.6" fill="#1b1d3a"/>
+    <path d="M46 60 Q50 63 54 60" fill="none" stroke="#1b1d3a" stroke-width="2" stroke-linecap="round"/>
+    <line x1="82" y1="40" x2="74" y2="92" stroke="#7a5230" stroke-width="4" stroke-linecap="round"/>
+    <path d="M82 26 l3 7 l7 1 l-5 5 l1 7 l-6 -3 l-6 3 l1 -7 l-5 -5 l7 -1Z" fill="#ffe066" stroke="#1b1d3a" stroke-width="2"/>`,
   hamster:`${SHADOW}
     <circle cx="28" cy="28" r="10" fill="#e8b04f" ${OL}/><circle cx="72" cy="28" r="10" fill="#e8b04f" ${OL}/>
     <ellipse cx="50" cy="60" rx="34" ry="30" fill="#e8b04f" ${OL}/>
@@ -606,6 +682,7 @@ for(const k in SPRITES){
 // Seltenheit: gewöhnliche und seltene Karten haben keine Talente, epische und legendäre schon
 const RARITY = {
   kiesel:'g', dornling:'g', pfeilmaus:'g', feuerkaefer:'s', schnecke:'s', hamster:'s',
+  pinguin:'g', biene:'g', wurzel:'s', krabbe:'s', drache:'e', hexe:'l',
   funke:'e', frost:'e', gift:'e', kanone:'e', akku:'e', magnet:'e', pilz:'e',
   prisma:'l', spiegel:'l', sanduhr:'l', wuerfel:'l', geist:'l',
 };
@@ -666,6 +743,14 @@ const TALENTS = {
             [tl('Glückssträhne','Eine 6 bringt zusätzlich 15 ⚡.'),                                  tl('Pasch','20 % Chance, zweimal hintereinander zu würfeln.')],
             [tl('Glücksstein','+30 % Schaden.'), tl('Schnellwurf','Würfelt 20 % schneller.')],
             [tl('Glückspilz','Würfelt doppelt so oft eine 6.'), tl('Alles oder nichts','1 bis 3 machen fast nichts, eine 6 macht zwölffachen Schaden.')]],
+  drache : [[tl('Glutatem','Der Brand macht 50 % mehr Schaden.'),                                  tl('Breiter Atem','Trifft die 5 vordersten Gegner statt 3.')],
+            [tl('Drachenschuppe','+25 % Schaden gegen Bosse.'),                                         tl('Hitzewelle','Speit 20 % schneller.')],
+            [tl('Feuerherz','+30 % Schaden.'),                                                          tl('Flammensturm','Speit 20 % schneller.')],
+            [tl('Inferno','Der Brand hält 4 statt 2 Sekunden.'),                                       tl('Feuerregen','Jeder 8. Atem trifft alle Gegner.')]],
+  hexe   : [[tl('Sternschnuppe','Meteore verlangsamen die Gegner 2 Sekunden.'),                        tl('Mondzauber','Ruft 25 % öfter Meteore.')],
+            [tl('Sternenstaub','Jeder getroffene Gegner bringt 5 ⚡ (bis 30 ⚡).'),                     tl('Komet','Der vorderste Gegner bekommt 60 % mehr Schaden.')],
+            [tl('Sternenkraft','+30 % Schaden.'),                                                       tl('Sternentanz','Ruft 20 % öfter Meteore.')],
+            [tl('Supernova','Jeder 3. Meteorregen macht doppelten Schaden.'),                          tl('Sternbild','+50 % Schaden gegen Bosse.')]],
   geist  : [[tl('Seelenhunger','Jede Seele gibt 6 % statt 4 % Schaden (bis 75 Seelen).'),             tl('Seelenpfand','Startet mit 10 Seelen.')],
             [tl('Spuk','Jeder Schuss trifft zusätzlich einen zufälligen Gegner.'),                    tl('Geisterstunde','Bekommt alle 5 Sekunden von selbst eine Seele.')],
             [tl('Spukhand','+30 % Schaden.'), tl('Poltern','Schießt 20 % schneller.')],
@@ -684,7 +769,7 @@ const ENEMY = {
 const DIFF = {
   // Bots haben immer Stufe 15 und alle Talente; die Schwierigkeit regelt Reaktion, Schaden und Energie
   // botGrow: pro Welle so viel mehr Leben für die Gegner auf dem Feld des Bots
-  leicht:{botDmg:0.3, botGrow:1.6, think:1.4, merge:0.8, boost:true, lives:5, botLives:2, hp:0.75, reward:1,   botEnergy:0.6},
+  leicht:{botDmg:0.3, botGrow:1.6, think:1.4, merge:0.8, boost:true, lives:3, botLives:2, hp:0.75, reward:1,   botEnergy:0.6},
   normal:{botDmg:0.3, botGrow:0.5, think:0.7, merge:0.9, boost:true, lives:3, botLives:3, hp:1,    reward:1.5, botEnergy:0.85},
   schwer:{botDmg:0.5, botGrow:0.15,think:0.3, merge:1,   boost:true, lives:3, botLives:3, hp:1.15, reward:2.5, botEnergy:1},
 };
@@ -733,6 +818,7 @@ function persist(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }
    ========================================================= */
 const $ = id => document.getElementById(id);
 const fmt = n => Math.floor(n).toLocaleString('de-DE');
+const short = n => n<1000 ? String(Math.max(0,Math.round(n))) : n<1e6 ? (n/1e3).toFixed(n<1e4?1:0).replace('.',',')+'k' : (n/1e6).toFixed(n<1e7?1:0).replace('.',',')+'M';
 const rnd = arr => arr[Math.floor(Math.random()*arr.length)];
 const clampNum = v => Math.max(0, Math.min(999999999, Math.floor(Number(v)||0)));
 // Sicherheitsabfrage ohne confirm(): erster Tipp warnt, zweiter Tipp innerhalb von 3 Sekunden bestätigt
@@ -1241,7 +1327,7 @@ function newGame(){
   for(const sd of [bot,me]) if(T(sd,'akku',1,1)) sd.energy+=100;
   G={D, arena:ARENAS[arenaIdx()], bot, me, sides:[bot,me], botNo:1, beaten:0, earnedDia:0, earnedStaub:0, bossT:0, wave:0, nextT:3, waveT:0, speed:1, paused:false, over:false, drag:null, banner:null, time:0};
   G.banner={text:`Gegner: ${bot.prof.icon} ${bot.prof.name}`, t:2.4};
-  buildBoostButtons(); updatePauseBtn(); $('speedBtn').textContent='▶ 1x';
+  buildBoostButtons(); updatePauseBtn(); $('speedBtn').textContent='1x';
 }
 
 function makeUnit(type, rank){ return {type, rank, cd:Math.random()*0.5, stack:0, last:null, pop:0.25, souls:0, shots:0}; }
@@ -1262,6 +1348,8 @@ function rateOf(side,u){
   if(u.type==='akku'&&T(side,'akku',0,1)) r*=0.75;
   if(u.type==='pilz'&&T(side,'pilz',0,1)) r*=0.7;
   if(T(side,u.type,2,1)) r*=0.8;
+  if(u.type==='drache'&&T(side,'drache',1,1)) r*=0.8;
+  if(u.type==='hexe'&&T(side,'hexe',0,1)) r*=0.75;
   return r;
 }
 function summon(side){
@@ -1280,6 +1368,7 @@ function merge(side, from, to){
   if(side.grid[to].type==='geist' && T(side,'geist',3,1)) side.grid[to].souls+=souls;
   if(!side.isBot) taskEvent('merge',1);
   const [x,y]=cellCenter(side,to); side.fx.push({k:'ring',x,y,t:0.4,col:'#fff'});
+  side.fx.push({k:'burst',x,y,t:0.35,col:UNITS[side.grid[to].type].color});
 }
 const boostCost = b => 100*(b+1);
 function buyBoost(side,type){
@@ -1333,7 +1422,7 @@ function hit(side,e,d){
   if(e.vulnT>0) d*=1.25;
   e.hp-=d; e.flash=0.08;
   if(e.hp<=0){ e.dead=true; side.energy+=Math.round(e.reward*(side.isBot?G.D.botEnergy:1)); side.kills++;
-    if(!side.isBot){ taskEvent('kills',1); if(e.kind==='boss') taskEvent('boss',1); } side.fx.push({k:'burst',x:e.x,y:e.y,t:0.35,col:e.col});
+    if(!side.isBot){ taskEvent('kills',1); if(e.kind==='boss') taskEvent('boss',1); } side.fx.push({k:'burst',x:e.x,y:e.y,t:0.35,col:e.col}); side.fx.push({k:'die',x:e.x,y:e.y,t:0.4,kind:e.kind,r:e.r});
     if(e.poisonT>0 && T(side,'gift',3,1)){
       side.fx.push({k:'ring',x:e.x,y:e.y,t:0.3,col:'#6fdc5a',r:45});
       for(const o of side.enemies) if(o!==e&&!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<45) hit(side,o,e.max*0.2);
@@ -1348,6 +1437,18 @@ function fire(side, src, i, type, rank, dmg){
   if(type==='gift')  pref=e=>e.poisonT<=0;
   let t=pickTarget(side,pref);
   if(!t) return false;
+  // Figur dreht sich zum Ziel
+  { const [ux]=cellCenter(side,i); src.face = t.x<ux-4 ? -1 : 1; }
+  if(type==='drache'){
+    const n=T(side,'drache',0,1)?5:3, live=side.enemies.filter(e=>!e.dead).sort((a,b)=>b.d-a.d);
+    src.breath=(src.breath||0)+1;
+    const all = T(side,'drache',3,1) && src.breath%8===0;
+    const targets = all ? live : live.slice(0,n);
+    const [x,y]=cellCenter(side,i);
+    targets.forEach((e,k)=>side.shots.push({x,y,t:e,tx:e.x,ty:e.y,type:'drache',rank,dmg:dmg*(k?0.6:1),col:'#ff9d3d',src,stack:0}));
+    if(!side.isBot) side.fx.push({k:'flash',x,y:y-6,t:0.15,col:'#ff9d3d'});
+    return true;
+  }
   if(type==='dornling'){ for(const e of side.enemies) if(!e.dead && e.hp>t.hp) t=e; }
   if(type==='pfeilmaus'){ const live=side.enemies.filter(e=>!e.dead); t=rnd(live); }
   const [x,y]=cellCenter(side,i);
@@ -1381,7 +1482,10 @@ function fire(side, src, i, type, rank, dmg){
     const per=hasTalent(side,'geist',0)?0.06:0.04, mx=T(side,'geist',3,0)?Infinity:hasTalent(side,'geist',0)?75:50;
     dmg*=1+per*Math.min(src.souls,mx);
   }
-  side.shots.push({x,y,t,tx:t.x,ty:t.y,type,rank,dmg,col:crit?'#ffffff':UNITS[type].color,crit,label,stack:src.stack,src,mega,
+  if(!side.isBot) side.fx.push({k:'flash',x,y:y-6,t:0.12,col:UNITS[type].color});
+  let root=false;
+  if(type==='wurzel' && src.type==='wurzel'){ src.shots++; root = src.shots%3===0; }
+  side.shots.push({x,y,t,tx:t.x,ty:t.y,type,rank,dmg,root,col:crit?'#ffffff':UNITS[type].color,crit,label,stack:src.stack,src,mega,
     echo: src.type==='spiegel' && T(side,'spiegel',3,1)});
   return true;
 }
@@ -1415,6 +1519,24 @@ function updateSide(side, dt){
       side.energy+=gain; u.cd=rateOf(side,u);
       const [x,y]=cellCenter(side,i); side.fx.push({k:'text',x,y:y-18,t:0.8,text:`+${gain}⚡`,col:'#ffe066'});
       return;
+    }
+    if(u.type==='hexe'){
+      const live=side.enemies.filter(e=>!e.dead);
+      if(!live.length){ u.cd=0.5; return; }
+      u.casts=(u.casts||0)+1;
+      let dm=unitDmg(side,u)*(T(side,'hexe',3,0)&&u.casts%3===0?2:1);
+      const front=live.reduce((a,b)=>b.d>a.d?b:a);
+      let gain=0;
+      for(const e of live){
+        let d=dm*(e===front&&T(side,'hexe',1,1)?1.6:1)*(e.kind==='boss'&&T(side,'hexe',3,1)?1.5:1);
+        side.fx.push({k:'meteor',x:e.x,y:e.y,t:0.35});
+        if(T(side,'hexe',0,0)){ e.slow=Math.max(e.slow,0.3); e.slowT=Math.max(e.slowT,2); }
+        hit(side,e,d);
+        if(!side.isBot) side.fx.push({k:'dmg',x:e.x,y:e.y-10,t:0.75,text:short(d),crit:true});
+        gain+=5;
+      }
+      if(T(side,'hexe',1,0)){ gain=Math.min(30,gain); side.energy+=gain; }
+      u.cd=rateOf(side,u); u.pop=0.25; return;
     }
     if(u.type==='sanduhr'){
       const live=side.enemies.filter(e=>!e.dead);
@@ -1480,6 +1602,18 @@ function updateSide(side, dt){
         pull(e);
         if(hasTalent(side,'magnet',1)) for(const o of side.enemies) if(o!==e&&!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<45){ pull(o); hit(side,o,s.dmg*0.5); }
       }
+      if(s.type==='pinguin'){ e.slow=Math.max(e.slow,0.15); e.slowT=Math.max(e.slowT,1); }
+      if(s.type==='biene'){ e.poison=Math.max(e.poison,s.dmg*0.6); e.poisonT=Math.max(e.poisonT,2); }
+      if(s.root && e.kind!=='boss'){ e.freezeT=Math.max(e.freezeT,0.6); side.fx.push({k:'text',x:e.x,y:e.y-16,t:0.6,text:'🌿',col:'#5fb04a'}); }
+      if(s.type==='krabbe'){
+        let n=null; for(const o of side.enemies) if(o!==e&&!o.dead&&o.d<e.d&&e.d-o.d<70&&(!n||o.d>n.d)) n=o;
+        if(n){ hit(side,n,s.dmg*0.6); side.fx.push({k:'line',x:e.x,y:e.y,x2:n.x,y2:n.y,t:0.15,col:'#ffe066'}); }
+      }
+      if(s.type==='drache'){
+        const b=s.dmg*0.5*(T(side,'drache',0,0)?1.5:1);
+        e.burn=Math.max(e.burn||0,b); e.burnT=Math.max(e.burnT||0, T(side,'drache',3,0)?4:2);
+        if(e.kind==='boss'&&T(side,'drache',1,0)) hit(side,e,s.dmg*0.25);
+      }
       if(s.type==='feuerkaefer'){ e.burn=Math.max(e.burn||0,s.dmg*0.8); e.burnT=Math.max(e.burnT||0,2); }
       if(s.type==='schnecke'){
         side.fx.push({k:'ring',x:s.tx,y:s.ty,t:0.25,col:'#4fb3e8',r:30});
@@ -1506,6 +1640,8 @@ function updateSide(side, dt){
         if(n){ hit(side,n,s.dmg*chain); side.fx.push({k:'line',x:s.tx,y:s.ty,x2:n.x,y2:n.y,t:0.15,col:s.col}); }
       }
     }
+    if(!side.isBot && s.dmg>=1 && side.fx.length<160)
+      side.fx.push({k:'dmg',x:s.tx+(Math.random()-.5)*12,y:s.ty-8,t:0.75,text:short(s.dmg),crit:s.crit,col:s.col});
     return false;
   });
   // Gegner bewegen
@@ -1520,7 +1656,7 @@ function updateSide(side, dt){
     v*=side.globalSlow;
     e.d+=v*dt;
     const [x,y]=posAt(e.d); e.x=x; e.y=side.oy+y;
-    if(e.d>=PATH_LEN){ e.dead=true; side.lives-= e.kind==='boss'?2:1; side.fx.push({k:'hurt',t:0.4}); if(T(side,'akku',3,1)) side.energy+=150; }
+    if(e.d>=PATH_LEN){ e.dead=true; side.lives-= e.kind==='boss'?2:1; side.fx.push({k:'hurt',t:0.4}); if(!side.isBot) G.shake=0.35; if(T(side,'akku',3,1)) side.energy+=150; }
   }
   // Sporenminen
   side.mines=side.mines.filter(m=>{
@@ -1568,7 +1704,8 @@ function step(dt){
   G.time+=dt;
   // Boss etwa alle 2 Minuten (auf beiden Feldern gleichzeitig)
   G.bossT+=dt;
-  if(G.bossT>=BOSS_EVERY){ G.bossT=0; for(const s of G.sides) spawn(s,'boss'); G.banner={text:'⚠ Boss kommt!', t:2}; }
+  if(G.bossT>=BOSS_EVERY){ G.bossT=0; for(const s of G.sides) spawn(s,'boss'); G.banner={text:'⚠ Boss kommt!', t:2}; G.shake=0.5; }
+  if(G.shake>0) G.shake-=dt;
   if(G.banner && (G.banner.t-=dt)<=0) G.banner=null;
   const anyLeft=G.sides.some(s=>s.queue.length||s.enemies.length);
   G.waveT+=dt;
@@ -1604,7 +1741,8 @@ function endGame(){
    Zeichnen
    ========================================================= */
 const cv=$('cv'), ctx=cv.getContext('2d');
-const SCALE=2, VIEW_H=690;           // logische Größe 400×690, gezeichnet in doppelter Auflösung
+// Das Bot-Feld wird oben verkleinert (Vorschau) gezeichnet, dein Feld darunter in voller Größe.
+const SCALE=2, BOT_K=0.5, MY_Y=SIDE_H*BOT_K, VIEW_H=MY_Y+SIDE_H;
 cv.width=W*SCALE; cv.height=VIEW_H*SCALE;
 function roundRect(x,y,w,h,r){ ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x,y,w,h,r) : ctx.rect(x,y,w,h); }
 // Farbe aufhellen (+) oder abdunkeln (-)
@@ -1690,17 +1828,21 @@ function drawSide(side){
   // Gegner
   for(const e of side.enemies){
     // Monster mit kleinem Watschel-Wippen; beim Treffer kurz hell
-    const img=EIMG[e.kind], sz=e.r*3.1, bob=Math.abs(Math.sin(G.time*9+e.d*0.05))*2.5;
+    const img=EIMG[e.kind], sz=e.r*3.7, bob=Math.abs(Math.sin(G.time*9+e.d*0.05))*2.5;
     if(img&&img.complete&&img.naturalWidth){
-      ctx.drawImage(img, e.x-sz/2, e.y-sz/2-bob-2, sz, sz);
+      const wob=Math.sin(G.time*9+e.d*0.05), sq=1+wob*0.06;
+      ctx.save(); ctx.translate(e.x, e.y+sz/2-bob-2); ctx.rotate(wob*0.08); ctx.scale(1/sq, sq);
+      ctx.drawImage(img, -sz/2, -sz, sz, sz); ctx.restore();
       if(e.flash>0){ ctx.globalAlpha=0.45; ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(e.x,e.y-bob,e.r*1.1,0,Math.PI*2); ctx.fill(); ctx.globalAlpha=1; }
     } else { ctx.fillStyle=e.flash>0?'#fff':e.col; ctx.beginPath(); ctx.arc(e.x,e.y,e.r,0,Math.PI*2); ctx.fill(); }
     if(e.slowT>0){ ctx.strokeStyle='#5bc8ff'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(e.x,e.y,e.r+3,0,Math.PI*2); ctx.stroke(); }
     if(e.freezeT>0){ ctx.fillStyle='#bfe9ff88'; ctx.beginPath(); ctx.arc(e.x,e.y,e.r+2,0,Math.PI*2); ctx.fill(); }
     if(e.burnT>0){ ctx.fillStyle='#ff8a3d'; ctx.beginPath(); ctx.arc(e.x-e.r*.7,e.y-e.r*.7,3,0,Math.PI*2); ctx.fill(); }
     if(e.poisonT>0){ ctx.fillStyle='#6fdc5a'; ctx.beginPath(); ctx.arc(e.x+e.r*.7,e.y-e.r*.7,3,0,Math.PI*2); ctx.fill(); }
-    const bw=e.r*2.4, by=e.y-e.r*1.6-8; ctx.fillStyle='#000a'; ctx.fillRect(e.x-bw/2-1,by-1,bw+2,6);
-    ctx.fillStyle=e.kind==='boss'?'#ff5d6c':'#5ee08a'; ctx.fillRect(e.x-bw/2,by,bw*Math.max(0,e.hp/e.max),4);
+    const bw=e.r*2.4, by=e.y-e.r*1.8-6; ctx.fillStyle='#000a'; ctx.fillRect(e.x-bw/2-1,by-1,bw+2,5);
+    ctx.fillStyle=e.kind==='boss'?'#ff5d6c':'#5ee08a'; ctx.fillRect(e.x-bw/2,by,bw*Math.max(0,e.hp/e.max),3);
+    // Lebenspunkte als Zahl (nur auf deinem Feld, das Bot-Feld ist zu klein dafür)
+    if(!side.isBot) outlined(short(e.hp), e.x, e.y+e.r*1.25+4, e.kind==='boss'?'900 15px system-ui':'800 12px system-ui', '#fff');
 
   }
   // Sporenminen
@@ -1717,11 +1859,21 @@ function drawSide(side){
     if(f.k==='ring'){ ctx.globalAlpha=f.t/0.4; ctx.strokeStyle=f.col; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(f.x,f.y,(f.r||30)*(1-f.t/0.6),0,Math.PI*2); ctx.stroke(); }
     if(f.k==='text'){ ctx.globalAlpha=Math.min(1,f.t*2); ctx.fillStyle=f.col; ctx.font='bold 12px system-ui'; ctx.fillText(f.text,f.x,f.y-(0.8-f.t)*20); }
     if(f.k==='line'){ ctx.globalAlpha=f.t/0.15; ctx.strokeStyle=f.col; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(f.x,f.y); ctx.lineTo(f.x2,f.y2); ctx.stroke(); }
+    if(f.k==='dmg'){ const a=Math.min(1,f.t*2.5); ctx.globalAlpha=a;
+      outlined(f.text, f.x, f.y-(0.75-f.t)*28, f.crit?'900 18px system-ui':'800 12px system-ui', f.crit?'#ffd23f':'#ffffff'); }
+    if(f.k==='flash'){ ctx.globalAlpha=f.t/0.12; ctx.fillStyle=f.col+'aa'; ctx.beginPath(); ctx.arc(f.x,f.y,6+(0.12-f.t)*60,0,Math.PI*2); ctx.fill(); }
     if(f.k==='tint'){ ctx.globalAlpha=f.t; ctx.fillStyle=f.col+'33'; ctx.fillRect(0,oy,W,SIDE_H); }
+    if(f.k==='die'){ const img=EIMG[f.kind], a=f.t/0.4, sz=f.r*3.7*(1+(1-a)*0.8);
+      if(img&&img.complete){ ctx.globalAlpha=a; ctx.save(); ctx.translate(f.x,f.y); ctx.rotate((1-a)*0.6); ctx.drawImage(img,-sz/2,-sz/2,sz,sz); ctx.restore(); } }
+    if(f.k==='meteor'){ const a=f.t/0.35, yy=f.y-a*90;
+      ctx.globalAlpha=1; ctx.strokeStyle='#ffe066aa'; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(f.x+a*30,yy-20); ctx.lineTo(f.x+a*20,yy); ctx.stroke();
+      ctx.fillStyle='#fff6b0'; ctx.beginPath(); ctx.arc(f.x+a*20,yy,5,0,7); ctx.fill();
+      if(a<0.3){ ctx.globalAlpha=1-a/0.3; ctx.fillStyle='#9d7bff88'; ctx.beginPath(); ctx.arc(f.x,f.y,18*(1-a),0,7); ctx.fill(); } }
     if(f.k==='hurt'){ ctx.globalAlpha=f.t; ctx.fillStyle='#ff304055'; ctx.fillRect(0,oy,W,SIDE_H); }
     ctx.globalAlpha=1;
   }
-  // Kopfzeile der Seite
+  // Kopfzeile der Seite (nur für dich)
+  if(side.isBot){ ctx.textAlign='center'; return; }
   ctx.textAlign='left'; ctx.font='bold 13px system-ui'; ctx.fillStyle='#fff';
   const label = side.isBot ? `${side.prof.icon} ${side.prof.name} · St. 15` : `🧑 Du · ${G.beaten} besiegt`;
   ctx.fillText(label, 52, oy+GOY+ROWS*CELL+22);
@@ -1750,30 +1902,71 @@ function drawShot(s){
     case 'dornling': ctx.fillStyle='#5fa84a'; ctx.beginPath(); ctx.moveTo(8,0); ctx.lineTo(-4,-3); ctx.lineTo(-4,3); ctx.closePath(); ctx.fill(); break;
     case 'wuerfel': ctx.fillStyle='#ffb3c1'; ctx.strokeStyle='#1b1d3a'; ctx.lineWidth=1; ctx.fillRect(-3.5,-3.5,7,7); ctx.strokeRect(-3.5,-3.5,7,7); break;
     case 'geist': glow(4,'#c9d6ff'); break;
+    case 'pinguin': ctx.fillStyle='#fff'; ctx.strokeStyle='#7fd4ff'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.arc(0,0,4.5,0,7); ctx.fill(); ctx.stroke(); break;
+    case 'biene': ctx.fillStyle='#1b1d3a'; ctx.beginPath(); ctx.moveTo(6,0); ctx.lineTo(-3,-1.5); ctx.lineTo(-3,1.5); ctx.closePath(); ctx.fill(); break;
+    case 'wurzel': ctx.fillStyle='#8a6a3a'; ctx.beginPath(); ctx.ellipse(0,0,6,2.5,0,0,7); ctx.fill(); ctx.fillStyle='#5fb04a'; ctx.beginPath(); ctx.arc(4,-2,2,0,7); ctx.fill(); break;
+    case 'krabbe': glow(3.5,'#ffe066'); break;
+    case 'drache': glow(5,'#ff9d3d'); ctx.fillStyle='#ffe066'; ctx.beginPath(); ctx.arc(2,0,2.5,0,7); ctx.fill(); break;
     default: glow(s.crit?4.5:3.5, s.col);
   }
   ctx.restore();
 }
 function drawUnit(u,x,y,scale){
-  const def=UNITS[u.type];
-  const img=IMG[u.type], sz=44*scale;
-  if(img&&img.complete&&img.naturalWidth) ctx.drawImage(img, x-sz/2, y-4-sz/2, sz, sz);
-  else drawShape(ctx, def.shape, x, y-4, 15*scale, def.color);
-  ctx.fillStyle='#fff';
-  for(let k=0;k<u.rank;k++){ ctx.beginPath(); ctx.arc(x-(u.rank-1)*3.5+k*7, y+19, 2.6, 0, Math.PI*2); ctx.fill(); }
+  const def=UNITS[u.type], tm=G?G.time:0, face=u.face||1;
+  const img=IMG[u.type], sz=(48+u.rank*1.2)*scale, bob=Math.sin(tm*3+x*0.05+y*0.03)*1.3;
+  const lunge=Math.min(1,(u.pop||0)/0.08)*4*face, yy=y-5+bob, xx=x+lunge;
+  // Aura: ab Rang 4 golden, Rang 7 schimmernd in Regenbogenfarben
+  if(u.rank>=4){
+    const col = u.rank>=7 ? `hsl(${(tm*120)%360},90%,65%)` : '#ffd23f';
+    const g=ctx.createRadialGradient(x,y+12,2,x,y+12,26); g.addColorStop(0,col); g.addColorStop(1,'transparent');
+    ctx.globalAlpha=0.35+0.15*Math.sin(tm*4+x); ctx.fillStyle=g; ctx.beginPath(); ctx.ellipse(x,y+12,26,12,0,0,Math.PI*2); ctx.fill(); ctx.globalAlpha=1;
+  }
+  if(u.pop>0.02){ ctx.fillStyle=def.color+'55'; ctx.beginPath(); ctx.arc(xx,yy,sz*0.42,0,Math.PI*2); ctx.fill(); }
+  if(img&&img.complete&&img.naturalWidth){
+    // leichtes Atmen (Stauchen) und Blick zum Ziel (Spiegeln)
+    const breathe=1+Math.sin(tm*2.4+x*0.1)*0.025;
+    ctx.save(); ctx.translate(xx,yy+sz/2); ctx.scale(face/breathe, breathe); ctx.drawImage(img,-sz/2,-sz,sz,sz); ctx.restore();
+  }
+  else drawShape(ctx, def.shape, xx, yy, 17*scale, def.color);
+  // Punkte für den Rang: ab 4 Punkten golden
+  ctx.fillStyle = u.rank>=4 ? '#ffd23f' : '#fff'; ctx.strokeStyle='#000b'; ctx.lineWidth=1.2;
+  for(let k=0;k<u.rank;k++){ ctx.beginPath(); ctx.arc(x-(u.rank-1)*3.6+k*7.2, y+23, 2.7, 0, Math.PI*2); ctx.fill(); ctx.stroke(); }
   if(u.type==='geist' && u.souls>0){ ctx.fillStyle='#c9d6ff'; ctx.font='bold 10px system-ui'; ctx.textAlign='center'; ctx.fillText('👻'+u.souls,x+17,y-18); }
   if(u.type==='prisma' && u.stack>0){ ctx.strokeStyle='#b37bff'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(x,y-4,18,-Math.PI/2,-Math.PI/2+Math.PI*2*u.stack/25); ctx.stroke(); }
+}
+function outlined(text,x,y,font,fill){
+  ctx.font=font; ctx.textAlign='center'; ctx.lineJoin='round';
+  ctx.strokeStyle='#000c'; ctx.lineWidth=3.5; ctx.strokeText(text,x,y);
+  ctx.fillStyle=fill; ctx.fillText(text,x,y);
 }
 function draw(){
   ctx.setTransform(SCALE,0,0,SCALE,0,0);
   ctx.clearRect(0,0,W,VIEW_H);
-  drawSide(G.bot);
-  ctx.fillStyle='#ffcf3f'; ctx.fillRect(0,SIDE_H-1,W,2);
+  if(G.shake>0 && !G.paused){ const k=G.shake*10; ctx.translate((Math.random()-.5)*k,(Math.random()-.5)*k); }
+  // Bot-Feld als Vorschau in der Mitte oben, links und rechts Infos zum Bot
+  const bw=W*BOT_K, bx=(W-bw)/2, bot=G.bot;
+  ctx.fillStyle='#0b0d22'; ctx.fillRect(0,0,W,MY_Y);
+  ctx.save(); ctx.translate(bx,0); ctx.scale(BOT_K,BOT_K); drawSide(bot); ctx.restore();
+  ctx.strokeStyle=G.arena.col; ctx.lineWidth=2; ctx.strokeRect(bx+1,1,bw-2,MY_Y-2);
+  ctx.textAlign='center';
+  ctx.font='26px system-ui'; ctx.fillText(bot.prof.icon, bx/2, 40);
+  outlined(bot.prof.name, bx/2, 66, '800 12px system-ui', '#fff');
+  outlined('Stufe 15', bx/2, 84, '700 11px system-ui', '#ffd27a');
+  outlined(`Bot ${G.botNo}`, bx/2, 102, '700 11px system-ui', '#9aa0d0');
+  const rx=bx+bw+bx/2;
+  outlined('❤'.repeat(Math.max(0,bot.lives))+'♡'.repeat(Math.max(0,bot.maxLives-Math.max(0,bot.lives))), rx, 44, '700 16px system-ui', '#ff5d6c');
+  outlined(`⚡ ${short(bot.energy)}`, rx, 70, '800 13px system-ui', '#ffe066');
+  outlined(`👾 ${bot.enemies.length}`, rx, 92, '700 12px system-ui', '#fff');
+  // dein Feld groß darunter
+  ctx.save(); ctx.translate(0, MY_Y-SIDE_H);
   drawSide(G.me);
   if(G.drag){ const u=G.me.grid[G.drag.from]; if(u){ ctx.globalAlpha=0.85; drawUnit(u,G.drag.x,G.drag.y,1.2); ctx.globalAlpha=1; } }
+  ctx.restore();
+  const lg=ctx.createLinearGradient(0,0,W,0); lg.addColorStop(0,'transparent'); lg.addColorStop(.5,'#ffcf3f'); lg.addColorStop(1,'transparent');
+  ctx.fillStyle=lg; ctx.fillRect(0,MY_Y-1,W,2);
   if(G.banner){
-    ctx.globalAlpha=Math.min(1,G.banner.t*2); ctx.fillStyle='#000a'; ctx.fillRect(0,SIDE_H-26,W,52);
-    ctx.fillStyle='#ffcf3f'; ctx.font='900 26px system-ui'; ctx.textAlign='center'; ctx.fillText(G.banner.text,W/2,SIDE_H+9); ctx.globalAlpha=1;
+    ctx.globalAlpha=Math.min(1,G.banner.t*2); ctx.fillStyle='#000b'; ctx.fillRect(0,MY_Y-24,W,48);
+    outlined(G.banner.text, W/2, MY_Y+9, '900 24px system-ui', '#ffcf3f'); ctx.globalAlpha=1;
   }
   if(G.paused && !G.over){ ctx.fillStyle='#0008'; ctx.fillRect(0,0,W,VIEW_H); ctx.fillStyle='#fff'; ctx.font='900 30px system-ui'; ctx.fillText('Pause',W/2,VIEW_H/2); }
 }
@@ -1794,6 +1987,9 @@ function buildBoostButtons(){
 function hud(){
   const me=G.me;
   $('hWave').textContent=G.wave; $('hEnergy').textContent=fmt(me.energy); $('hCost').textContent=me.cost;
+  const left=Math.max(0,Math.ceil(BOSS_EVERY-G.bossT));
+  $('hBoss').textContent=`👑 ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;
+  $('hBoss').classList.toggle('soon', left<=10);
   $('summon').disabled = me.energy<me.cost || me.grid.every(Boolean);
   document.querySelectorAll('#boosts button').forEach(b=>{
     const t=b.dataset.t, lv=me.boost[t];
@@ -1803,7 +1999,8 @@ function hud(){
   });
 }
 function updatePauseBtn(){ $('pauseBtn').textContent = G&&G.paused ? '▶' : '❚❚'; }
-function canvasPos(ev){ const r=cv.getBoundingClientRect(); return [(ev.clientX-r.left)*W/r.width, (ev.clientY-r.top)*VIEW_H/r.height]; }
+// Bildschirm -> Spielkoordinaten deines Feldes
+function canvasPos(ev){ const r=cv.getBoundingClientRect(); return [(ev.clientX-r.left)*W/r.width, (ev.clientY-r.top)*VIEW_H/r.height - MY_Y + SIDE_H]; }
 cv.addEventListener('pointerdown',ev=>{
   if(!G||G.over||G.paused) return;
   const [x,y]=canvasPos(ev), i=cellAt(G.me,x,y);
@@ -1821,7 +2018,7 @@ cv.addEventListener('pointerup',ev=>{
 cv.addEventListener('pointercancel',()=>{ if(G) G.drag=null; });
 
 $('summon').onclick=()=>{ if(G&&!G.over&&!G.paused) summon(G.me); };
-$('speedBtn').onclick=()=>{ G.speed = G.speed===1?2:G.speed===2?3:1; $('speedBtn').textContent=`▶ ${G.speed}x`; };
+$('speedBtn').onclick=()=>{ G.speed = G.speed===1?2:G.speed===2?3:1; $('speedBtn').textContent=`${G.speed}x`; };
 $('pauseBtn').onclick=()=>{ G.paused=!G.paused; updatePauseBtn(); };
 $('quitBtn').onclick=()=>{ if(!G||G.over) return; if(armed('quitBtn','Nochmal tippen zum Beenden (Belohnungen bleiben)')){ G.me.lives=0; endGame(); } };
 $('rBack').onclick=()=>{ $('resultModal').classList.add('hidden'); G=null; showMenu(); };
