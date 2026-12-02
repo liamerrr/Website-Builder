@@ -52,7 +52,7 @@ Jede Arena hat ein eigenes Farbschema. Die Bots sind dort pro Arena 8 % stärker
 
 ## Die Bots
 
-Dein Gegner wird zufällig ausgelost. Derselbe Bot kommt nie zweimal hintereinander. Alle Bots spielen mit **Stufe 15 und allen 4 Talenten**.
+Dein Gegner wird zufällig ausgelost. Derselbe Bot kommt nie zweimal hintereinander. Auf Leicht, Normal und Schwer spielen alle Bots mit **Stufe 15 und allen 4 Talenten**, auf Profi mit deiner Stufe.
 
 | Bot | Deck |
 |---|---|
@@ -63,13 +63,14 @@ Dein Gegner wird zufällig ausgelost. Derselbe Bot kommt nie zweimal hintereinan
 | 👻 Spukgraf | Akku, Geist, Magnet, Frost, Prisma |
 | 💥 Feuerwerker | Akku, Kanone, Funke, Gift, Sanduhr |
 
-Die Bots spielen auf jeder Stufe mit derselben Taktik: Sie führen sofort zusammen, behalten nur ein paar Akkus, reagieren auf Gegner kurz vor dem Ziel und verstärken ihre stärkste Einheit.
+Die Bots spielen auf jeder Stufe wie ein Spieler: Sie erkennen Gefahr, sparen vor dem Boss Energie und verstärken rechtzeitig ihre stärkste Einheit, führen sinnvoll zusammen, behalten nur ein paar Dynamos und stellen Chronoeule und Spiegelmaske neben ihre stärksten Einheiten.
 
-| Stufe | Deine Leben | Was den Bot bremst |
+| Stufe | Deine Leben | Bot |
 |---|---|---|
-| 😊 Leicht | 3 | reagiert langsam, weniger Schaden, seine Gegner bekommen pro Welle deutlich mehr Leben |
-| 😐 Normal | 3 | etwas langsamer, seine Gegner bekommen pro Welle etwas mehr Leben |
-| 😈 Schwer | 3 | reagiert sehr schnell, kaum Nachteile |
+| 😊 Leicht | 3 | Stufe 15, reagiert langsam, seine Monster bekommen pro Welle 25 % mehr Leben (aufgezinst) |
+| 😐 Normal | 3 | Stufe 15, seine Monster bekommen pro Welle 12 % mehr Leben |
+| 😈 Schwer | 3 | Stufe 15, reagiert schnell, kaum Nachteile |
+| 🧠 Profi | 3 | **faires Duell:** dieselbe Kartenstufe wie dein Deck, keine Nachteile, reagiert wie ein guter Spieler, höchste Belohnung |
 
 ## Einheiten, Seltenheit und Talente
 

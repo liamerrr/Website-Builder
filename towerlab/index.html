@@ -232,6 +232,7 @@
         <button data-d="leicht">😊 Leicht</button>
         <button data-d="normal">😐 Normal</button>
         <button data-d="schwer">😈 Schwer</button>
+        <button data-d="profi">🧠 Profi</button>
       </div>
       <button class="big" id="playBtn">⚔️ Kampf starten</button>
       <p class="hint" id="deckHint"></p>
@@ -787,10 +788,12 @@ const ENEMY = {
 // Schwierigkeit: Bot-Stärke, Denkpause, Leben, Gegner-Leben
 const DIFF = {
   // Bots haben immer Stufe 15 und alle Talente; die Schwierigkeit regelt Reaktion, Schaden und Energie
-  // botGrow: pro Welle so viel mehr Leben für die Gegner auf dem Feld des Bots
-  leicht:{botDmg:0.15, botGrow:1.6, think:1.4, merge:0.8, boost:true, lives:3, botLives:2, hp:0.75, reward:1,   botEnergy:0.6},
-  normal:{botDmg:0.3, botGrow:0.5, think:0.7, merge:0.9, boost:true, lives:3, botLives:3, hp:1,    reward:1.5, botEnergy:0.85},
-  schwer:{botDmg:0.5, botGrow:0.15,think:0.3, merge:1,   boost:true, lives:3, botLives:3, hp:1.15, reward:2.5, botEnergy:1},
+  // botGrow: pro Welle so viel mehr Leben (aufgezinst) für die Gegner auf dem Feld des Bots
+  leicht:{botDmg:0.15, botGrow:0.25,think:1.6, merge:0.8, boost:true, lives:3, botLives:2, hp:0.75, reward:1,   botEnergy:0.6},
+  normal:{botDmg:0.3, botGrow:0.12, think:0.7, merge:0.9, boost:true, lives:3, botLives:3, hp:1,    reward:1.5, botEnergy:0.85},
+  schwer:{botDmg:0.5, botGrow:0.04,think:0.3, merge:1,   boost:true, lives:3, botLives:3, hp:1.15, reward:2.5, botEnergy:1},
+  // Profi: faires Duell – Bot mit deiner Kartenstufe, ohne Nachteile, reagiert wie ein guter Spieler
+  profi :{botDmg:1,   botGrow:0,   think:0.22,merge:1,   boost:true, lives:3, botLives:3, hp:1.15, reward:4,   botEnergy:1, fair:true},
 };
 
 /* =========================================================
@@ -1334,8 +1337,13 @@ function makeBot(D, no, last){
   all.forEach(k=>{ lvl[k]=MAX_LVL; tal[k]=[0,1,2,3].map(t=>t===2?0:Math.round(Math.random())); });
   // jeder weitere Bot ist 12 % stärker
   // jede Arena macht die Bots 8 % stärker
-  const comp=(1+0.12*14)/(lvlDmg(15)/lvlRate(15));   // gleicht die stärkere Stufen-Wirkung bei Stufe 15 aus
-  const side=makeSide(true, 0, prof.deck.slice(), lvl, D.botDmg*comp*Math.pow(1.12,no-1)*(1+0.08*arenaIdx()), D.botLives, tal);
+  let comp=(1+0.12*14)/(lvlDmg(15)/lvlRate(15));   // gleicht die stärkere Stufen-Wirkung bei Stufe 15 aus
+  if(D.fair){
+    // Profi: dieselbe Kartenstufe wie dein Deck, kein Ausgleich, keine Nachteile
+    const dl=save.deck.length ? Math.round(save.deck.reduce((a,k)=>a+(save.lvl[k]||1),0)/save.deck.length) : 1;
+    all.forEach(k=>lvl[k]=dl); comp=1;
+  }
+  const side=makeSide(true, 0, prof.deck.slice(), lvl, D.botDmg*comp*Math.pow(D.fair?1.05:1.12,no-1)*(1+0.08*arenaIdx()), D.botLives, tal);
   side.prof=prof;
   return side;
 }
@@ -1426,7 +1434,7 @@ function startWave(){
 }
 function spawn(side, kind){
   const e=ENEMY[kind], w=G.wave;
-  const hp=50*Math.pow(1.17,w-1)*waveMul()*e.hp*G.D.hp*(side.isBot?1+G.D.botGrow*(w-1):1); // Handicap: Bot-Gegner bekommen pro Welle mehr Leben
+  const hp=50*Math.pow(1.17,w-1)*waveMul()*e.hp*G.D.hp*(side.isBot?Math.pow(1+G.D.botGrow,w-1):1); // Handicap: Bot-Gegner bekommen pro Welle zusätzlich mehr Leben (aufgezinst)
   side.enemies.push({kind, hp, max:hp, spd:e.spd, r:e.r, col:e.col, d:0, x:0, y:0, slow:0, slowT:0, poison:0, poisonT:0, burn:0, burnT:0, freezeT:0, flash:0, dead:false,
     reward: kind==='boss' ? 80+5*w : 8+w});
 }
@@ -1712,29 +1720,62 @@ function updateSide(side, dt){
   side.fx=side.fx.filter(f=>(f.t-=dt)>0);
 }
 
+// Stärke einer Einheit für die Bot-Planung (Schaden pro Sekunde ohne Wellenfaktor)
+function unitPower(side,u){
+  const d=UNITS[u.type]; if(!d.dmg) return 0;
+  return d.dmg*Math.pow(RANK_DMG,u.rank-1)*lvlDmg(side.lvl[u.type])/rateOf(side,u);
+}
+function strongestType(side){
+  const p={}; side.grid.forEach(u=>{ if(u&&UNITS[u.type].dmg>0&&u.type!=='spiegel') p[u.type]=(p[u.type]||0)+unitPower(side,u); });
+  return Object.keys(p).sort((a,b)=>p[b]-p[a])[0];
+}
+// Unterstützer (Chronoeule, Spiegelmaske) neben die stärksten Einheiten stellen – wie ein Spieler
+function placeSupports(side){
+  const g=side.grid;
+  for(let i=0;i<g.length;i++){
+    const u=g[i]; if(!u || (u.type!=='sanduhr' && u.type!=='spiegel')) continue;
+    const score=(cell,skip)=>neighbors(cell,true).reduce((a,j)=>{ const o = j===skip ? g[cell] : g[j]; return a+(o&&o!==u?unitPower(side,o):0); },0);
+    const now=score(i,-1); let best=i, bestS=now;
+    for(let j=0;j<g.length;j++){ if(j===i) continue; const sc=score(j,i); if(sc>bestS*1.15){ bestS=sc; best=j; } }
+    if(best!==i){ const t=g[best]; g[best]=u; g[i]=t; return true; }
+  }
+  return false;
+}
+// Bot-Taktik wie ein Spieler: Gefahr erkennen, vor dem Boss sparen und verstärken, sinnvoll zusammenführen
 function botThink(side, dt){
   side.think-=dt; if(side.think>0) return;
   const D=G.D; side.think=D.think*(0.7+Math.random()*0.6);
   const g=side.grid, full=g.every(Boolean);
-  // Mögliche Zusammenführungen, schwächste zuerst. Akkus nur bei vollem Feld (sie liefern Energie).
-  // Akkus behalten, solange es höchstens 3 sind; zu viele Akkus werden zuerst zusammengeführt
   const akkus=g.filter(u=>u&&u.type==='akku').length;
+  const live=side.enemies.filter(e=>!e.dead);
+  const bossOn=live.some(e=>e.kind==='boss'), bossSoon=BOSS_EVERY-G.bossT<15;
+  const danger=live.some(e=>e.d>PATH_LEN*(e.kind==='boss'?0.45:0.7));
+  // sinnvolle Zusammenführungen: zu viele Akkus zuerst, dann die schwächsten Schadenseinheiten; Unterstützer nur bei vollem Feld
   const pairs=[];
-  for(let i=0;i<g.length;i++) for(let j=i+1;j<g.length;j++)
-    if(canMerge(g[i],g[j]) && (g[i].type!=='akku' || full || akkus>3)) pairs.push([i,j,g[i].type==='akku'&&akkus>3?-1:g[i].rank]);
-  pairs.sort((a,b)=>a[2]-b[2]);
-  // Gefahr: ein Gegner hat schon drei Viertel des Wegs geschafft
-  const danger=side.enemies.some(e=>e.d>PATH_LEN*0.75);
-  if(pairs.length && (danger || Math.random()<D.merge)){ merge(side,pairs[0][0],pairs[0][1]); return; }
-  if(summon(side)) return;
-  // Stärkste Einheitenart verstärken, wenn genug Energie übrig ist
-  if(D.boost){
-    const power={};
-    g.forEach(u=>{ if(u&&UNITS[u.type].dmg>0) power[u.type]=(power[u.type]||0)+Math.pow(2.2,u.rank-1); });
-    const best=Object.keys(power).sort((a,b)=>power[b]-power[a])[0];
-    if(best && side.energy>=boostCost(side.boost[best]) && (full || side.energy>side.cost*2) && buyBoost(side,best)) return;
+  for(let i=0;i<g.length;i++) for(let j=i+1;j<g.length;j++){
+    if(!canMerge(g[i],g[j])) continue;
+    const t=g[i].type, support=UNITS[t].dmg===0||t==='spiegel';
+    if(support && !full && !(t==='akku'&&akkus>3)) continue;
+    pairs.push([i,j,(t==='akku'&&akkus>3)?-1:g[i].rank+(support?0.5:0)]);
   }
-  if(pairs.length) merge(side,pairs[0][0],pairs[0][1]);
+  pairs.sort((a,b)=>a[2]-b[2]);
+  const best=strongestType(side), canBoost=D.boost&&best&&side.boost[best]<5;
+  // 1) Gefahr oder Boss auf dem Feld: sofort verstärken, sonst zusammenführen
+  if((danger||bossOn) && canBoost && side.energy>=boostCost(side.boost[best])){ buyBoost(side,best); return; }
+  if(danger && pairs.length){ merge(side,pairs[0][0],pairs[0][1]); return; }
+  // 2) Boss kommt gleich: Energie für Verstärkung aufheben
+  if(bossSoon && canBoost){
+    if(side.energy>=boostCost(side.boost[best])){ buyBoost(side,best); return; }
+    if(pairs.length && Math.random()<D.merge){ merge(side,pairs[0][0],pairs[0][1]); return; }
+    return;
+  }
+  // 3) freie Felder füllen
+  if(!full && summon(side)) return;
+  // 4) zusammenführen und Unterstützer gut platzieren
+  if(pairs.length && (full || Math.random()<D.merge)){ merge(side,pairs[0][0],pairs[0][1]); placeSupports(side); return; }
+  // 5) überschüssige Energie in Verstärkung stecken
+  if(canBoost && side.energy>Math.max(boostCost(side.boost[best]), side.cost*1.5)){ buyBoost(side,best); return; }
+  placeSupports(side);
 }
 
 function step(dt){
@@ -2025,7 +2066,7 @@ function draw(){
   ctx.textAlign='center';
   ctx.font='26px system-ui'; ctx.fillText(bot.prof.icon, bx/2, 40);
   outlined(bot.prof.name, bx/2, 66, '800 12px system-ui', '#fff');
-  outlined('Stufe 15', bx/2, 84, '700 11px system-ui', '#ffd27a');
+  outlined(`Stufe ${bot.lvl[bot.deck[0]]}`, bx/2, 84, '700 11px system-ui', '#ffd27a');
   outlined(`Bot ${G.botNo}`, bx/2, 102, '700 11px system-ui', '#9aa0d0');
   const rx=bx+bw+bx/2;
   outlined('❤'.repeat(Math.max(0,bot.lives))+'♡'.repeat(Math.max(0,bot.maxLives-Math.max(0,bot.lives))), rx, 44, '700 16px system-ui', '#ff5d6c');
