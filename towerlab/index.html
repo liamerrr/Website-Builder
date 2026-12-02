@@ -788,7 +788,7 @@ const ENEMY = {
 const DIFF = {
   // Bots haben immer Stufe 15 und alle Talente; die Schwierigkeit regelt Reaktion, Schaden und Energie
   // botGrow: pro Welle so viel mehr Leben für die Gegner auf dem Feld des Bots
-  leicht:{botDmg:0.3, botGrow:1.6, think:1.4, merge:0.8, boost:true, lives:3, botLives:2, hp:0.75, reward:1,   botEnergy:0.6},
+  leicht:{botDmg:0.15, botGrow:1.6, think:1.4, merge:0.8, boost:true, lives:3, botLives:2, hp:0.75, reward:1,   botEnergy:0.6},
   normal:{botDmg:0.3, botGrow:0.5, think:0.7, merge:0.9, boost:true, lives:3, botLives:3, hp:1,    reward:1.5, botEnergy:0.85},
   schwer:{botDmg:0.5, botGrow:0.15,think:0.3, merge:1,   boost:true, lives:3, botLives:3, hp:1.15, reward:2.5, botEnergy:1},
 };
@@ -837,7 +837,22 @@ function persist(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }
    ========================================================= */
 const $ = id => document.getElementById(id);
 const fmt = n => Math.floor(n).toLocaleString('de-DE');
-const short = n => n<1000 ? String(Math.max(0,Math.round(n))) : n<1e6 ? (n/1e3).toFixed(n<1e4?1:0).replace('.',',')+'k' : (n/1e6).toFixed(n<1e7?1:0).replace('.',',')+'M';
+// Kurze Zahlen: 950 · 1,2k · 15M · 3,4Mrd · 12Bio · 7Brd · 2Trio · danach 1,5e21
+const SUFFIX=[[1e18,'Trio'],[1e15,'Brd'],[1e12,'Bio'],[1e9,'Mrd'],[1e6,'M'],[1e3,'k']];
+const short = n => {
+  if(!isFinite(n)) return '∞';
+  if(n<1000) return String(Math.max(0,Math.round(n)));
+  if(n>=1e21) return n.toExponential(1).replace('.',',').replace('e+','e');
+  for(const [v,sfx] of SUFFIX) if(n>=v){ const x=n/v; return x.toFixed(x<10?1:0).replace('.',',')+sfx; }
+  return String(Math.round(n));
+};
+// Wachstum pro Welle: Monster und Einheiten werden pro Welle 3,6-mal stärker (riesige Zahlen, gleiches Kräfteverhältnis)
+const WAVE_GROWTH=3.6;
+const waveMul = () => (typeof G!=='undefined' && G) ? Math.pow(WAVE_GROWTH, Math.max(0,G.wave-1)) : 1;
+// Kartenstufe: +25 % Schaden und 2 % schneller pro Stufe (multipliziert); Rang: x2,5 Schaden und 6 % schneller
+const lvlDmg  = l => Math.pow(1.25, l-1);
+const lvlRate = l => Math.pow(0.98, l-1);
+const RANK_DMG=2.5, RANK_RATE=0.94;
 const rnd = arr => arr[Math.floor(Math.random()*arr.length)];
 const clampNum = v => Math.max(0, Math.min(999999999, Math.floor(Number(v)||0)));
 // Sicherheitsabfrage ohne confirm(): erster Tipp warnt, zweiter Tipp innerhalb von 3 Sekunden bestätigt
@@ -1128,12 +1143,12 @@ function renderCards(){
 function openCard(id){
   const u=UNITS[id], R=rar(id), lvl=save.lvl[id], own=save.owned.includes(id), inDeck=save.deck.includes(id);
   const head=$('cardHead'); head.style.setProperty('--rc',R.col); head.style.setProperty('--rg',R.glow+'99');
-  const lm=1+0.12*(lvl-1);
-  const main = u.dmg>0 ? [fmt(u.dmg*lm),'Schaden'] : id==='akku' ? [`+${Math.round(3*lm)}⚡`,'Energie'] : ['Aura','Tempo'];
+  const lm=lvlDmg(lvl);
+  const main = u.dmg>0 ? [short(u.dmg*lm),'Schaden'] : id==='akku' ? [`+${Math.round(3*(1+0.1*(lvl-1)))}⚡`,'Energie'] : ['Aura','Tempo'];
   const c=save.cards[id]||0, need=cardNeed(lvl,id);
   head.innerHTML=`<div class="art big"><img class="uimg" src="${IMG[id].src}" alt="">${own?`<div class="lvb">${lvl}</div>`:''}<div class="rib">${R.name}</div></div>
     <h3>${u.name}</h3><p class="hint" style="margin:0 0 6px">${u.desc}</p>
-    <div class="stats"><div><b>${main[0]}</b><small>${main[1]}</small></div><div><b>${(1/u.rate).toFixed(1)}/s</b><small>Angriffe</small></div>
+    <div class="stats"><div><b>${main[0]}</b><small>${main[1]}</small></div><div><b>${(1/(u.rate*lvlRate(lvl))).toFixed(1)}/s</b><small>Angriffe</small></div>
     <div><b>${own?(lvl<MAX_LVL?c+' / '+need:'max'):'–'}</b><small>Karten 🃏</small></div></div>`;
   // Knöpfe
   const acts=$('cardActs'); acts.innerHTML='';
@@ -1319,7 +1334,8 @@ function makeBot(D, no, last){
   all.forEach(k=>{ lvl[k]=MAX_LVL; tal[k]=[0,1,2,3].map(t=>t===2?0:Math.round(Math.random())); });
   // jeder weitere Bot ist 12 % stärker
   // jede Arena macht die Bots 8 % stärker
-  const side=makeSide(true, 0, prof.deck.slice(), lvl, D.botDmg*Math.pow(1.12,no-1)*(1+0.08*arenaIdx()), D.botLives, tal);
+  const comp=(1+0.12*14)/(lvlDmg(15)/lvlRate(15));   // gleicht die stärkere Stufen-Wirkung bei Stufe 15 aus
+  const side=makeSide(true, 0, prof.deck.slice(), lvl, D.botDmg*comp*Math.pow(1.12,no-1)*(1+0.08*arenaIdx()), D.botLives, tal);
   side.prof=prof;
   return side;
 }
@@ -1363,7 +1379,7 @@ function neighbors(i, diag){
 }
 // Nachladezeit mit Talenten
 function rateOf(side,u){
-  let r=UNITS[u.type].rate;
+  let r=UNITS[u.type].rate*Math.pow(RANK_RATE,u.rank-1)*lvlRate(side.lvl[u.type]);
   if(u.type==='funke'&&T(side,'funke',0,1)) r*=0.8;
   if(u.type==='spiegel'&&T(side,'spiegel',0,1)) r*=0.8;
   if(u.type==='akku'&&T(side,'akku',0,1)) r*=0.75;
@@ -1410,12 +1426,12 @@ function startWave(){
 }
 function spawn(side, kind){
   const e=ENEMY[kind], w=G.wave;
-  const hp=50*Math.pow(1.17,w-1)*e.hp*G.D.hp*(side.isBot?1+G.D.botGrow*(w-1):1); // Handicap: Bot-Gegner bekommen pro Welle mehr Leben
+  const hp=50*Math.pow(1.17,w-1)*waveMul()*e.hp*G.D.hp*(side.isBot?1+G.D.botGrow*(w-1):1); // Handicap: Bot-Gegner bekommen pro Welle mehr Leben
   side.enemies.push({kind, hp, max:hp, spd:e.spd, r:e.r, col:e.col, d:0, x:0, y:0, slow:0, slowT:0, poison:0, poisonT:0, burn:0, burnT:0, freezeT:0, flash:0, dead:false,
     reward: kind==='boss' ? 80+5*w : 8+w});
 }
 function unitDmg(side,u){
-  return UNITS[u.type].dmg*Math.pow(2.2,u.rank-1)*(1+0.12*(side.lvl[u.type]-1))*(1+0.3*(side.boost[u.type]||0))*side.dmgMul
+  return UNITS[u.type].dmg*Math.pow(RANK_DMG,u.rank-1)*lvlDmg(side.lvl[u.type])*Math.pow(1.5,side.boost[u.type]||0)*side.dmgMul*waveMul()
     *(u.type==='kanone'&&T(side,'kanone',0,1)?1.35:1)*(u.type==='magnet'&&T(side,'magnet',0,1)?1.6:1)
     *(T(side,u.type,2,0)?1.3:1)
     *(u.type==='funke'&&T(side,'funke',3,1)?1+0.1*Math.min(6,side.grid.filter(o=>o&&o.type==='funke').length):1);
